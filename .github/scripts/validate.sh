@@ -171,6 +171,35 @@ print('  [PASS] 未发现变量初始化自引用')
 PY
 
 echo
+echo "=== Shell 变量插值全角标点扫描 ==="
+python3 - <<'PY' || FAIL=1
+import re, os, sys
+issues = []
+# bash 在 UTF-8 locale 下会把 $VAR 后紧跟的多字节字符并入变量名，
+# set -u 时报 "VAR：unbound variable"（本次 CI 故障根因）。必须用 ${VAR}。
+paths = []
+for dp, _, files in os.walk('.github'):
+    for f in files:
+        paths.append(os.path.join(dp, f))
+for dp, _, files in os.walk('Scripts'):
+    for f in files:
+        paths.append(os.path.join(dp, f))
+for p in paths:
+    try:
+        lines = open(p, encoding='utf-8').read().splitlines()
+    except Exception:
+        continue
+    for i, line in enumerate(lines, 1):
+        for m in re.finditer(r'\$([A-Za-z_][A-Za-z0-9_]*)([^\x00-\x7F])', line):
+            issues.append(f'{p}:{i} ${m.group(1)} 后紧跟全角字符「{m.group(2)}」，应改为 ${{{m.group(1)}}}')
+for issue in issues:
+    print('  [FAIL]', issue)
+if issues:
+    sys.exit(1)
+print('  [PASS] 无 $VAR 紧跟全角字符的写法')
+PY
+
+echo
 echo "=== Swift UIKit / CoreGraphics 编译风险扫描 ==="
 python3 - <<'PY' || FAIL=1
 import os, re, sys

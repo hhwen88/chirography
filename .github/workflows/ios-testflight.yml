@@ -201,7 +201,7 @@ jobs:
           APP=$(find "$TMP/Payload" -maxdepth 1 -name "*.app" | head -1)
           BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
           if [ "$BID" != "$APP_ID" ]; then
-            echo "::error::Bundle ID 不匹配：期望 $APP_ID，实际 $BID"; exit 1
+            echo "::error::Bundle ID 不匹配：期望 ${APP_ID}，实际 ${BID}"; exit 1
           fi
           if [ ! -f "$APP/embedded.mobileprovision" ]; then
             echo "::error::没有 embedded.mobileprovision，签名不完整"; exit 1
@@ -210,7 +210,7 @@ jobs:
           if ! codesign -dvvv "$APP" 2>&1 | grep -q "Apple Distribution"; then
             echo "::error::未检测到 Apple Distribution 签名"; exit 1
           fi
-          echo "✅ Bundle ID $BID，Apple Distribution 签名校验通过"
+          echo "✅ Bundle ID ${BID}，Apple Distribution 签名校验通过"
 
       - name: 上传 IPA 为构建产物
         uses: actions/upload-artifact@v4
@@ -237,7 +237,7 @@ jobs:
           set -e
           echo "$OUT"
           if [ "$RC" -ne 0 ]; then
-            echo "::error::altool 退出码非 0（$RC），TestFlight 上传失败"; exit 1
+            echo "::error::altool 退出码非 0（${RC}），TestFlight 上传失败"; exit 1
           fi
           if echo "$OUT" | grep -Eqi "UPLOAD FAILED|Failed to upload|Validation failed|STATE_ERROR"; then
             echo "::error::altool 报告上传失败"; exit 1
