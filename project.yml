@@ -1,0 +1,38 @@
+name: Chirography
+options:
+  bundleIdPrefix: app
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages: {}
+targets:
+  Chirography:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Chirography
+        excludes:
+          - "**/*.entitlements"
+    settings:
+      base:
+        PRODUCT_NAME: Chirography
+        PRODUCT_BUNDLE_IDENTIFIER: app.chirography
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_FILE: Chirography/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        DEAD_CODE_STRIPPING: true
+        ENABLE_USER_SELECTED_FILES: false
+        # 完全离线：无推送、无后台模式、无网络 SDK、无 entitlements。
+      configs:
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+          ENABLE_TESTABILITY: true
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"

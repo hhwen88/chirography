@@ -1,0 +1,33 @@
+name: iOS Build Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Compile (signing disabled, syntax/type check)
+        run: |
+          set -o pipefail
+          xcodebuild -scheme Chirography \
+            -project Chirography.xcodeproj \
+            -destination 'generic/platform=iOS Simulator' \
+            build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build-check.log
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-check-log
+          path: build-check.log
+          retention-days: 7

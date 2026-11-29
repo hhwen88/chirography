@@ -1,0 +1,245 @@
+# 墨引书法 / Chirography — GitHub Actions 打包并上传 TestFlight
+#
+# 签名方式：App Store Connect API Key 云签名。
+#   archive 阶段用 ad-hoc 签名，导出阶段由 API Key 自动创建/复用
+#   Apple Distribution 证书与描述文件，无需 .p12 / match / 手工证书。
+#
+# 需要在仓库 Settings → Secrets and variables → Actions 配置 4 个 Secret：
+#   APPLE_TEAM_ID        开发者 Team ID
+#   ASC_API_KEY_ID       API Key ID
+#   ASC_API_ISSUER_ID    Issuer ID
+#   ASC_API_PRIVATE_KEY  AuthKey_XXXX.p8 文件全文（包含 BEGIN/END 行）
+#
+# 与 PrivLogGPS 打包流程一致：xcodegen → agvtool 写版本号 → xcodebuild
+# archive → xcodebuild -exportArchive → codesign 校验 → altool 上传。
+name: iOS TestFlight Build & Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      market_version:
+        description: '市场版本 CFBundleShortVersionString（首次打包填 1.0.0；后续必须高于已上传版本）'
+        required: true
+        default: '1.0.0'
+      build_number:
+        description: '构建号 CFBundleVersion（每次上传必须递增）'
+        required: true
+        default: '1'
+      export_method:
+        description: '导出方式（Xcode 26 起旧名 app-store 改为 app-store-connect）'
+        required: true
+        default: 'app-store-connect'
+        type: choice
+        options:
+          - app-store-connect
+          - release-testing
+          - debugging
+      upload_testflight:
+        description: '构建后自动上传 TestFlight'
+        required: false
+        default: true
+        type: boolean
+      use_legacy_xcode26:
+        description: '回退到 macOS 15 + Xcode 26（仅当 Xcode 27 编译失败时勾选）'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  build:
+    runs-on: ${{ inputs.use_legacy_xcode26 && 'macos-15' || 'xcode-27' }}
+    timeout-minutes: 90
+
+    env:
+      APP_ID: app.chirography
+      SCHEME: Chirography
+      PROJECT: Chirography.xcodeproj
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+      ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 选择 Xcode 并校验 iOS SDK
+        run: |
+          set -euo pipefail
+          LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null \
+            | grep -Ev 'beta|Beta|RC' | sort -V | tail -1 || true)
+          if [ -z "$LATEST" ]; then LATEST=/Applications/Xcode.app; fi
+          sudo xcode-select -s "$LATEST/Contents/Developer"
+          echo "已选用：$LATEST"
+          xcodebuild -version
+          SDK=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iOS SDK: $SDK"
+          MAJOR=${SDK%%.*}
+          if ! [[ "$MAJOR" =~ ^[0-9]+$ ]]; then
+            echo "::error::无法解析 iOS SDK 版本：$SDK"
+            exit 1
+          fi
+          if [ "$MAJOR" -lt 27 ]; then
+            echo "::warning::iOS SDK $SDK 低于 27。Apple 2027-04 起可能要求 iOS 27 SDK，可勾选 use_legacy_xcode26 继续。"
+          fi
+
+      - name: 环境自检（缺 Secret 立即失败）
+        run: |
+          set -euo pipefail
+          for pair in "TEAM_ID:APPLE_TEAM_ID" "KEY_ID:ASC_API_KEY_ID" "ISSUER_ID:ASC_API_ISSUER_ID"; do
+            var="${pair%%:*}"; sec="${pair##*:}"
+            if [ -z "${!var:-}" ]; then echo "::error::缺少 Secret $sec"; exit 1; fi
+          done
+          echo "Team ID / Key ID / Issuer ID 均已注入"
+
+      - name: 安装 XcodeGen
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          xcodegen --version
+
+      - name: 生成 Xcode 工程
+        run: xcodegen generate
+
+      - name: 写入版本号
+        run: |
+          set -euo pipefail
+          agvtool new-marketing-version "${{ inputs.market_version }}"
+          agvtool new-version -all "${{ inputs.build_number }}"
+          echo "--- 版本号确认 ---"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Chirography/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" Chirography/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" Chirography/Info.plist
+
+      - name: 写入 App Store Connect API Key（云签名）
+        env:
+          KEY_PLAIN: ${{ secrets.ASC_API_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEY_PLAIN:-}" ]; then
+            echo "::error::缺少 Secret ASC_API_PRIVATE_KEY"; exit 1
+          fi
+          mkdir -p ~/.appstoreconnect/private_keys
+          DEST="$HOME/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8"
+          printf '%s\n' "$KEY_PLAIN" > "$DEST"
+          chmod 600 "$DEST"
+          if ! grep -q "BEGIN PRIVATE KEY" "$DEST"; then
+            echo "::error::ASC_API_PRIVATE_KEY 内容不是有效的 .p8 私钥"; exit 1
+          fi
+          echo "签名密钥已就位（云签名模式）"
+
+      - name: 组装签名参数
+        run: |
+          set -euo pipefail
+          KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8"
+          printf 'SIGN_ARGS="%s %s %s %s %s %s %s"\n' \
+            "-allowProvisioningUpdates" \
+            "-authenticationKeyPath" "$KEY_PATH" \
+            "-authenticationKeyID" "$KEY_ID" \
+            "-authenticationKeyIssuerID" "$ISSUER_ID" \
+            > "$RUNNER_TEMP/sign.env"
+          test -f "$KEY_PATH" || { echo "::error::云签名密钥文件不存在"; exit 1; }
+
+      - name: Archive
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/sign.env"
+          mkdir -p build
+          LOG=build/archive.log
+          if ! xcodebuild -quiet -project "$PROJECT" -scheme "$SCHEME" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Chirography.xcarchive \
+            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGN_IDENTITY=- \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            $SIGN_ARGS \
+            archive 2>&1 | tee "$LOG"; then
+            echo "===== 编译错误（前 80 行）====="
+            grep -nE "error:|warning: .*(is deprecated|will be)" "$LOG" | head -80 || true
+            echo "===== 编译器异常 ====="
+            grep -niE "SIGSEGV|signal|abort trap|internal error|please submit a bug" "$LOG" | head -20 || true
+            exit 1
+          fi
+
+      - name: 失败时上传完整构建日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-log-${{ inputs.market_version }}-${{ inputs.build_number }}
+          path: build/archive.log
+          retention-days: 7
+
+      - name: 导出 IPA
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/sign.env"
+          mkdir -p build
+          METHOD="${{ inputs.export_method }}"
+          case "$METHOD" in
+            app-store)   METHOD=app-store-connect ;;
+            ad-hoc)      METHOD=release-testing ;;
+            development) METHOD=debugging ;;
+          esac
+          echo "导出方式：$METHOD"
+          printf '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n\t<key>method</key>\n\t<string>%s</string>\n\t<key>teamID</key>\n\t<string>%s</string>\n</dict>\n</plist>\n' "$METHOD" "$TEAM_ID" > build/exportOptions.plist
+          xcodebuild -exportArchive \
+            -archivePath build/Chirography.xcarchive \
+            -exportPath build/export \
+            -exportOptionsPlist build/exportOptions.plist \
+            $SIGN_ARGS
+
+      - name: 校验 IPA 分发签名与 Bundle ID
+        run: |
+          set -euo pipefail
+          IPA=$(ls build/export/*.ipa | head -1)
+          TMP=$(mktemp -d)
+          unzip -q "$IPA" -d "$TMP"
+          APP=$(find "$TMP/Payload" -maxdepth 1 -name "*.app" | head -1)
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          if [ "$BID" != "$APP_ID" ]; then
+            echo "::error::Bundle ID 不匹配：期望 $APP_ID，实际 $BID"; exit 1
+          fi
+          if [ ! -f "$APP/embedded.mobileprovision" ]; then
+            echo "::error::没有 embedded.mobileprovision，签名不完整"; exit 1
+          fi
+          codesign -dvvv "$APP" 2>&1 | grep -E "Authority=|Identifier=|TeamIdentifier=" || true
+          if ! codesign -dvvv "$APP" 2>&1 | grep -q "Apple Distribution"; then
+            echo "::error::未检测到 Apple Distribution 签名"; exit 1
+          fi
+          echo "✅ Bundle ID $BID，Apple Distribution 签名校验通过"
+
+      - name: 上传 IPA 为构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chirography-iOS-${{ inputs.market_version }}-${{ inputs.build_number }}
+          path: build/export/*.ipa
+          retention-days: 30
+
+      - name: 上传到 TestFlight
+        if: ${{ inputs.upload_testflight }}
+        env:
+          KEY_PLAIN: ${{ secrets.ASC_API_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.appstoreconnect/private_keys
+          DEST="$HOME/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8"
+          printf '%s\n' "$KEY_PLAIN" > "$DEST"
+          chmod 600 "$DEST"
+          IPA=$(ls build/export/*.ipa | head -1)
+          set +e
+          OUT=$(xcrun altool --upload-app -f "$IPA" -t ios \
+            --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" 2>&1)
+          RC=$?
+          set -e
+          echo "$OUT"
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::altool 退出码非 0（$RC），TestFlight 上传失败"; exit 1
+          fi
+          if echo "$OUT" | grep -Eqi "UPLOAD FAILED|Failed to upload|Validation failed|STATE_ERROR"; then
+            echo "::error::altool 报告上传失败"; exit 1
+          fi
+          if ! echo "$OUT" | grep -q "UPLOAD SUCCEEDED"; then
+            echo "::error::未出现成功标志 UPLOAD SUCCEEDED，按失败处理"; exit 1
+          fi
+          echo "✅ 已提交 TestFlight，处理通常需要 5-15 分钟"

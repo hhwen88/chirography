@@ -1,0 +1,84 @@
+import Foundation
+import SwiftUI
+
+struct RootView: View {
+    @EnvironmentObject private var appState: AppState
+    @State private var selection = 0
+
+    var body: some View {
+        TabView(selection: $selection) {
+            if appState.line == .chinese {
+                NavigationStack {
+                    CopybookView()
+                }
+                .tabItem { Label(L("tab.copybook"), systemImage: "doc.text") }
+                .tag(0)
+
+                NavigationStack {
+                    StrokeOrderView()
+                }
+                .tabItem { Label(L("tab.stroke"), systemImage: "character") }
+                .tag(1)
+
+                NavigationStack {
+                    ChineseCreationView()
+                }
+                .tabItem { Label(L("tab.create"), systemImage: "pencil.tip") }
+                .tag(2)
+            } else {
+                NavigationStack {
+                    GuideSheetView()
+                }
+                .tabItem { Label(L("tab.guide"), systemImage: "doc.text.grid") }
+                .tag(0)
+
+                NavigationStack {
+                    WesternCreationView()
+                }
+                .tabItem { Label(L("tab.create"), systemImage: "pencil.tip") }
+                .tag(2)
+            }
+
+            NavigationStack {
+                GalleryView()
+            }
+            .tabItem { Label(L("tab.gallery"), systemImage: "photo.stack") }
+            .tag(3)
+
+            NavigationStack {
+                SettingsView()
+            }
+            .tabItem { Label(L("tab.settings"), systemImage: "gearshape") }
+            .tag(4)
+        }
+        .tint(AppTheme.accent(for: appState.line))
+        .onChange(of: appState.line) { _ in
+            selection = 0
+        }
+    }
+}
+
+struct LineSwitchMenu: View {
+    @EnvironmentObject private var appState: AppState
+
+    var body: some View {
+        Menu {
+            ForEach(ProductLine.allCases) { line in
+                Button {
+                    appState.line = line
+                } label: {
+                    Label(line == .chinese ? L("line.chinese") : L("line.western"),
+                          systemImage: appState.line == line ? "checkmark" : "circle")
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: appState.line == .chinese ? "brush" : "pencil")
+                Text(appState.line == .chinese ? L("line.chinese") : L("line.western"))
+                Image(systemName: "chevron.down")
+                    .font(.caption)
+            }
+        }
+        .accessibilityLabel(L("line.switch"))
+    }
+}
