@@ -9,7 +9,8 @@ DerivedData/
 *.hmap
 *.ipa
 *.xcarchive
-
+*.docx
+*.md
 # XcodeGen 生成的工程（CI 现场生成）
 Chirography.xcodeproj/
 
