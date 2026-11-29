@@ -10,6 +10,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Static validation (strings/plist/offline declaration)
+        run: bash .github/scripts/validate.sh
+
       - name: Install XcodeGen
         run: brew install xcodegen
 

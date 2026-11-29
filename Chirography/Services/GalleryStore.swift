@@ -38,11 +38,12 @@ final class GalleryStore: ObservableObject {
 
     @discardableResult
     func save(image: UIImage, line: ProductLine, title: String) -> Work? {
-        let work = Work(id: UUID(),
+        let id = UUID()
+        let work = Work(id: id,
                         createdAt: Date(),
                         line: line.rawValue,
                         title: title,
-                        imageFile: work.id.uuidString + ".png")
+                        imageFile: id.uuidString + ".png")
         guard let data = image.pngData() else { return nil }
         let url = worksDirectory.appendingPathComponent(work.imageFile)
         do {
@@ -63,8 +64,10 @@ final class GalleryStore: ObservableObject {
     }
 
     private func load() {
-        guard let data = try? Data(contentsOf: indexURL),
-              let decoded = try? JSONDecoder().decode([Work].self, from: data) else { return }
+        guard let data = try? Data(contentsOf: indexURL) else { return }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let decoded = try? decoder.decode([Work].self, from: data) else { return }
         works = decoded.sorted { $0.createdAt > $1.createdAt }
     }
 

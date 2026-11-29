@@ -45,14 +45,15 @@
 
 ## 5. workflow 实际做了什么
 
-1. 选择最新稳定 Xcode，校验 iOS SDK；检查 4 个 Secret。
-2. `brew install xcodegen` → `xcodegen generate` 生成 `Chirography.xcodeproj`。
-3. `agvtool new-marketing-version` / `agvtool new-version -all` 写入版本号。
-4. 将 `ASC_API_PRIVATE_KEY` 写入 `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`。
-5. `xcodebuild archive`：Release 配置、ad-hoc 签名 + API Key 云签名参数。
-6. `xcodebuild -exportArchive`：`method=app-store-connect`，由 API Key 自动创建/复用 Apple Distribution 证书与描述文件。
-7. 校验 IPA 内 `CFBundleIdentifier == app.chirography` 且由 **Apple Distribution** 签名。
-8. 上传 IPA 为 Actions artifact（保留 30 天），再用 `xcrun altool --upload-app` 上传 TestFlight，并严格检查 `UPLOAD SUCCEEDED` 标志。
+1. 检出代码后**先运行 `.github/scripts/validate.sh`**，在编译前检查 `Localizable.strings` 语法（末尾分号、UTF-8、三语键一致）、Info.plist、隐私清单和禁用 API；不通过则立即失败并打印具体行号。
+2. 选择最新稳定 Xcode，校验 iOS SDK；检查 4 个 Secret。
+3. `brew install xcodegen` → `xcodegen generate` 生成 `Chirography.xcodeproj`。
+4. `agvtool new-marketing-version` / `agvtool new-version -all` 写入版本号。
+5. 将 `ASC_API_PRIVATE_KEY` 写入 `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`。
+6. `xcodebuild archive`：Release 配置、ad-hoc 签名 + API Key 云签名参数。
+7. `xcodebuild -exportArchive`：`method=app-store-connect`，由 API Key 自动创建/复用 Apple Distribution 证书与描述文件。
+8. 校验 IPA 内 `CFBundleIdentifier == app.chirography` 且由 **Apple Distribution** 签名。
+9. 上传 IPA 为 Actions artifact（保留 30 天），再用 `xcrun altool --upload-app` 上传 TestFlight，并严格检查 `UPLOAD SUCCEEDED` 标志。
 
 失败时会上传 `build/archive.log` 作为 artifact，便于定位编译错误。
 
@@ -64,6 +65,7 @@
 | `未检测到 Apple Distribution 签名` | 导出阶段云签名未生效 | 确认 API Key 权限为 App Manager，且 Key ID/Issuer ID 匹配 |
 | `Invalid Pre-Release Train` / train version closed | `market_version` 已关闭 | 提高 `market_version`，如 `1.0.0` → `1.0.1` |
 | `ITMS-90725` SDK 预警 | 使用了 iOS 26 SDK | 当前不阻断；如需提前适配，保持 `use_legacy_xcode26=false` 使用 xcode-27 runner |
+| `Localizable.strings:1:1: validation failed: Couldn't parse property list` | `.strings` 条目缺少结尾分号或编码非法 | 本地执行 `bash .github/scripts/validate.sh` 会打印具体文件与行号；修复后重跑 |
 | 编译报 Swift 错误 | 源码与 Xcode 版本不兼容 | 看 artifact 中的 `archive.log`，按 error 行修复后重跑 |
 | altool 上传失败但退出码 0 | altool 偶发行为 | workflow 额外检查输出中的失败关键字与 `UPLOAD SUCCEEDED`，会正确判失败 |
 

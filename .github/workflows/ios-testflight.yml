@@ -62,6 +62,9 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v4
 
+      - name: 静态校验（strings/plist/离线声明）
+        run: bash .github/scripts/validate.sh
+
       - name: 选择 Xcode 并校验 iOS SDK
         run: |
           set -euo pipefail

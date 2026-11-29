@@ -108,4 +108,4 @@
 "print.failed" = "此裝置暫不支援列印。";
 "export.failed" = "匯出失敗。";
 "export.saved" = "已儲存到檔案 App";
-"storage.failed" = "無法在本機儲存作品。"
+"storage.failed" = "無法在本機儲存作品。";

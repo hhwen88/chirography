@@ -108,4 +108,4 @@
 "print.failed" = "Printing is not available on this device.";
 "export.failed" = "Export failed.";
 "export.saved" = "Saved to Files";
-"storage.failed" = "Unable to save the work locally."
+"storage.failed" = "Unable to save the work locally.";

@@ -66,6 +66,86 @@ if grep -q "NSPrivacyCollectedDataTypes" "$PRIVACY"; then echo "  [PASS] 未收�
 if grep -q "NSPrivacyAccessedAPICategoryUserDefaults" "$PRIVACY"; then echo "  [PASS] 已声明 UserDefaults 访问原因"; else echo "  [FAIL] 缺少 UserDefaults 访问声明"; FAIL=1; fi
 
 echo
+echo "=== Localizable.strings 语法（模拟 Xcode plist 校验）==="
+python3 - <<'PY' || FAIL=1
+import os, re, sys
+base = 'Chirography/Resources'
+entry = re.compile(r'^\s*"(?:\\.|[^"\\])*"\s*=\s*"(?:\\.|[^"\\])*"\s*;\s*(?://.*)?$')
+failed = False
+total = 0
+for lang in ['en', 'zh-Hans', 'zh-Hant']:
+    path = os.path.join(base, lang + '.lproj/Localizable.strings')
+    try:
+        text = open(path, 'rb').read().decode('utf-8-sig')
+    except UnicodeDecodeError as exc:
+        print(f'  [FAIL] {path} 不是合法 UTF-8: {exc}'); failed = True; continue
+    for no, line in enumerate(text.splitlines(), 1):
+        s = line.strip()
+        if not s or s.startswith('//') or s.startswith('/*') or s.startswith('*'):
+            continue
+        if not entry.match(line):
+            print(f'  [FAIL] {path}:{no} 条目格式非法（缺少分号或转义错误）: {s[:100]}')
+            failed = True
+        else:
+            total += 1
+if failed:
+    sys.exit(1)
+print(f'  [PASS] 三语 .strings 共 {total} 条，语法全部合法')
+PY
+if command -v plutil >/dev/null 2>&1; then
+  for f in Chirography/Resources/*.lproj/Localizable.strings; do
+    if plutil -lint "$f" >/dev/null 2>&1; then
+      echo "  [PASS] plutil -lint $f"
+    else
+      echo "  [FAIL] plutil -lint $f"; FAIL=1
+    fi
+  done
+else
+  echo "  [INFO] 本机无 plutil，已用 Python 严格解析替代"
+fi
+
+echo
+echo "=== Swift 静态风险扫描 ==="
+python3 - <<'PY' || FAIL=1
+import os, re, sys
+root = 'Chirography'
+decl = re.compile(r'\blet\s+([A-Za-z_]\w*)\s*=')
+issues = []
+for dirpath, _, files in os.walk(root):
+    for name in files:
+        if not name.endswith('.swift'):
+            continue
+        path = os.path.join(dirpath, name)
+        text = open(path, encoding='utf-8').read()
+        for match in decl.finditer(text):
+            var = match.group(1)
+            pos = match.end()
+            depth = 0
+            end = pos
+            # 只扫描「=」之后到本语句结束（括号闭合后的换行） between pos and end.
+            while end < len(text):
+                ch = text[end]
+                if ch == '{' and depth == 0:
+                    break
+                if ch in '([{':
+                    depth += 1
+                elif ch in ')]}':
+                    depth -= 1
+                elif ch == '\n' and depth <= 0:
+                    break
+                end += 1
+            initializer = text[pos:end]
+            if re.search(r'(?<![\w.])' + re.escape(var) + r'\s*[\.\[]', initializer):
+                line = text.count('\n', 0, match.start()) + 1
+                issues.append(f'{path}:{line} 在 {var} 的初始化表达式中引用了自身（Swift 编译错误）')
+for issue in issues:
+    print('  [FAIL]', issue)
+if issues:
+    sys.exit(1)
+print('  [PASS] 未发现变量初始化自引用')
+PY
+
+echo
 echo "=== 资源与本地化 ==="
 python3 - <<'PY' || FAIL=1
 import json, os, re, sys
