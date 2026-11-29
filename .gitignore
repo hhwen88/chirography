@@ -37,3 +37,5 @@ fastlane/test_output
 
 # 本地提取的说明文件副本（可选保留）
 spec_extracted.txt
+TESTFLIGHT_SETUP.md
+*.md
