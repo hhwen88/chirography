@@ -9,7 +9,20 @@ DerivedData/
 *.hmap
 *.ipa
 *.xcarchive
+
+# 产品说明书 / 文档类文件（本地保留，不上传 GitHub）
+*.md
+*.doc
 *.docx
+*.pdf
+*.rtf
+*.pages
+*.numbers
+*.xls
+*.xlsx
+# 注意：Chirography/Resources/StrokeData/ARPHICPL.TXT 是笔顺数据许可证，
+# App「关于」页运行时要读取，必须随源码上传，不能用 *.txt 全局忽略。
+
 # XcodeGen 生成的工程（CI 现场生成）
 Chirography.xcodeproj/
 
