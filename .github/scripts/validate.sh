@@ -105,6 +105,31 @@ else
 fi
 
 echo
+echo "=== LaunchScreen.storyboard 兼容性 ==="
+python3 - <<'PY' || FAIL=1
+import os, re, sys, xml.etree.ElementTree as ET
+sb = 'Chirography/Resources/LaunchScreen.storyboard'
+if not os.path.isfile(sb):
+    print('  [FAIL] 缺少 LaunchScreen.storyboard'); sys.exit(1)
+try:
+    ET.parse(sb)
+except ET.ParseError as exc:
+    print(f'  [FAIL] storyboard XML 非法: {exc}'); sys.exit(1)
+text = open(sb, encoding='utf-8').read()
+# Xcode 27 的 ibtoold 在解析 <fontDescription>（尤其 type=system + weight）时会抛
+# "-[IBUIFontDescription fontName]: unrecognized selector"，导致整份 storyboard 无法打开。
+# 启动页保持纯色背景，不放置任何文字/字体对象。
+for tag in ('fontDescription', 'label', 'button', 'textField', 'textView'):
+    if '<' + tag in text:
+        print(f'  [FAIL] storyboard 含 <{tag}>，Xcode 27 ibtoold 解析可能失败'); sys.exit(1)
+info = open('Chirography/Info.plist', encoding='utf-8').read()
+name_match = re.search(r'<key>UILaunchStoryboardName</key>\s*<string>([^<]+)</string>', info)
+if not name_match or name_match.group(1) + '.storyboard' != os.path.basename(sb):
+    print('  [FAIL] Info.plist 的 UILaunchStoryboardName 与 storyboard 文件不一致'); sys.exit(1)
+print('  [PASS] storyboard XML 合法、无字体对象、Info.plist 引用一致')
+PY
+
+echo
 echo "=== Swift 静态风险扫描 ==="
 python3 - <<'PY' || FAIL=1
 import os, re, sys
