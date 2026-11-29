@@ -171,6 +171,58 @@ print('  [PASS] 未发现变量初始化自引用')
 PY
 
 echo
+echo "=== Swift UIKit / CoreGraphics 编译风险扫描 ==="
+python3 - <<'PY' || FAIL=1
+import os, re, sys
+root = 'Chirography'
+issues = []
+
+def rel(line_no, path, msg):
+    issues.append(f'{path}:{line_no} {msg}')
+
+for dirpath, _, files in os.walk(root):
+    for name in files:
+        if not name.endswith('.swift'):
+            continue
+        path = os.path.join(dirpath, name)
+        lines = open(path, encoding='utf-8').read().splitlines()
+        for i, line in enumerate(lines):
+            code = line.split('//', 1)[0]
+
+            # 1) 自定义 InkColor 无 cgColor 成员，必须用 .uiColor.cgColor。
+            #    先收集形如 `let color = stroke.inkColor` 或 `let color = <x>.inkColor` 的别名，
+            #    再检查后续是否对其直接 .cgColor。
+            m = re.search(r'\blet\s+(\w+)\s*=\s*[\w.]*\.inkColor\s*$', code)
+            if m:
+                alias = m.group(1)
+                for j in range(i + 1, min(i + 8, len(lines))):
+                    if re.search(r'\b' + re.escape(alias) + r'\.cgColor\b', lines[j].split('//', 1)[0]):
+                        rel(i + 1, path, f'{alias} 是 InkColor（无 cgColor 成员），应改为 .uiColor.cgColor')
+                        break
+
+            # 2) 直接对 .inkColor 取 cgColor。
+            if re.search(r'\.inkColor\.cgColor\b', code):
+                rel(i + 1, path, 'InkColor 无 cgColor 成员，应改为 .uiColor.cgColor')
+
+            # 3) CGContext 没有 stroke(CGPath) 重载；传 CGMutablePath/CGPath 会编译失败。
+            #    允许 context.stroke(rect) / context.strokePath()。
+            if re.search(r'\.stroke\(\s*\w*(path|Path)\b', code):
+                rel(i + 1, path, 'CGContext 无 stroke(CGPath) 重载，应使用 addPath + strokePath')
+
+            # 4) coalescedTouches(for:) 返回 [UITouch]?，必须解包后才能取 isEmpty / 下标。
+            if 'coalescedTouches' in code:
+                rhs = code.split('coalescedTouches', 1)[1]
+                if '??' not in rhs and 'if let' not in code and 'guard let' not in code:
+                    rel(i + 1, path, 'coalescedTouches(for:) 返回可选数组，需 ?? 或 if let 解包')
+
+for issue in issues:
+    print('  [FAIL]', issue)
+if issues:
+    sys.exit(1)
+print('  [PASS] 未发现 UIKit/CoreGraphics 已知编译风险模式')
+PY
+
+echo
 echo "=== 资源与本地化 ==="
 python3 - <<'PY' || FAIL=1
 import json, os, re, sys

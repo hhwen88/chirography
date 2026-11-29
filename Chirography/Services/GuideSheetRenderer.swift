@@ -50,7 +50,6 @@ enum GuideSheetRenderer {
         format.opaque = false
         return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let ctx = renderer.cgContext
-            let bounds = CGRect(origin: .zero, size: size)
             let margin = min(config.margin, size.width * 0.12)
             let xHeight = min(max(10, config.xHeight), size.height / 18)
             let rowStep = xHeight * 1.45 + 6

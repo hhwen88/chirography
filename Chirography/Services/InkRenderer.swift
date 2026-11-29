@@ -59,7 +59,7 @@ enum InkRenderer {
 
     static func draw(stroke: InkStroke, in rect: CGRect, paperColor: UIColor) {
         guard let path = path(for: stroke, in: rect) else { return }
-        let color = stroke.inkColor
+        let color = stroke.inkColor.uiColor
         if let context = UIGraphicsGetCurrentContext() {
             context.saveGState()
             context.setFillColor(color.cgColor)
@@ -124,7 +124,9 @@ enum InkRenderer {
                 context.setLineWidth(lineWidth)
                 context.setLineCap(.round)
                 context.setLineJoin(.round)
-                context.stroke(path)
+                context.beginPath()
+                context.addPath(path)
+                context.strokePath()
             }
         }
     }

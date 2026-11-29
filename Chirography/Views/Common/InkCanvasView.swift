@@ -64,7 +64,7 @@ final class InkCanvasUIView: UIView {
         guard let touch = touches.first, var stroke = current else { return }
         let samples: [UITouch]
         if let event = event {
-            let coalesced = event.coalescedTouches(for: touch)
+            let coalesced = event.coalescedTouches(for: touch) ?? [touch]
             samples = coalesced.isEmpty ? [touch] : coalesced
         } else {
             samples = [touch]
