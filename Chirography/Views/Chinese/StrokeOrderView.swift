@@ -59,7 +59,8 @@ final class StrokeOrderUIView: UIView {
 }
 
 struct StrokeOrderView: View {
-    @State private var character = "永"
+    @EnvironmentObject private var session: SessionState
+
     @State private var step = 0
     @State private var playing = false
     @State private var shareItem: ShareItem?
@@ -70,8 +71,9 @@ struct StrokeOrderView: View {
     private let quickChars = Array("永和天地人心山水日月风云一二三四五六")
 
     private var strokes: [[CGPoint]] {
-        guard character.count == 1 else { return [] }
-        return store.strokes(for: character)
+        let value = session.snapshot.strokeCharacter
+        guard value.count == 1 else { return [] }
+        return store.strokes(for: value)
     }
 
     var body: some View {
@@ -79,12 +81,14 @@ struct StrokeOrderView: View {
             VStack(spacing: 16) {
                 // 输入 + 状态提示。
                 VStack(spacing: 6) {
-                    TextField(L("stroke.placeholder"), text: $character)
+                    TextField(L("stroke.placeholder"), text: $session.snapshot.strokeCharacter)
                         .textFieldStyle(.roundedBorder)
                         .font(.title2)
                         .multilineTextAlignment(.center)
-                        .onChange(of: character) { _ in
-                            if character.count > 1 { character = String(character.prefix(1)) }
+                        .onChange(of: session.snapshot.strokeCharacter) { _ in
+                            if session.snapshot.strokeCharacter.count > 1 {
+                                session.snapshot.strokeCharacter = String(session.snapshot.strokeCharacter.prefix(1))
+                            }
                             step = 0
                             playing = false
                         }
@@ -100,12 +104,12 @@ struct StrokeOrderView: View {
                         .foregroundColor(.secondary)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8), spacing: 6) {
                         ForEach(quickChars, id: \.self) { ch in
-                            Button { character = String(ch); step = 0; playing = false } label: {
+                            Button { session.snapshot.strokeCharacter = String(ch); step = 0; playing = false } label: {
                                 Text(String(ch))
                                     .font(.title3)
                                     .frame(maxWidth: .infinity)
                                     .aspectRatio(1, contentMode: .fit)
-                                    .background(character == String(ch) ? Color.accentColor.opacity(0.2) : Color(uiColor: .secondarySystemBackground))
+                                    .background(session.snapshot.strokeCharacter == String(ch) ? Color.accentColor.opacity(0.2) : Color(uiColor: .secondarySystemBackground))
                                     .cornerRadius(8)
                             }
                             .buttonStyle(.plain)
@@ -120,7 +124,7 @@ struct StrokeOrderView: View {
                             .foregroundColor(.secondary)
                         Text(L("stroke.unavailable"))
                             .foregroundColor(.secondary)
-                        Text(L("stroke.unavailable.detail"))
+                        Text(store.characterCount == 0 ? L("stroke.data.missing") : L("stroke.unavailable.detail"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -204,7 +208,7 @@ struct StrokeOrderView: View {
         }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .sheet(isPresented: $showCopybook) {
-            SingleCharacterCopybookSheet(character: character)
+            SingleCharacterCopybookSheet(character: session.snapshot.strokeCharacter)
         }
     }
 

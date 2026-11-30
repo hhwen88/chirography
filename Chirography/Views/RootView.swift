@@ -58,6 +58,31 @@ struct RootView: View {
     }
 }
 
+/// 左上角的「笔」选择：钢笔 / 毛笔 / 软头笔。
+/// 放在所有书写界面的导航行首，选择后影响实际笔迹宽度、压力响应与飞白。
+struct InstrumentPickerMenu: View {
+    @EnvironmentObject private var settings: SettingsManager
+
+    var body: some View {
+        Menu {
+            Picker(L("pen.title"), selection: $settings.instrument) {
+                ForEach(WritingInstrument.allCases) { item in
+                    Text(item.displayName).tag(item)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: settings.instrument.iconName)
+                Text(L("pen.title"))
+                Image(systemName: "chevron.down")
+                    .font(.caption2)
+            }
+        }
+        .accessibilityLabel(L("pen.title"))
+    }
+}
+
 struct LineSwitchMenu: View {
     @EnvironmentObject private var appState: AppState
 

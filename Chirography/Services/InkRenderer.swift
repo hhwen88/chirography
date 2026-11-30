@@ -45,8 +45,16 @@ enum InkRenderer {
         let t = CGFloat(index) / CGFloat(max(1, total - 1))
         let taper = min(1, max(0.28, min(t * 10, (1 - t) * 10)))
         switch stroke.brushStyle {
+        case .fountain:
+            // 钢笔：笔尖刚性大，正常书写几乎等宽；仅保留极轻微的压力反馈。
+            return stroke.baseWidth * (0.82 + 0.18 * point.force) * taper
         case .brush:
-            return stroke.baseWidth * (0.32 + 0.88 * point.force) * taper
+            // 毛笔：垂直压力决定铺毫宽度，倾斜时笔锋略展开。
+            let tilt = 1.18 - 0.28 * point.altitude
+            return stroke.baseWidth * (0.20 + 1.05 * point.force) * taper * tilt
+        case .soft:
+            // 软头笔（秀丽笔）：出墨均匀，压力响应居中，无飞白。
+            return stroke.baseWidth * (0.42 + 0.82 * point.force) * taper
         case .copperplate:
             return stroke.baseWidth * (0.12 + 1.30 * point.force) * taper
         case .italic:
@@ -68,7 +76,7 @@ enum InkRenderer {
             context.restoreGState()
         }
 
-        // 飞白：轻压力高速段叠加纸色细痕，模拟枯笔。
+        // 飞白：仅毛笔轻压力段出现，模拟枯笔；钢笔与软头笔保持出墨均匀。
         if stroke.brushStyle == .brush {
             let pts = stroke.points
             let paper = paperColor.withAlphaComponent(0.58)

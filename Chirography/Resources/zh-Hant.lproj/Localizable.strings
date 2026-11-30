@@ -192,3 +192,9 @@
 "auth.lock.tip" = "為保護隱私，應用程式已鎖定";
 "auth.unlock" = "解鎖";
 "auth.reason.unlock" = "驗證身分解鎖";
+"copybook.done" = "完成";
+"pen.title" = "筆";
+"pen.fountain" = "鋼筆";
+"pen.brush" = "毛筆";
+"pen.soft" = "軟頭筆";
+"stroke.data.missing" = "筆順資料未載入，請重新安裝 App。";

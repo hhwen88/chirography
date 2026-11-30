@@ -6,6 +6,7 @@ struct ChirographyApp: App {
     @StateObject private var appState: AppState = .shared
     @StateObject private var language: LanguageManager = .shared
     @StateObject private var settings: SettingsManager = .shared
+    @StateObject private var session: SessionState = .shared
     @State private var unlocked = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -16,6 +17,7 @@ struct ChirographyApp: App {
                     .environmentObject(appState)
                     .environmentObject(language)
                     .environmentObject(settings)
+                    .environmentObject(session)
 
                 if settings.biometricsEnabled && !unlocked {
                     LockView {

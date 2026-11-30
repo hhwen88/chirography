@@ -11,9 +11,14 @@ targets:
     platform: iOS
     deploymentTarget: "16.0"
     sources:
-      - path: Chirography
-        excludes:
-          - "**/*.entitlements"
+      - path: Chirography/App
+      - path: Chirography/Models
+      - path: Chirography/Services
+      - path: Chirography/Views
+      - path: Chirography/ChirographyApp.swift
+    # 显式声明资源，避免 XcodeGen 版本差异导致 JSON / lproj / storyboard 漏进 bundle。
+    resources:
+      - path: Chirography/Resources
     settings:
       base:
         PRODUCT_NAME: Chirography

@@ -92,12 +92,19 @@ enum ExportCompositor {
             }
             context.restoreGState()
 
-            if options.frameLineWidth > 0 && !options.ovalCrop {
+            if options.frameLineWidth > 0 {
                 context.setStrokeColor(options.frameLineColor.cgColor)
                 context.setLineWidth(options.frameLineWidth)
-                context.stroke(CGRect(x: padding / 2, y: padding / 2,
-                                      width: outputSize.width - padding,
-                                      height: outputSize.height - padding))
+                if options.ovalCrop {
+                    let inset = options.frameLineWidth
+                    let oval = CGPath(ellipseIn: contentRect.insetBy(dx: inset, dy: inset), transform: nil)
+                    context.addPath(oval)
+                    context.strokePath()
+                } else {
+                    context.stroke(CGRect(x: padding / 2, y: padding / 2,
+                                          width: outputSize.width - padding,
+                                          height: outputSize.height - padding))
+                }
             }
 
             if !options.signature.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {

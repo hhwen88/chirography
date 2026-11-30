@@ -192,3 +192,9 @@
 "auth.lock.tip" = "为保护隐私，应用已锁定";
 "auth.unlock" = "解锁";
 "auth.reason.unlock" = "验证身份以解锁";
+"copybook.done" = "完成";
+"pen.title" = "笔";
+"pen.fountain" = "钢笔";
+"pen.brush" = "毛笔";
+"pen.soft" = "软头笔";
+"stroke.data.missing" = "笔顺数据未载入，请重新安装 App。";

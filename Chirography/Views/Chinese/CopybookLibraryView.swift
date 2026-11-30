@@ -40,17 +40,9 @@ struct CopybookLibraryView: View {
                             dismiss()
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text(book.title)
-                                        .font(.headline)
-                                    Spacer()
-                                    Text(book.calligraphyStyle.displayName)
-                                        .font(.caption)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 3)
-                                        .background(Color.accentColor.opacity(0.15))
-                                        .cornerRadius(8)
-                                }
+                                // 字帖库是预置内容，不限定书体，因此不显示书体标签。
+                                Text(book.title)
+                                    .font(.headline)
                                 Text(book.desc)
                                     .font(.caption)
                                     .foregroundColor(.secondary)

@@ -5,66 +5,78 @@ import UIKit
 struct WesternCreationView: View {
     var guideConfig: GuideSheetConfiguration
 
-    @State private var showGuide: Bool
-
     @EnvironmentObject private var settings: SettingsManager
-
-    init(showGuide: Bool = false, guideConfig: GuideSheetConfiguration = .default) {
-        self.guideConfig = guideConfig
-        _showGuide = State(initialValue: showGuide)
-    }
+    @EnvironmentObject private var session: SessionState
 
     @State private var strokes: [InkStroke] = []
     @State private var redoStrokes: [InkStroke] = []
-    @State private var nib: NibStyle = .italic
-    @State private var paper: WesternPaper = .pure
-    @State private var frame: WesternFrame = .thin
-    @State private var exportSize: ExportCanvasSize = .original
-    @State private var keepGuides = false
+    @State private var forceShowGuides: Bool
     @State private var showingExportSheet = false
     @State private var shareItem: ShareItem?
     @State private var saveConfirmation = false
     @State private var canvasSize: CGSize = CGSize(width: 1000, height: 1200)
+
+    init(showGuide: Bool = false, guideConfig: GuideSheetConfiguration = .default) {
+        self.guideConfig = guideConfig
+        _forceShowGuides = State(initialValue: showGuide)
+    }
+
+    private var showGuide: Bool { session.snapshot.westernShowGuides }
 
     private var guideImage: UIImage? {
         guard showGuide else { return nil }
         return GuideSheetRenderer.canvasGuideImage(config: guideConfig, size: canvasSize)
     }
 
+    private var paperColor: UIColor { session.snapshot.westernPaper.uiColor }
+
     var body: some View {
         GeometryReader { geometry in
-            InkCanvasView(strokes: $strokes,
-                          brushStyle: nib == .italic ? .italic : .copperplate,
-                          inkColor: .black,
-                          baseWidth: nib == .italic ? 9 : 7,
-                          sensitivity: CGFloat(settings.sensitivity),
-                          paperColor: paper.uiColor,
-                          guideImage: guideImage)
-                .onAppear { canvasSize = geometry.size }
-                .onChange(of: geometry.size) { newSize in canvasSize = newSize }
+            ZStack {
+                InkCanvasView(strokes: $strokes,
+                              brushStyle: settings.instrument.brushStyle,
+                              inkColor: .black,
+                              baseWidth: settings.instrument.baseWidth
+                                  * (session.snapshot.westernNib == .italic ? 1 : 0.82),
+                              sensitivity: CGFloat(settings.sensitivity),
+                              paperColor: paperColor,
+                              guideImage: guideImage)
+
+                frameOverlay
+                    .allowsHitTesting(false)
+            }
+            .coordinateSpace(name: "canvas")
+            .onAppear {
+                canvasSize = geometry.size
+                if forceShowGuides { session.snapshot.westernShowGuides = true }
+            }
+            .onChange(of: geometry.size) { newSize in canvasSize = newSize }
         }
-        .background(Color(uiColor: paper.uiColor))
+        .background(Color(uiColor: paperColor))
         .navigationTitle(L("western.create.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                InstrumentPickerMenu()
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
-                    Picker(L("western.pen"), selection: $nib) {
+                    Picker(L("western.pen"), selection: $session.snapshot.westernNib) {
                         ForEach(NibStyle.allCases) { style in
                             Text(style.displayName).tag(style)
                         }
                     }
-                    Picker(L("create.bg"), selection: $paper) {
+                    Picker(L("create.bg"), selection: $session.snapshot.westernPaper) {
                         ForEach(WesternPaper.allCases) { item in
                             Text(item.displayName).tag(item)
                         }
                     }
-                    Picker(L("create.frame"), selection: $frame) {
+                    Picker(L("create.frame"), selection: $session.snapshot.westernFrame) {
                         ForEach(WesternFrame.allCases) { item in
                             Text(item.displayName).tag(item)
                         }
                     }
-                    Toggle(L("guide.showLines"), isOn: $showGuide)
+                    Toggle(L("guide.showLines"), isOn: $session.snapshot.westernShowGuides)
                 } label: {
                     Image(systemName: "paintbrush")
                 }
@@ -106,17 +118,37 @@ struct WesternCreationView: View {
         }
     }
 
+    @ViewBuilder
+    private var frameOverlay: some View {
+        let frame = session.snapshot.westernFrame
+        if frame != .none {
+            let inset: CGFloat = frame == .thick ? 18 : 10
+            ZStack {
+                if frame == .oval {
+                    Ellipse()
+                        .stroke(Color(uiColor: UIColor(red: 0.25, green: 0.31, blue: 0.38, alpha: 1)),
+                                lineWidth: CGFloat(frame.lineWidth))
+                } else {
+                    RoundedRectangle(cornerRadius: frame == .thin ? 2 : 4)
+                        .stroke(Color(uiColor: UIColor(red: 0.25, green: 0.31, blue: 0.38, alpha: 1)),
+                                lineWidth: CGFloat(frame.lineWidth))
+                }
+            }
+            .padding(inset)
+        }
+    }
+
     private var exportSheet: some View {
         NavigationStack {
             Form {
-                Picker("", selection: $exportSize) {
+                Picker("", selection: $session.snapshot.westernExportSize) {
                     ForEach(ExportCanvasSize.allCases) { size in
                         Text(size.displayName).tag(size)
                     }
                 }
                 .pickerStyle(.segmented)
 
-                Toggle(L("guide.keepLines"), isOn: $keepGuides)
+                Toggle(L("guide.keepLines"), isOn: $session.snapshot.westernKeepGuides)
 
                 Button(L("common.save")) { saveToGallery() }
                 Button(L("common.png")) { exportPNG() }
@@ -134,18 +166,19 @@ struct WesternCreationView: View {
 
     private func artwork() -> UIImage? {
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
-        let canvas = InkRenderer.image(strokes: strokes, size: size, background: paper.uiColor)
-        let options = ArtworkOptions.western(paper: paper.uiColor,
-                                             frame: frame,
-                                             target: exportSize.targetSize,
+        let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor)
+        let options = ArtworkOptions.western(paper: paperColor,
+                                             frame: session.snapshot.westernFrame,
+                                             target: session.snapshot.westernExportSize.targetSize,
                                              guides: guideImage,
-                                             keepGuides: keepGuides && showGuide)
+                                             keepGuides: session.snapshot.westernKeepGuides && showGuide)
         return ExportCompositor.compose(canvas: canvas, options: options)
     }
 
     private func saveToGallery() {
         guard let image = artwork() else { return }
-        _ = GalleryStore.shared.save(image: image, line: .western, title: nib.displayName)
+        _ = GalleryStore.shared.save(image: image, line: .western,
+                                     title: session.snapshot.westernNib.displayName)
     }
 
     private func exportPNG() {

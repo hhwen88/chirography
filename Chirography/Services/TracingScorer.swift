@@ -27,12 +27,23 @@ struct TraceScore: Codable, Identifiable, Hashable {
 }
 
 /// 临摹评分结果：分数 + 改进建议 + 鼓励话语。
-struct TraceEvaluation {
+struct TraceEvaluation: Identifiable {
+    let id: UUID
     let score: Int
     let coverage: Double
     let alignment: Double
     let suggestions: [String]
     let encouragement: String
+
+    init(id: UUID = UUID(), score: Int, coverage: Double, alignment: Double,
+         suggestions: [String], encouragement: String) {
+        self.id = id
+        self.score = score
+        self.coverage = coverage
+        self.alignment = alignment
+        self.suggestions = suggestions
+        self.encouragement = encouragement
+    }
 }
 
 /// 临摹效果评分：用几何启发式算法，比较用户笔迹与标准字中线的覆盖与对位。

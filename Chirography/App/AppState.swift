@@ -8,6 +8,49 @@ enum ProductLine: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+/// 书写工具：钢笔 / 毛笔 / 软头笔。
+/// 只影响笔迹手感，不改变纸面与导出尺寸。
+enum WritingInstrument: String, CaseIterable, Identifiable, Codable {
+    case fountain
+    case brush
+    case soft
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .fountain: return L("pen.fountain")
+        case .brush: return L("pen.brush")
+        case .soft: return L("pen.soft")
+        }
+    }
+
+    var iconName: String {
+        switch self {
+        case .fountain: return "pencil"
+        case .brush: return "paintbrush"
+        case .soft: return "pencil.tip"
+        }
+    }
+
+    var brushStyle: BrushStyle {
+        switch self {
+        case .fountain: return .fountain
+        case .brush: return .brush
+        case .soft: return .soft
+        }
+    }
+
+    /// 归一化基准笔宽（导出时按画布尺寸缩放）。
+    var baseWidth: CGFloat {
+        switch self {
+        case .fountain: return 3.4
+        case .brush: return 12
+        case .soft: return 7.5
+        }
+    }
+}
+
 final class AppState: ObservableObject {
     static let shared = AppState()
 
@@ -23,7 +66,7 @@ final class AppState: ObservableObject {
     }
 }
 
-enum PaperSize: String, CaseIterable, Identifiable {
+enum PaperSize: String, CaseIterable, Identifiable, Codable {
     case a4
     case letter
 
@@ -73,6 +116,10 @@ final class SettingsManager: ObservableObject {
         didSet { UserDefaults.standard.set(biometricsEnabled, forKey: "chirography.biometrics") }
     }
 
+    @Published var instrument: WritingInstrument {
+        didSet { UserDefaults.standard.set(instrument.rawValue, forKey: "chirography.instrument") }
+    }
+
     private init() {
         let d = UserDefaults.standard
         self.paperSize = PaperSize(rawValue: d.string(forKey: "chirography.paper") ?? "") ?? .a4
@@ -83,6 +130,66 @@ final class SettingsManager: ObservableObject {
         self.themeColor = AppThemeColor(rawValue: d.string(forKey: "chirography.theme") ?? "") ?? .cinnabar
         self.biometricsEnabled = d.object(forKey: "chirography.biometrics") == nil
             ? false : d.bool(forKey: "chirography.biometrics")
+        self.instrument = WritingInstrument(rawValue: d.string(forKey: "chirography.instrument") ?? "")
+            ?? .brush
+    }
+}
+
+/// 用户最近一次的可编辑状态。全部本地持久化，不上传。
+/// 使用单一 Codable 快照，避免逐字段 UserDefaults 读写造成状态漂移。
+struct SessionSnapshot: Codable {
+    var copyText: String = CopybookConfiguration.default.text
+    var copyGrid: GridStyle = .tian
+    var copyCols: Int = 5
+    var copyTraceAlpha: Double = 0.28
+    var copyStyle: CalligraphyStyle = .kai
+
+    var strokeCharacter: String = "永"
+
+    var traceStyle: CalligraphyStyle = .kai
+    var traceGrid: GridStyle = .tian
+    var traceAlpha: Double = 0.28
+
+    var chineseInk: InkColor = .black
+    var chineseFrame: ChineseFrame = .none
+    var signature: String = ""
+    var signatureVertical: Bool = true
+    var signatureX: CGFloat = 0.18
+    var signatureY: CGFloat = 0.72
+    var sealText: String = ""
+    var sealX: CGFloat = 0.22
+    var sealY: CGFloat = 0.84
+    var sealStyle: SealStyle = .zhuWen
+
+    var westernNib: NibStyle = .italic
+    var westernPaper: WesternPaper = .pure
+    var westernFrame: WesternFrame = .thin
+    var westernExportSize: ExportCanvasSize = .original
+    var westernKeepGuides: Bool = false
+    var westernShowGuides: Bool = true
+}
+
+final class SessionState: ObservableObject {
+    static let shared = SessionState()
+
+    private let storeKey = "chirography.session.v1"
+    @Published var snapshot: SessionSnapshot {
+        didSet { persist() }
+    }
+
+    private init() {
+        let defaults = UserDefaults.standard
+        if let data = defaults.data(forKey: "chirography.session.v1"),
+           let decoded = try? JSONDecoder().decode(SessionSnapshot.self, from: data) {
+            self.snapshot = decoded
+        } else {
+            self.snapshot = SessionSnapshot()
+        }
+    }
+
+    private func persist() {
+        guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        UserDefaults.standard.set(data, forKey: storeKey)
     }
 }
 

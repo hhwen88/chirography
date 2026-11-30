@@ -39,6 +39,13 @@ struct SettingsView: View {
             }
 
             Section(L("settings.write")) {
+                Picker(L("pen.title"), selection: $settings.instrument) {
+                    ForEach(WritingInstrument.allCases) { item in
+                        Text(item.displayName).tag(item)
+                    }
+                }
+                .pickerStyle(.menu)
+
                 Slider(value: $settings.sensitivity, in: 0.4...2.5, step: 0.1)
                 Text("\(settings.sensitivity, specifier: "%.1f")×")
                     .font(.caption)

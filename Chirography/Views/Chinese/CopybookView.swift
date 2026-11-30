@@ -3,12 +3,9 @@ import SwiftUI
 
 struct CopybookView: View {
     @EnvironmentObject private var settings: SettingsManager
+    @EnvironmentObject private var session: SessionState
 
-    @State private var text = CopybookConfiguration.default.text
-    @State private var grid: GridStyle = .tian
-    @State private var cols = 5
-    @State private var traceAlpha: Double = 0.28
-    @State private var style: CalligraphyStyle = .kai
+    @FocusState private var textFocused: Bool
     @State private var preview: UIImage?
     @State private var shareItem: ShareItem?
     @State private var printAlert = false
@@ -16,9 +13,13 @@ struct CopybookView: View {
     @State private var showLibrary = false
 
     private var config: CopybookConfiguration {
-        CopybookConfiguration(text: text, grid: grid, cols: cols,
-                              paper: settings.paperSize, traceAlpha: CGFloat(traceAlpha),
-                              style: style, texture: settings.paperTexture)
+        CopybookConfiguration(text: session.snapshot.copyText,
+                              grid: session.snapshot.copyGrid,
+                              cols: session.snapshot.copyCols,
+                              paper: settings.paperSize,
+                              traceAlpha: CGFloat(session.snapshot.copyTraceAlpha),
+                              style: session.snapshot.copyStyle,
+                              texture: settings.paperTexture)
     }
 
     var body: some View {
@@ -27,15 +28,22 @@ struct CopybookView: View {
                 if geometry.size.width >= 760 {
                     HStack(alignment: .top, spacing: 16) {
                         configurationPanel
-                            .frame(width: 300)
+                            .frame(width: 320)
                         previewPanel
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 } else {
-                    VStack(spacing: 0) {
-                        configurationPanel
-                        Divider().padding(.vertical, 8)
+                    VStack(spacing: 8) {
+                        // 配置区压缩为可滚动区，把剩余高度尽量留给纸张预览。
+                        ScrollView {
+                            configurationPanel
+                        }
+                        .frame(maxHeight: min(340, geometry.size.height * 0.42))
+
+                        Divider()
+
                         previewPanel
+                            .frame(maxHeight: .infinity)
                     }
                 }
             }
@@ -45,28 +53,31 @@ struct CopybookView: View {
         .navigationTitle(L("tab.copybook"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                InstrumentPickerMenu()
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
-                HStack {
+                HStack(spacing: 12) {
                     Button { showLibrary = true } label: {
-                        Label(L("library.title"), systemImage: "books.vertical")
+                        Image(systemName: "books.vertical")
                     }
                     LineSwitchMenu()
                 }
             }
         }
         .onAppear(perform: refreshPreview)
-        .onChange(of: text) { _ in enforceLength(); refreshPreview() }
-        .onChange(of: grid) { _ in refreshPreview() }
-        .onChange(of: cols) { _ in refreshPreview() }
-        .onChange(of: traceAlpha) { _ in refreshPreview() }
-        .onChange(of: style) { _ in refreshPreview() }
+        .onChange(of: session.snapshot.copyText) { _ in enforceLength(); refreshPreview() }
+        .onChange(of: session.snapshot.copyGrid) { _ in refreshPreview() }
+        .onChange(of: session.snapshot.copyCols) { _ in refreshPreview() }
+        .onChange(of: session.snapshot.copyTraceAlpha) { _ in refreshPreview() }
+        .onChange(of: session.snapshot.copyStyle) { _ in refreshPreview() }
         .onChange(of: settings.paperTexture) { _ in refreshPreview() }
         .onChange(of: settings.paperSize) { _ in refreshPreview() }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .sheet(isPresented: $showLibrary) {
             CopybookLibraryView { entry in
-                text = entry.text
-                style = entry.calligraphyStyle
+                // 字帖库只提供预置文本，书体与纸质继续沿用当前选择。
+                session.snapshot.copyText = entry.text
                 showLibrary = false
             }
         }
@@ -76,84 +87,118 @@ struct CopybookView: View {
     }
 
     private var configurationPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // 文本输入框：无冗余说明文字，占位符即提示。
-            TextEditor(text: $text)
-                .frame(height: 76)
-                .padding(6)
+        VStack(alignment: .leading, spacing: 10) {
+            TextEditor(text: $session.snapshot.copyText)
+                .focused($textFocused)
+                .frame(height: 72)
+                .padding(5)
                 .background(Color(uiColor: .secondarySystemBackground))
                 .cornerRadius(8)
                 .overlay(
                     RoundedRectangle(cornerRadius: 8)
                         .stroke(Color(uiColor: .separator), lineWidth: 0.5)
                 )
+                // 点击输入框后可用键盘上的「完成」主动收起键盘。
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button(L("copybook.done")) { textFocused = false }
+                    }
+                }
 
-            HStack {
-                Text("\(config.characters.count) / \(CopybookConfiguration.maxCharacters)")
-                    .font(.caption)
-                    .foregroundColor(config.characters.count >= CopybookConfiguration.maxCharacters ? .red : .secondary)
-                Spacer()
-            }
-
-            Picker(L("copybook.grid"), selection: $grid) {
+            Picker(L("copybook.grid"), selection: $session.snapshot.copyGrid) {
                 ForEach(GridStyle.allCases) { item in
                     Text(item.displayName).tag(item)
                 }
             }
             .pickerStyle(.segmented)
 
-            Picker(L("style.title"), selection: $style) {
-                ForEach(CalligraphyStyle.allCases) { item in
-                    Text(item.displayName).tag(item)
+            // 书体与纸质同一行。
+            HStack(spacing: 10) {
+                Picker(L("style.title"), selection: $session.snapshot.copyStyle) {
+                    ForEach(CalligraphyStyle.allCases) { item in
+                        Text(item.displayName).tag(item)
+                    }
                 }
-            }
-            .pickerStyle(.menu)
+                .pickerStyle(.menu)
+                .frame(maxWidth: .infinity)
 
-            // 列数与描红颜色同一行。
+                Divider()
+                    .frame(height: 26)
+
+                Picker(L("paper.title"), selection: $settings.paperTexture) {
+                    ForEach(PaperTexture.allCases) { item in
+                        Text(item.displayName).tag(item)
+                    }
+                }
+                .pickerStyle(.menu)
+                .frame(maxWidth: .infinity)
+            }
+            .font(.subheadline)
+
             HStack(spacing: 12) {
                 HStack {
                     Text(L("copybook.cols"))
-                    Stepper("", value: $cols, in: 2...12)
+                    Stepper("", value: $session.snapshot.copyCols, in: 2...12)
                         .labelsHidden()
-                    Text("\(cols)")
+                    Text("\(session.snapshot.copyCols)")
                         .frame(width: 20)
                 }
                 Divider().frame(height: 24)
                 HStack {
                     Text(L("copybook.red"))
-                    Slider(value: $traceAlpha, in: 0.12...0.75, step: 0.01)
+                    Slider(value: $session.snapshot.copyTraceAlpha, in: 0.12...0.75, step: 0.01)
                 }
             }
             .font(.subheadline)
 
-            // 纸质选择。
-            Picker(L("paper.title"), selection: $settings.paperTexture) {
-                ForEach(PaperTexture.allCases) { item in
-                    Text(item.displayName).tag(item)
-                }
-            }
-            .pickerStyle(.menu)
-
-            HStack(spacing: 10) {
-                Button { exportPDF() } label: {
-                    Label(L("common.pdf"), systemImage: "doc.richtext")
-                }
-                Button { printDocument() } label: {
-                    Label(L("common.print"), systemImage: "printer")
-                }
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(Color(uiColor: settings.themeColor.uiColor))
-
-            NavigationLink {
-                ChineseCreationView(initialText: text, isTrace: true, traceStyle: style, traceTexture: settings.paperTexture)
-            } label: {
-                Label(L("copybook.startTracing"), systemImage: "pencil.tip")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(Color(uiColor: settings.themeColor.uiColor))
+            actionButtons
         }
+    }
+
+    @ViewBuilder
+    private var actionButtons: some View {
+        HStack(spacing: 6) {
+            NavigationLink {
+                ChineseCreationView(initialText: config.text,
+                                    isTrace: true,
+                                    traceStyle: config.style,
+                                    traceTexture: config.texture,
+                                    traceGrid: config.grid,
+                                    traceAlpha: config.traceAlpha)
+            } label: {
+                actionButton(title: L("copybook.startTracing"), systemImage: "pencil.tip")
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color(uiColor: settings.themeColor.uiColor))
+
+            Button { exportPDF() } label: {
+                actionButton(title: L("common.pdf"), systemImage: "doc.richtext")
+            }
+            .buttonStyle(.bordered)
+
+            Button { exportPNG() } label: {
+                actionButton(title: L("common.png"), systemImage: "photo")
+            }
+            .buttonStyle(.bordered)
+
+            Button { printDocument() } label: {
+                actionButton(title: L("common.print"), systemImage: "printer")
+            }
+            .buttonStyle(.bordered)
+        }
+        .font(.caption2)
+    }
+
+    private func actionButton(title: String, systemImage: String) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: systemImage)
+            Text(title)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, minHeight: 46)
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder
@@ -173,12 +218,16 @@ struct CopybookView: View {
                 .foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // 点击纸张预览也能收起键盘。
+        .onTapGesture { textFocused = false }
     }
 
     private func enforceLength() {
-        let count = text.filter { !$0.isWhitespace }.count
-        if count > CopybookConfiguration.maxCharacters {
-            text = String(text.prefix(CopybookConfiguration.maxCharacters + 20))
+        let chars = Array(session.snapshot.copyText.filter { !$0.isWhitespace }
+            .prefix(CopybookConfiguration.maxCharacters))
+        let normalized = String(chars)
+        if normalized != session.snapshot.copyText {
+            session.snapshot.copyText = normalized
             showLengthAlert = true
         }
     }
@@ -194,6 +243,15 @@ struct CopybookView: View {
                                                   fileExtension: "pdf") {
             shareItem = ShareItem(url: url)
         }
+    }
+
+    private func exportPNG() {
+        guard let image = CopybookRenderer.previewImage(config: config, maxWidth: 1800),
+              let data = image.pngData(),
+              let url = try? FileSaver.temporaryFile(data: data,
+                                                     name: L("app.name") + "-" + L("tab.copybook"),
+                                                     fileExtension: "png") else { return }
+        shareItem = ShareItem(url: url)
     }
 
     private func printDocument() {

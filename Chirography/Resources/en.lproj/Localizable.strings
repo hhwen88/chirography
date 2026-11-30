@@ -192,3 +192,9 @@
 "auth.lock.tip" = "App is locked for your privacy";
 "auth.unlock" = "Unlock";
 "auth.reason.unlock" = "Verify identity to unlock";
+"copybook.done" = "Done";
+"pen.title" = "Pen";
+"pen.fountain" = "Fountain pen";
+"pen.brush" = "Brush pen";
+"pen.soft" = "Soft-tip pen";
+"stroke.data.missing" = "Stroke-order data is not loaded. Please reinstall the app.";

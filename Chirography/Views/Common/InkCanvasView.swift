@@ -152,7 +152,11 @@ final class InkCanvasUIView: UIView {
         let width = max(1, bounds.width)
         let height = max(1, bounds.height)
         let maximum = max(0.001, touch.maximumPossibleForce)
-        let raw = min(1, max(0, touch.force / maximum))
+        let measured = touch.force / maximum
+        // Apple Pencil 直接使用真实压力；手指/普通触控笔没有可靠压力值，
+        // 用接近中锋书写的基准值，避免所有笔画都细如发丝。
+        let baseline: CGFloat = touch.type == .pencil ? 0 : 0.52
+        let raw = min(1, max(0, touch.type == .pencil ? measured : max(baseline, measured)))
         let exponent = 1 / max(0.4, min(2.5, sensitivity))
         let force = min(1, max(0.04, pow(raw, exponent)))
         let altitude = min(1, max(0, touch.altitudeAngle / (CGFloat.pi / 2)))

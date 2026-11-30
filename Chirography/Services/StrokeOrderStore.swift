@@ -30,6 +30,14 @@ final class StrokeOrderStore {
         if let all = Bundle.main.urls(forResourcesWithExtension: "json", subdirectory: "StrokeData") {
             candidates.append(contentsOf: all.filter { $0.lastPathComponent == "stroke_data.json" })
         }
+        // 最后一层兜底：递归遍历 bundle 资源目录。
+        // XcodeGen / Xcode 版本差异会改变资源落点，这里保证数据文件一定能被找到。
+        if let root = Bundle.main.resourceURL,
+           let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) {
+            while let url = enumerator.nextObject() as? URL {
+                if url.lastPathComponent == "stroke_data.json" { candidates.append(url) }
+            }
+        }
 
         var seen = Set<String>()
         for url in candidates where seen.insert(url.path).inserted {
@@ -60,7 +68,8 @@ final class StrokeOrderStore {
         return raw.map { stroke in
             stroke.compactMap { point in
                 guard point.count >= 2 else { return nil }
-                return CGPoint(x: CGFloat(point[0]) / 1000, y: CGFloat(point[1]) / 1000)
+                // hanzi-writer-data 的 y 轴自下而上，UIKit 画布 y 轴自上而下，必须翻转。
+                return CGPoint(x: CGFloat(point[0]) / 1000, y: 1 - CGFloat(point[1]) / 1000)
             }
         }
     }

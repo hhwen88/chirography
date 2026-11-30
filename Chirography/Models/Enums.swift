@@ -2,7 +2,7 @@ import Foundation
 import UIKit
 import SwiftUI
 
-enum GridStyle: String, CaseIterable, Identifiable {
+enum GridStyle: String, CaseIterable, Identifiable, Codable {
     case tian
     case mi
     case blank
@@ -18,7 +18,7 @@ enum GridStyle: String, CaseIterable, Identifiable {
     }
 }
 
-enum InkColor: String, CaseIterable, Identifiable {
+enum InkColor: String, CaseIterable, Identifiable, Codable {
     case black
     case cinnabar
     case indigo
@@ -42,7 +42,7 @@ enum InkColor: String, CaseIterable, Identifiable {
     }
 }
 
-enum ChinesePaper: String, CaseIterable, Identifiable {
+enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
     case rice
     case antique
     case dark
@@ -70,7 +70,7 @@ enum ChinesePaper: String, CaseIterable, Identifiable {
     }
 }
 
-enum WesternPaper: String, CaseIterable, Identifiable {
+enum WesternPaper: String, CaseIterable, Identifiable, Codable {
     case pure
     case cream
     case gray
@@ -94,7 +94,7 @@ enum WesternPaper: String, CaseIterable, Identifiable {
     }
 }
 
-enum NibStyle: String, CaseIterable, Identifiable {
+enum NibStyle: String, CaseIterable, Identifiable, Codable {
     case italic
     case copperplate
 
@@ -105,13 +105,15 @@ enum NibStyle: String, CaseIterable, Identifiable {
     }
 }
 
-enum BrushStyle: String {
-    case brush
-    case italic
-    case copperplate
+enum BrushStyle: String, CaseIterable, Codable {
+    case fountain  // 钢笔：近等宽、圆头、压力影响很小
+    case brush     // 毛笔：压力决定粗细，起收笔有锋，轻压带飞白
+    case soft      // 软头笔：压力敏感但出墨均匀，无飞白
+    case italic    // 平尖：方向决定粗细
+    case copperplate // 点尖：压力决定粗细，幅度最大
 }
 
-enum ChineseFrame: String, CaseIterable, Identifiable {
+enum ChineseFrame: String, CaseIterable, Identifiable, Codable {
     case none
     case scroll
     case gallery
@@ -141,7 +143,7 @@ enum ChineseFrame: String, CaseIterable, Identifiable {
     }
 }
 
-enum WesternFrame: String, CaseIterable, Identifiable {
+enum WesternFrame: String, CaseIterable, Identifiable, Codable {
     case none
     case thin
     case thick
@@ -160,14 +162,15 @@ enum WesternFrame: String, CaseIterable, Identifiable {
 
     var lineWidth: CGFloat {
         switch self {
-        case .none, .oval: return 0
+        case .none: return 0
+        case .oval: return 2
         case .thin: return 2
         case .thick: return 10
         }
     }
 }
 
-enum ExportCanvasSize: String, CaseIterable, Identifiable {
+enum ExportCanvasSize: String, CaseIterable, Identifiable, Codable {
     case original
     case square
     case story
@@ -191,7 +194,7 @@ enum ExportCanvasSize: String, CaseIterable, Identifiable {
     }
 }
 
-enum SealStyle: Int, CaseIterable, Identifiable {
+enum SealStyle: Int, CaseIterable, Identifiable, Codable {
     case zhuWen = 0
     case baiWen = 1
 
@@ -203,7 +206,7 @@ enum SealStyle: Int, CaseIterable, Identifiable {
 // MARK: - 书法字体风格
 
 /// 可选的汉字书法字体风格。使用系统内置中文字体，找不到时回退系统字体。
-enum CalligraphyStyle: String, CaseIterable, Identifiable {
+enum CalligraphyStyle: String, CaseIterable, Identifiable, Codable {
     case kai      // 楷书
     case xing     // 行书
     case li       // 隶书
@@ -243,14 +246,29 @@ enum CalligraphyStyle: String, CaseIterable, Identifiable {
         for name in fontNames {
             if let font = UIFont(name: name, size: size) { return font }
         }
-        return UIFont.systemFont(ofSize: size, weight: self == .maobi ? .bold : .regular)
+        // 设备未内置对应字体时，用系统字形 + 字重/斜体/宽体特征做可见区分，
+        // 避免所有书体都回退成同一个系统字体。
+        var traits: UIFontDescriptor.SymbolicTraits = []
+        switch self {
+        case .xing: traits.insert(.traitItalic)
+        case .maobi, .hei: traits.insert(.traitBold)
+        case .li: traits.insert(.traitExpanded)
+        case .fangsong: traits.insert(.traitTight)
+        case .kai, .song: break
+        }
+        let base = UIFont.systemFont(ofSize: size)
+        if !traits.isEmpty,
+           let descriptor = base.fontDescriptor.withSymbolicTraits(traits) {
+            return UIFont(descriptor: descriptor, size: size)
+        }
+        return base
     }
 }
 
 // MARK: - 纸质
 
 /// 纸张视觉样式（不是纸张尺寸）。
-enum PaperTexture: String, CaseIterable, Identifiable {
+enum PaperTexture: String, CaseIterable, Identifiable, Codable {
     case rice       // 宣纸白
     case antique    // 仿古
     case cream      // 米黄

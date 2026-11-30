@@ -23,6 +23,11 @@ if [ -f "$SRC/ChirographyApp.swift" ] && [ -f "$SRC/Resources/StrokeData/stroke_
 else
   echo "  [FAIL] 缺少 App 入口或笔顺数据"; FAIL=1
 fi
+if grep -q "path: Chirography/Resources" project.yml; then
+  echo "  [PASS] project.yml 显式声明 Resources 资源目录"
+else
+  echo "  [FAIL] project.yml 未显式声明 Resources，JSON / lproj 可能未进 bundle"; FAIL=1
+fi
 
 echo
 echo "=== 禁用 API / SDK 扫描 ==="
