@@ -110,28 +110,55 @@ else
 fi
 
 echo
-echo "=== LaunchScreen.storyboard 兼容性 ==="
+echo "=== 启动页配置 ==="
 python3 - <<'PY' || FAIL=1
-import os, re, sys, xml.etree.ElementTree as ET
-sb = 'Chirography/Resources/LaunchScreen.storyboard'
-if not os.path.isfile(sb):
-    print('  [FAIL] 缺少 LaunchScreen.storyboard'); sys.exit(1)
-try:
-    ET.parse(sb)
-except ET.ParseError as exc:
-    print(f'  [FAIL] storyboard XML 非法: {exc}'); sys.exit(1)
-text = open(sb, encoding='utf-8').read()
-# Xcode 27 的 ibtoold 在解析 <fontDescription>（尤其 type=system + weight）时会抛
-# "-[IBUIFontDescription fontName]: unrecognized selector"，导致整份 storyboard 无法打开。
-# 启动页保持纯色背景，不放置任何文字/字体对象。
-for tag in ('fontDescription', 'label', 'button', 'textField', 'textView'):
-    if '<' + tag in text:
-        print(f'  [FAIL] storyboard 含 <{tag}>，Xcode 27 ibtoold 解析可能失败'); sys.exit(1)
+import re, sys
 info = open('Chirography/Info.plist', encoding='utf-8').read()
-name_match = re.search(r'<key>UILaunchStoryboardName</key>\s*<string>([^<]+)</string>', info)
-if not name_match or name_match.group(1) + '.storyboard' != os.path.basename(sb):
-    print('  [FAIL] Info.plist 的 UILaunchStoryboardName 与 storyboard 文件不一致'); sys.exit(1)
-print('  [PASS] storyboard XML 合法、无字体对象、Info.plist 引用一致')
+# 最低支持 iOS 16，直接用 UILaunchScreen，不再依赖 LaunchScreen.storyboard 是否进 bundle。
+if '<key>UILaunchScreen</key>' not in info:
+    print('  [FAIL] Info.plist 缺少 UILaunchScreen'); sys.exit(1)
+if '<key>UILaunchStoryboardName</key>' in info:
+    print('  [FAIL] Info.plist 仍有 UILaunchStoryboardName，可能触发 TestFlight 90476'); sys.exit(1)
+print('  [PASS] 使用 UILaunchScreen，不依赖 storyboard 资源')
+PY
+
+echo
+echo "=== AppIcon 资源集 ==="
+python3 - <<'PY' || FAIL=1
+import json, os, re, struct, sys
+asset = 'Chirography/Resources/Assets.xcassets/AppIcon.appiconset'
+contents = json.load(open(os.path.join(asset, 'Contents.json'), encoding='utf-8'))
+entries = {item.get('filename'): item for item in contents.get('images', []) if item.get('filename')}
+required = {
+    'icon-120.png': (120, 120),
+    'icon-180.png': (180, 180),
+    'icon-76.png': (76, 76),
+    'icon-152.png': (152, 152),
+    'icon-167.png': (167, 167),
+    'icon-1024.png': (1024, 1024),
+}
+issues = []
+for name, expected in required.items():
+    path = os.path.join(asset, name)
+    if name not in entries:
+        issues.append(f'Contents.json 缺少 {name} 条目'); continue
+    if not os.path.isfile(path):
+        issues.append(f'缺少图标文件 {name}'); continue
+    with open(path, 'rb') as fh:
+        header = fh.read(24)
+    if len(header) < 24 or header[:8] != b'\x89PNG\r\n\x1a\n':
+        issues.append(f'{name} 不是合法 PNG'); continue
+    width, height = struct.unpack('>II', header[16:24])
+    if (width, height) != expected:
+        issues.append(f'{name} 尺寸为 {width}x{height}，应为 {expected[0]}x{expected[1]}')
+info = open('Chirography/Info.plist', encoding='utf-8').read()
+if not re.search(r'<key>CFBundleIconName</key>\s*<string>AppIcon</string>', info):
+    issues.append('Info.plist 缺少 CFBundleIconName = AppIcon')
+for issue in issues:
+    print('  [FAIL]', issue)
+if issues:
+    sys.exit(1)
+print('  [PASS] AppIcon 尺寸齐全，CFBundleIconName 正确')
 PY
 
 echo
