@@ -230,6 +230,8 @@
 "gallery.edit" = "编辑作品";
 "gallery.exhibition.new" = "书展新作品";
 "signature.button" = "落款";
+"signature.delete" = "删除落款";
+"seal.delete" = "删除印章";
 "signature.date.solar" = "署名 + 公历日期";
 "signature.date.ganzhi" = "署名 + 干支岁次";
 "signature.date.hint" = "落款会生成在画布右下方，可直接拖动调整位置；印章请在设置中填写。";

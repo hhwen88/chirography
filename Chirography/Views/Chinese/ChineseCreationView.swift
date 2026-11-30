@@ -39,8 +39,37 @@ struct ChineseCreationView: View {
         traceText.isEmpty ? initialText : traceText
     }
 
-    private var hasPreviousGroup: Bool { currentBookIndex > 0 }
-    private var hasNextGroup: Bool { library.allBooks.indices.contains(currentBookIndex + 1) }
+    /// 当前书体：旧数据里的 maobi 归位到楷书，保证字帖筛选与渲染一致。
+    private var currentStyle: CalligraphyStyle { normalizedStyle(session.snapshot.traceStyle) }
+
+    /// 与当前书体相同的字帖集合；上一组/下一组只在这个集合里移动。
+    private var sameStyleBooks: [CopybookEntry] {
+        let style = currentStyle
+        return library.allBooks.filter { normalizedStyle($0.calligraphyStyle) == style }
+    }
+
+    /// 当前字帖在同书体集合中的位置；-1 表示自定义文本或书体已切换。
+    private var currentGroupIndex: Int {
+        guard currentBookIndex >= 0,
+              library.allBooks.indices.contains(currentBookIndex) else { return -1 }
+        let book = library.allBooks[currentBookIndex]
+        guard normalizedStyle(book.calligraphyStyle) == currentStyle else { return -1 }
+        return sameStyleBooks.firstIndex { $0.id == book.id } ?? -1
+    }
+
+    private var hasPreviousGroup: Bool {
+        if currentGroupIndex >= 0 { return currentGroupIndex > 0 }
+        return !sameStyleBooks.isEmpty
+    }
+
+    private var hasNextGroup: Bool {
+        if currentGroupIndex >= 0 { return sameStyleBooks.indices.contains(currentGroupIndex + 1) }
+        return !sameStyleBooks.isEmpty
+    }
+
+    private func normalizedStyle(_ style: CalligraphyStyle) -> CalligraphyStyle {
+        style == .maobi ? .kai : style
+    }
 
     private var traceCharacters: [String] {
         Array(activeTraceText.filter { !$0.isWhitespace }.prefix(30)).map { String($0) }
@@ -102,6 +131,11 @@ struct ChineseCreationView: View {
                 if session.snapshot.traceStyle == .maobi { session.snapshot.traceStyle = .kai }
             }
             .onChange(of: geometry.size) { newSize in canvasSize = newSize }
+            .onChange(of: session.snapshot.traceStyle) { _ in
+                guard isTrace else { return }
+                // 切换书体后，把当前文本重新定位到该书体的字帖；找不到则回到未定位状态。
+                currentBookIndex = bookIndex(for: activeTraceText)
+            }
         }
         .navigationTitle(isTrace ? L("trace.title") : L("create.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -348,57 +382,84 @@ struct ChineseCreationView: View {
         let cinnabar = Color(uiColor: InkColor.cinnabar.uiColor).opacity(0.90)
         let border = RoundedRectangle(cornerRadius: 3)
             .stroke(cinnabar, lineWidth: max(1.5, fontSize * 0.12))
+        let deleteSize = max(20, fontSize * 0.85)
 
-        return Group {
-            if session.snapshot.signatureVertical {
-                VStack(spacing: fontSize * 0.16) {
-                    ForEach(Array(session.snapshot.signature.indices), id: \.self) { idx in
-                        Text(String(session.snapshot.signature[idx])).font(font).foregroundColor(cinnabar)
+        return ZStack(alignment: .topTrailing) {
+            Group {
+                if session.snapshot.signatureVertical {
+                    VStack(spacing: fontSize * 0.16) {
+                        ForEach(Array(session.snapshot.signature.indices), id: \.self) { idx in
+                            Text(String(session.snapshot.signature[idx])).font(font).foregroundColor(cinnabar)
+                        }
                     }
-                }
-                .padding(.horizontal, fontSize * 0.30)
-                .padding(.vertical, fontSize * 0.34)
-                .overlay(border)
-            } else {
-                Text(session.snapshot.signature)
-                    .font(font)
-                    .foregroundColor(cinnabar)
-                    .padding(.horizontal, fontSize * 0.40)
-                    .padding(.vertical, fontSize * 0.30)
+                    .padding(.horizontal, fontSize * 0.30)
+                    .padding(.vertical, fontSize * 0.34)
                     .overlay(border)
+                } else {
+                    Text(session.snapshot.signature)
+                        .font(font)
+                        .foregroundColor(cinnabar)
+                        .padding(.horizontal, fontSize * 0.40)
+                        .padding(.vertical, fontSize * 0.30)
+                        .overlay(border)
+                }
             }
+            .gesture(DragGesture(coordinateSpace: .named("canvas"))
+                .onChanged { value in
+                    session.snapshot.signatureX = min(1, max(0, value.location.x / max(1, canvasSize.width)))
+                    session.snapshot.signatureY = min(1, max(0, value.location.y / max(1, canvasSize.height)))
+                })
+
+            Button { session.snapshot.signature = "" } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: deleteSize))
+                    .foregroundColor(.white)
+                    .shadow(radius: 2)
+            }
+            .buttonStyle(.plain)
+            .offset(x: deleteSize * 0.55, y: -deleteSize * 0.55)
+            .accessibilityLabel(L("signature.delete"))
         }
         .position(x: signaturePosition.x, y: signaturePosition.y)
-        .gesture(DragGesture(coordinateSpace: .named("canvas"))
-            .onChanged { value in
-                session.snapshot.signatureX = min(1, max(0, value.location.x / max(1, canvasSize.width)))
-                session.snapshot.signatureY = min(1, max(0, value.location.y / max(1, canvasSize.height)))
-            })
     }
 
     private var sealOverlay: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 4)
-                .stroke(Color(uiColor: InkColor.cinnabar.uiColor),
-                        lineWidth: session.snapshot.sealStyle == .baiWen ? 0 : 2)
-            if session.snapshot.sealStyle == .baiWen {
+        let sealSize = max(44, canvasSize.width * 0.10)
+        let deleteSize = max(18, sealSize * 0.42)
+
+        return ZStack(alignment: .topTrailing) {
+            ZStack {
                 RoundedRectangle(cornerRadius: 4)
-                    .fill(Color(uiColor: InkColor.cinnabar.uiColor))
+                    .stroke(Color(uiColor: InkColor.cinnabar.uiColor),
+                            lineWidth: session.snapshot.sealStyle == .baiWen ? 0 : 2)
+                if session.snapshot.sealStyle == .baiWen {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color(uiColor: InkColor.cinnabar.uiColor))
+                }
+                Text(String(session.snapshot.sealText.prefix(4)))
+                    .font(.system(size: max(12, canvasSize.width * 0.022)))
+                    .foregroundColor(session.snapshot.sealStyle == .baiWen
+                                     ? Color(uiColor: paperColor)
+                                     : Color(uiColor: InkColor.cinnabar.uiColor))
             }
-            Text(String(session.snapshot.sealText.prefix(4)))
-                .font(.system(size: max(12, canvasSize.width * 0.022)))
-                .foregroundColor(session.snapshot.sealStyle == .baiWen
-                                 ? Color(uiColor: paperColor)
-                                 : Color(uiColor: InkColor.cinnabar.uiColor))
+            .frame(width: sealSize, height: sealSize)
+            .gesture(DragGesture(coordinateSpace: .named("canvas"))
+                .onChanged { value in
+                    session.snapshot.sealX = min(1, max(0, value.location.x / max(1, canvasSize.width)))
+                    session.snapshot.sealY = min(1, max(0, value.location.y / max(1, canvasSize.height)))
+                })
+
+            Button { session.snapshot.sealText = "" } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: deleteSize))
+                    .foregroundColor(.white)
+                    .shadow(radius: 2)
+            }
+            .buttonStyle(.plain)
+            .offset(x: deleteSize * 0.55, y: -deleteSize * 0.55)
+            .accessibilityLabel(L("seal.delete"))
         }
-        .frame(width: max(44, canvasSize.width * 0.10),
-               height: max(44, canvasSize.width * 0.10))
         .position(x: sealPosition.x, y: sealPosition.y)
-        .gesture(DragGesture(coordinateSpace: .named("canvas"))
-            .onChanged { value in
-                session.snapshot.sealX = min(1, max(0, value.location.x / max(1, canvasSize.width)))
-                session.snapshot.sealY = min(1, max(0, value.location.y / max(1, canvasSize.height)))
-            })
     }
 
     /// 落款快捷生成：署名 + 可选日期（公历 / 干支岁次），一键写入画布。
@@ -407,6 +468,13 @@ struct ChineseCreationView: View {
             Form {
                 Section(L("signature.name.placeholder")) {
                     TextField(L("signature.name.placeholder"), text: $signatureName)
+                }
+                if !session.snapshot.signature.isEmpty {
+                    Section {
+                        Button(role: .destructive) { session.snapshot.signature = "" } label: {
+                            Label(L("signature.delete"), systemImage: "trash")
+                        }
+                    }
                 }
                 Section(L("signature.button")) {
                     Button { applyQuickSignature(dateStyle: .none) } label: {
@@ -499,6 +567,11 @@ struct ChineseCreationView: View {
                         Text(L("create.horizontal")).tag(false)
                     }
                     .pickerStyle(.segmented)
+                    if !session.snapshot.signature.isEmpty {
+                        Button(role: .destructive) { session.snapshot.signature = "" } label: {
+                            Label(L("signature.delete"), systemImage: "trash")
+                        }
+                    }
                 }
                 Section {
                     Text(L("signature.tpl.hint"))
@@ -528,6 +601,11 @@ struct ChineseCreationView: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                    if !session.snapshot.sealText.isEmpty {
+                        Button(role: .destructive) { session.snapshot.sealText = "" } label: {
+                            Label(L("seal.delete"), systemImage: "trash")
+                        }
+                    }
                 }
             }
             .navigationTitle(L("create.signature"))
@@ -628,33 +706,45 @@ struct ChineseCreationView: View {
         }
     }
 
-    /// 用字帖条目文本定位它在库中的索引；忽略空白，容忍换行/空格差异。
+    /// 用字帖条目文本定位它在库中的索引；优先匹配当前书体，再退回任意书体。
+    /// 忽略空白，容忍换行/空格差异。
     private func bookIndex(for text: String) -> Int {
         let normalized = String(text.filter { !$0.isWhitespace })
         guard !normalized.isEmpty else { return -1 }
+        let style = currentStyle
+        if let sameStyle = library.allBooks.firstIndex(where: {
+            normalizedStyle($0.calligraphyStyle) == style &&
+            String($0.text.filter { !$0.isWhitespace }) == normalized
+        }) { return sameStyle }
         return library.allBooks.firstIndex {
             String($0.text.filter { !$0.isWhitespace }) == normalized
         } ?? -1
     }
 
-    /// 切换到字帖库中上一组/下一组：更新描红文本、清空笔迹、同步书体与索引。
+    /// 切换到「同一种书体」字帖中的上一组/下一组：只更新文本，不切换书体。
     private func switchGroup(by delta: Int) {
-        // 自定义文本不在库内（索引 -1）时，首次点下一组从头开始、点上一组落到末尾。
-        let base = currentBookIndex >= 0 ? currentBookIndex
-                                         : (delta > 0 ? -1 : library.allBooks.count)
+        let books = sameStyleBooks
+        guard !books.isEmpty else { return }
+        // 自定义文本不在库内（索引 -1）时，首次点下一组从该书体第一组开始、点上一组落到最后一组。
+        let base = currentGroupIndex >= 0 ? currentGroupIndex : (delta > 0 ? -1 : books.count)
         let target = base + delta
-        guard library.allBooks.indices.contains(target) else { return }
-        applyBook(library.allBooks[target])
-        currentBookIndex = target
+        guard books.indices.contains(target) else { return }
+        let book = books[target]
+        applyBook(book, keepCurrentStyle: true)
+        currentBookIndex = library.allBooks.firstIndex { $0.id == book.id } ?? -1
     }
 
-    /// 应用某本字帖：更新描红文本、清空笔迹、同步书体（毛笔归位楷书）。
-    private func applyBook(_ book: CopybookEntry) {
+    /// 应用某本字帖：更新描红文本、清空笔迹。
+    /// - keepCurrentStyle: 上一组/下一组传 true，保持当前书体不变；从字帖库选书时传 false，采用该书体。
+    private func applyBook(_ book: CopybookEntry, keepCurrentStyle: Bool = false) {
         traceText = book.text
         strokes = []
         redoStrokes = []
-        let style = book.calligraphyStyle
-        session.snapshot.traceStyle = (style == .maobi ? .kai : style)
+        if keepCurrentStyle {
+            session.snapshot.traceStyle = currentStyle
+        } else {
+            session.snapshot.traceStyle = normalizedStyle(book.calligraphyStyle)
+        }
     }
 
     private func undo() {

@@ -230,6 +230,8 @@
 "gallery.edit" = "Edit work";
 "gallery.exhibition.new" = "New exhibition work";
 "signature.button" = "Inscription";
+"signature.delete" = "Remove inscription";
+"seal.delete" = "Remove seal";
 "signature.date.solar" = "Name + Solar date";
 "signature.date.ganzhi" = "Name + Sexagenary year";
 "signature.date.hint" = "The inscription appears at the lower right; drag to reposition. Set the seal in settings.";
