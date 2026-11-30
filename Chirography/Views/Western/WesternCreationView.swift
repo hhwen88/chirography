@@ -23,6 +23,7 @@ struct WesternCreationView: View {
     @State private var keepGuides = false
     @State private var showingExportSheet = false
     @State private var shareItem: ShareItem?
+    @State private var saveConfirmation = false
     @State private var canvasSize: CGSize = CGSize(width: 1000, height: 1200)
 
     private var guideImage: UIImage? {
@@ -85,6 +86,14 @@ struct WesternCreationView: View {
                 }
                 .disabled(strokes.isEmpty)
 
+                Button {
+                    saveToGallery()
+                    saveConfirmation = true
+                } label: {
+                    Label(L("common.save"), systemImage: "square.and.arrow.down")
+                }
+                .tint(Color(uiColor: settings.themeColor.uiColor))
+
                 Button { showingExportSheet = true } label: {
                     Label(L("common.share"), systemImage: "square.and.arrow.up")
                 }
@@ -92,6 +101,9 @@ struct WesternCreationView: View {
         }
         .sheet(isPresented: $showingExportSheet) { exportSheet }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
+        .alert(L("create.saved"), isPresented: $saveConfirmation) {
+            Button(L("common.done"), role: .cancel) {}
+        }
     }
 
     private var exportSheet: some View {

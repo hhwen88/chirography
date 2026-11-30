@@ -199,3 +199,121 @@ enum SealStyle: Int, CaseIterable, Identifiable {
 
     var displayName: String { rawValue == 0 ? "朱文" : "白文" }
 }
+
+// MARK: - 书法字体风格
+
+/// 可选的汉字书法字体风格。使用系统内置中文字体，找不到时回退系统字体。
+enum CalligraphyStyle: String, CaseIterable, Identifiable {
+    case kai      // 楷书
+    case xing     // 行书
+    case li       // 隶书
+    case song     // 宋体
+    case hei      // 黑体
+    case fangsong // 仿宋
+    case maobi    // 毛笔（粗楷）
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .kai: return L("style.kai")
+        case .xing: return L("style.xing")
+        case .li: return L("style.li")
+        case .song: return L("style.song")
+        case .hei: return L("style.hei")
+        case .fangsong: return L("style.fangsong")
+        case .maobi: return L("style.maobi")
+        }
+    }
+
+    /// 系统字体名候选，按顺序尝试。
+    var fontNames: [String] {
+        switch self {
+        case .kai: return ["Kaiti SC", "STKaiti", "KaiTi"]
+        case .xing: return ["STXingkai", "Xingkai SC"]
+        case .li: return ["STLiTi", "LiTi SC", "Baoli SC"]
+        case .song: return ["Songti SC", "STSong", "SimSun"]
+        case .hei: return ["Heiti SC", "STHeiti", "PingFang SC"]
+        case .fangsong: return ["STFangsong", "FangSong"]
+        case .maobi: return ["STKaiti", "Kaiti SC"]
+        }
+    }
+
+    func uiFont(size: CGFloat) -> UIFont {
+        for name in fontNames {
+            if let font = UIFont(name: name, size: size) { return font }
+        }
+        return UIFont.systemFont(ofSize: size, weight: self == .maobi ? .bold : .regular)
+    }
+}
+
+// MARK: - 纸质
+
+/// 纸张视觉样式（不是纸张尺寸）。
+enum PaperTexture: String, CaseIterable, Identifiable {
+    case rice       // 宣纸白
+    case antique    // 仿古
+    case cream      // 米黄
+    case gray       // 浅灰
+    case ink        // 深色
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .rice: return L("paper.rice")
+        case .antique: return L("paper.antique")
+        case .cream: return L("paper.cream")
+        case .gray: return L("paper.gray")
+        case .ink: return L("paper.ink")
+        }
+    }
+
+    var uiColor: UIColor {
+        switch self {
+        case .rice: return UIColor(red: 250/255, green: 247/255, blue: 242/255, alpha: 1)
+        case .antique: return UIColor(red: 243/255, green: 233/255, blue: 210/255, alpha: 1)
+        case .cream: return UIColor(red: 252/255, green: 246/255, blue: 228/255, alpha: 1)
+        case .gray: return UIColor(red: 238/255, green: 239/255, blue: 240/255, alpha: 1)
+        case .ink: return UIColor(red: 0.11, green: 0.12, blue: 0.13, alpha: 1)
+        }
+    }
+
+    var inkColor: UIColor {
+        self == .ink
+            ? UIColor(red: 0.90, green: 0.89, blue: 0.84, alpha: 1)
+            : UIColor(red: 0.12, green: 0.13, blue: 0.14, alpha: 1)
+    }
+}
+
+// MARK: - 主题色
+
+enum AppThemeColor: String, CaseIterable, Identifiable {
+    case cinnabar  // 朱砂红
+    case indigo    // 靛蓝
+    case green     // 青绿
+    case purple    // 紫
+    case gold      // 金
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .cinnabar: return L("theme.cinnabar")
+        case .indigo: return L("theme.indigo")
+        case .green: return L("theme.green")
+        case .purple: return L("theme.purple")
+        case .gold: return L("theme.gold")
+        }
+    }
+
+    var uiColor: UIColor {
+        switch self {
+        case .cinnabar: return UIColor(red: 196/255, green: 75/255, blue: 60/255, alpha: 1)
+        case .indigo: return UIColor(red: 44/255, green: 62/255, blue: 80/255, alpha: 1)
+        case .green: return UIColor(red: 46/255, green: 125/255, blue: 100/255, alpha: 1)
+        case .purple: return UIColor(red: 118/255, green: 78/255, blue: 150/255, alpha: 1)
+        case .gold: return UIColor(red: 176/255, green: 132/255, blue: 42/255, alpha: 1)
+        }
+    }
+}

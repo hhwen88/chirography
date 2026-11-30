@@ -54,6 +54,37 @@ final class InkCanvasUIView: UIView {
     var paperColor: UIColor = .white
     var guideImage: UIImage?
 
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        // 关键修复：书写画布要独占触摸，否则横笔画会被 NavigationStack 的
+        // 交互式返回手势 / 父级滑动手势抢走，造成"写一横界面就被拖走"。
+        disableAncestorGestures()
+    }
+
+    private func disableAncestorGestures() {
+        var view: UIView? = self
+        while let current = view {
+            if let recognizers = current.gestureRecognizers {
+                for recognizer in recognizers {
+                    // 保留点击类手势，禁用拖拽/平移/滑动/捏合。
+                    if !(recognizer is UITapGestureRecognizer) {
+                        recognizer.isEnabled = false
+                    }
+                }
+            }
+            view = current.superview
+        }
+        // 关闭系统侧滑返回。
+        var responder: UIResponder? = self
+        while let next = responder?.next {
+            responder = next
+            if let nav = responder as? UINavigationController {
+                nav.interactivePopGestureRecognizer?.isEnabled = false
+                break
+            }
+        }
+    }
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = touches.first else { return }
         current = newStroke(with: touch)

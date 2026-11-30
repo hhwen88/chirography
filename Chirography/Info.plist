@@ -57,6 +57,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<!-- 完全离线：无网络权限、无相机/麦克风/通讯录/照片库权限、无后台模式、无 ATS 例外、无第三方 SDK。 -->
+	<!-- 仅在用户主动开启「指纹/人脸解锁」时用于本地解锁；生物识别数据不离开设备。 -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>用于解锁您的书法作品集，保护隐私内容。生物识别数据仅在本机验证，不会上传。</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

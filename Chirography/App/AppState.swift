@@ -61,12 +61,28 @@ final class SettingsManager: ObservableObject {
         didSet { UserDefaults.standard.set(sensitivity, forKey: "chirography.sensitivity") }
     }
 
+    @Published var paperTexture: PaperTexture {
+        didSet { UserDefaults.standard.set(paperTexture.rawValue, forKey: "chirography.texture") }
+    }
+
+    @Published var themeColor: AppThemeColor {
+        didSet { UserDefaults.standard.set(themeColor.rawValue, forKey: "chirography.theme") }
+    }
+
+    @Published var biometricsEnabled: Bool {
+        didSet { UserDefaults.standard.set(biometricsEnabled, forKey: "chirography.biometrics") }
+    }
+
     private init() {
         let d = UserDefaults.standard
         self.paperSize = PaperSize(rawValue: d.string(forKey: "chirography.paper") ?? "") ?? .a4
         self.exportFormat = ExportFormat(rawValue: d.string(forKey: "chirography.export") ?? "") ?? .png
         let stored = d.double(forKey: "chirography.sensitivity")
         self.sensitivity = d.object(forKey: "chirography.sensitivity") == nil ? 1.0 : stored
+        self.paperTexture = PaperTexture(rawValue: d.string(forKey: "chirography.texture") ?? "") ?? .rice
+        self.themeColor = AppThemeColor(rawValue: d.string(forKey: "chirography.theme") ?? "") ?? .cinnabar
+        self.biometricsEnabled = d.object(forKey: "chirography.biometrics") == nil
+            ? false : d.bool(forKey: "chirography.biometrics")
     }
 }
 

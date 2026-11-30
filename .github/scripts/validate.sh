@@ -280,6 +280,55 @@ print('  [PASS] 三语本地化键一致')
 PY
 
 echo
+echo "=== 新增资源与本地化完整性 ==="
+python3 - <<'PY' || FAIL=1
+import os, re, sys, json
+issues = []
+# 1) 新增资源文件必须存在且为空/合法。
+required = [
+    'Chirography/Resources/Copybooks/copybooks.json',
+    'Chirography/Resources/Legal/privacy.txt',
+    'Chirography/Resources/Legal/terms.txt',
+    'Chirography/Resources/Legal/guide.txt',
+]
+for p in required:
+    if not os.path.isfile(p) or os.path.getsize(p) == 0:
+        issues.append(f'缺少或空文件: {p}')
+# 字帖库结构校验
+try:
+    lib = json.load(open(required[0], encoding='utf-8'))
+    if len(lib.get('books', [])) < 5:
+        issues.append('字帖库条目不足 5 条')
+except Exception as e:
+    issues.append(f'字帖库 JSON 非法: {e}')
+# 2) Face ID 用途说明必须与生物识别开关同时存在。
+info = open('Chirography/Info.plist', encoding='utf-8').read()
+if 'NSFaceIDUsageDescription' not in info:
+    issues.append('Info.plist 缺少 NSFaceIDUsageDescription')
+# 3) 代码中所有 L("key") 必须在三语中都有定义。
+defined = {}
+base = 'Chirography/Resources'
+for lang in ['en', 'zh-Hans', 'zh-Hant']:
+    text = open(f'{base}/{lang}.lproj/Localizable.strings', encoding='utf-8').read()
+    defined[lang] = set(re.findall(r'^"([^"]+)"\s*=', text, re.M))
+used = set()
+for dp, _, fs in os.walk('Chirography'):
+    for f in fs:
+        if f.endswith('.swift'):
+            s = open(os.path.join(dp, f), encoding='utf-8').read()
+            used.update(re.findall(r'L\("([^"]+)"\)', s))
+for lang, keys in defined.items():
+    missing = used - keys
+    if missing:
+        issues.append(f'{lang} 缺少 {len(missing)} 个 key: {sorted(missing)[:6]}')
+for issue in issues:
+    print('  [FAIL]', issue)
+if issues:
+    sys.exit(1)
+print(f'  [PASS] 新增资源齐全，三语覆盖代码全部 {len(used)} 个 key')
+PY
+
+echo
 if [ "$FAIL" -eq 0 ]; then
   echo "RESULT: PASS — 源码与离线声明一致，可提交 GitHub Actions 打包。"
   exit 0

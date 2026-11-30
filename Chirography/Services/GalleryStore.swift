@@ -63,6 +63,26 @@ final class GalleryStore: ObservableObject {
         persist()
     }
 
+    func deleteAll() {
+        for work in works {
+            let url = worksDirectory.appendingPathComponent(work.imageFile)
+            try? FileManager.default.removeItem(at: url)
+        }
+        works.removeAll()
+        persist()
+    }
+
+    func rename(_ work: Work, to newTitle: String) {
+        guard let index = works.firstIndex(where: { $0.id == work.id }) else { return }
+        let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        var updated = works[index]
+        updated = Work(id: updated.id, createdAt: updated.createdAt,
+                       line: updated.line, title: trimmed, imageFile: updated.imageFile)
+        works[index] = updated
+        persist()
+    }
+
     private func load() {
         guard let data = try? Data(contentsOf: indexURL) else { return }
         let decoder = JSONDecoder()

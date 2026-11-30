@@ -5,6 +5,8 @@ import UIKit
 struct ChineseCreationView: View {
     var initialText: String = ""
     var isTrace: Bool = false
+    var traceStyle: CalligraphyStyle = .kai
+    var traceTexture: PaperTexture = .rice
 
     @EnvironmentObject private var settings: SettingsManager
 
@@ -22,9 +24,22 @@ struct ChineseCreationView: View {
     @State private var showingOverlaySheet = false
     @State private var shareItem: ShareItem?
     @State private var canvasSize: CGSize = CGSize(width: 1000, height: 1200)
+    @State private var traceText: String = ""
+    @State private var showTraceLibrary = false
+    @State private var evaluation: TraceEvaluation?
+    @State private var showEvaluation = false
+    @State private var showProgress = false
+    @State private var showExportOptions = false
+    @State private var saveConfirmation = false
+
+    private let scorer = TracingScorer.shared
+
+    private var activeTraceText: String {
+        traceText.isEmpty ? initialText : traceText
+    }
 
     private var traceCharacters: [String] {
-        Array(initialText.filter { !$0.isWhitespace }.prefix(30)).map { String($0) }
+        Array(activeTraceText.filter { !$0.isWhitespace }.prefix(30)).map { String($0) }
     }
 
     var body: some View {
@@ -52,10 +67,13 @@ struct ChineseCreationView: View {
             }
             .coordinateSpace(name: "canvas")
             .background(paper == .dark ? Color.black : Color(uiColor: paper.uiColor))
-            .onAppear { canvasSize = geometry.size }
+            .onAppear {
+                canvasSize = geometry.size
+                if traceText.isEmpty { traceText = initialText }
+            }
             .onChange(of: geometry.size) { newSize in canvasSize = newSize }
         }
-        .navigationTitle(L("create.title"))
+        .navigationTitle(isTrace ? L("trace.title") : L("create.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -75,42 +93,91 @@ struct ChineseCreationView: View {
                             Text(item.displayName).tag(item)
                         }
                     }
+                    Divider()
+                    if isTrace {
+                        Button { showTraceLibrary = true } label: {
+                            Label(L("trace.change"), systemImage: "books.vertical")
+                        }
+                        Button { showProgress = true } label: {
+                            Label(L("progress.title"), systemImage: "chart.line.uptrend.xyaxis")
+                        }
+                    }
                 } label: {
-                    Image(systemName: "paintbrush")
-                }
-            }
-
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button { undo() } label: {
-                    Label(L("common.undo"), systemImage: "arrow.uturn.backward")
-                }
-                .disabled(strokes.isEmpty)
-
-                Button { redo() } label: {
-                    Label(L("common.redo"), systemImage: "arrow.uturn.forward")
-                }
-                .disabled(redoStrokes.isEmpty)
-
-                Button { clearCanvas() } label: {
-                    Label(L("common.clear"), systemImage: "trash")
-                }
-                .disabled(strokes.isEmpty)
-
-                Button { showingOverlaySheet = true } label: {
-                    Label(L("create.signature"), systemImage: "pencil.and.outline")
-                }
-
-                Menu {
-                    Button(L("common.save")) { saveToGallery() }
-                    Button(L("common.png")) { exportPNG() }
-                    Button(L("common.pdf")) { exportPDF() }
-                } label: {
-                    Label(L("common.share"), systemImage: "square.and.arrow.up")
+                    Image(systemName: "slider.horizontal.3")
                 }
             }
         }
+        .safeAreaInset(edge: .bottom) {
+            toolbar
+        }
         .sheet(isPresented: $showingOverlaySheet) { overlayEditor }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
+        .sheet(isPresented: $showTraceLibrary) {
+            CopybookLibraryView { entry in
+                traceText = entry.text
+                strokes = []
+                redoStrokes = []
+                showTraceLibrary = false
+            }
+        }
+        .sheet(isPresented: $showEvaluation) {
+            if let evaluation = evaluation {
+                TraceResultView(evaluation: evaluation)
+            }
+        }
+        .sheet(isPresented: $showProgress) { TraceProgressView() }
+        .sheet(isPresented: $showExportOptions) { exportOptionsSheet }
+        .alert(L("create.saved"), isPresented: $saveConfirmation) {
+            Button(L("common.done"), role: .cancel) {}
+        }
+    }
+
+    private var toolbar: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                Button { undo() } label: {
+                    Image(systemName: "arrow.uturn.backward")
+                }
+                .disabled(strokes.isEmpty)
+                Button { redo() } label: {
+                    Image(systemName: "arrow.uturn.forward")
+                }
+                .disabled(redoStrokes.isEmpty)
+                Button { clearCanvas() } label: {
+                    Image(systemName: "trash")
+                }
+                .disabled(strokes.isEmpty)
+
+                Spacer()
+
+                if isTrace {
+                    Button {
+                        evaluateTrace()
+                    } label: {
+                        Label(L("trace.score"), systemImage: "star.fill")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(strokes.isEmpty)
+                }
+
+                // 明确的保存按钮。
+                Button {
+                    saveToGallery()
+                    saveConfirmation = true
+                } label: {
+                    Label(L("common.save"), systemImage: "square.and.arrow.down")
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(uiColor: settings.themeColor.uiColor))
+
+                Button { showExportOptions = true } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.regularMaterial)
     }
 
     private var traceOverlay: some View {
@@ -119,14 +186,16 @@ struct ChineseCreationView: View {
                 HStack(spacing: 0) {
                     ForEach(0..<5) { column in
                         let index = row * 5 + column
-                        if index < traceCharacters.count {
-                            Text(traceCharacters[index])
-                                .font(.system(size: 58, weight: .light))
-                                .foregroundColor(Color(uiColor: InkColor.cinnabar.uiColor.withAlphaComponent(0.16)))
-                                .frame(width: 70, height: 70)
-                        } else {
-                            Color.clear.frame(width: 70, height: 70)
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 2)
+                                .stroke(Color(uiColor: UIColor(red: 0.82, green: 0.72, blue: 0.64, alpha: 0.5)), lineWidth: 0.8)
+                            if index < traceCharacters.count {
+                                Text(traceCharacters[index])
+                                    .font(.system(size: 46, weight: .light))
+                                    .foregroundColor(Color(uiColor: InkColor.cinnabar.uiColor.withAlphaComponent(0.18)))
+                            }
                         }
+                        .frame(width: 60, height: 60)
                     }
                 }
             }
@@ -135,7 +204,7 @@ struct ChineseCreationView: View {
 
     private var signatureOverlay: some View {
         Text(signatureVertical
-             ? Array(signature).map(String.init).joined(separator: "\n")
+             ? signature.map { String($0) }.joined(separator: "\n")
              : signature)
             .multilineTextAlignment(.center)
             .font(.system(size: max(14, canvasSize.width * 0.022)))
@@ -200,12 +269,13 @@ struct ChineseCreationView: View {
                     .pickerStyle(.segmented)
                 }
                 Section {
-                    Text(L("create.tip"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Button { showOverlayEditorClose() } label: {
+                        Text(L("create.signature"))
+                    }
                 }
             }
             .navigationTitle(L("create.signature"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(L("common.done")) { showingOverlaySheet = false }
@@ -213,6 +283,44 @@ struct ChineseCreationView: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private var exportOptionsSheet: some View {
+        NavigationStack {
+            Form {
+                Section(L("export.title")) {
+                    Button {
+                        exportPNG()
+                        showExportOptions = false
+                    } label: {
+                        Label(L("common.png"), systemImage: "photo")
+                    }
+                    Button {
+                        exportPDF()
+                        showExportOptions = false
+                    } label: {
+                        Label(L("common.pdf"), systemImage: "doc.richtext")
+                    }
+                }
+                Section {
+                    Text(L("export.both"))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+            .navigationTitle(L("common.share"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(L("common.done")) { showExportOptions = false }
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func showOverlayEditorClose() {
+        showingOverlaySheet = false
     }
 
     private func artwork() -> UIImage? {
@@ -230,15 +338,24 @@ struct ChineseCreationView: View {
 
     private func saveToGallery() {
         guard let image = artwork() else { return }
-        let title = initialText.isEmpty ? "创作" : String(initialText.prefix(12))
+        let title = activeTraceText.isEmpty ? L("create.title") : String(activeTraceText.prefix(12))
         _ = GalleryStore.shared.save(image: image, line: .chinese, title: title)
+    }
+
+    private func evaluateTrace() {
+        let firstChar = traceCharacters.first ?? "永"
+        let standard = StrokeOrderStore.shared.strokes(for: firstChar)
+        let rect = CGRect(x: 0, y: 0, width: max(1, canvasSize.width), height: max(1, canvasSize.height))
+        evaluation = scorer.evaluate(userStrokes: strokes, standardStrokes: standard,
+                                     character: firstChar, in: rect)
+        showEvaluation = true
     }
 
     private func exportPNG() {
         guard let image = artwork(),
               let data = image.pngData(),
               let url = try? FileSaver.temporaryFile(data: data,
-                                                     name: "墨引书法-作品",
+                                                     name: L("app.name") + "-" + L("common.png"),
                                                      fileExtension: "png") else { return }
         shareItem = ShareItem(url: url)
     }
@@ -247,7 +364,7 @@ struct ChineseCreationView: View {
         guard let image = artwork() else { return }
         let data = ExportCompositor.pdfData(image: image)
         if let url = try? FileSaver.temporaryFile(data: data,
-                                                  name: "墨引书法-作品",
+                                                  name: L("app.name") + "-" + L("common.pdf"),
                                                   fileExtension: "pdf") {
             shareItem = ShareItem(url: url)
         }

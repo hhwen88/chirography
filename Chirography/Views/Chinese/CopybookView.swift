@@ -6,128 +6,181 @@ struct CopybookView: View {
 
     @State private var text = CopybookConfiguration.default.text
     @State private var grid: GridStyle = .tian
-    @State private var rows = 4
     @State private var cols = 5
     @State private var traceAlpha: Double = 0.28
+    @State private var style: CalligraphyStyle = .kai
     @State private var preview: UIImage?
     @State private var shareItem: ShareItem?
     @State private var printAlert = false
+    @State private var showLengthAlert = false
+    @State private var showLibrary = false
 
     private var config: CopybookConfiguration {
-        CopybookConfiguration(text: text, grid: grid, rows: rows, cols: cols,
-                              paper: settings.paperSize, traceAlpha: CGFloat(traceAlpha))
+        CopybookConfiguration(text: text, grid: grid, cols: cols,
+                              paper: settings.paperSize, traceAlpha: CGFloat(traceAlpha),
+                              style: style, texture: settings.paperTexture)
     }
 
     var body: some View {
         GeometryReader { geometry in
             Group {
                 if geometry.size.width >= 760 {
-                    HStack(alignment: .top, spacing: 20) {
+                    HStack(alignment: .top, spacing: 16) {
                         configurationPanel
-                            .frame(width: 330)
+                            .frame(width: 300)
                         previewPanel
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 } else {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 16) {
-                            configurationPanel
-                            previewPanel
-                        }
+                    VStack(spacing: 0) {
+                        configurationPanel
+                        Divider().padding(.vertical, 8)
+                        previewPanel
                     }
                 }
             }
-            .padding()
+            .padding(12)
         }
-        .background(AppTheme.chineseBackground)
-        .navigationTitle(L("copybook.title"))
+        .background(Color(uiColor: settings.paperTexture.uiColor.withAlphaComponent(0.35)))
+        .navigationTitle(L("tab.copybook"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) { LineSwitchMenu() }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                HStack {
+                    Button { showLibrary = true } label: {
+                        Label(L("library.title"), systemImage: "books.vertical")
+                    }
+                    LineSwitchMenu()
+                }
+            }
         }
         .onAppear(perform: refreshPreview)
-        .onChange(of: text) { _ in refreshPreview() }
+        .onChange(of: text) { _ in enforceLength(); refreshPreview() }
         .onChange(of: grid) { _ in refreshPreview() }
-        .onChange(of: rows) { _ in refreshPreview() }
         .onChange(of: cols) { _ in refreshPreview() }
         .onChange(of: traceAlpha) { _ in refreshPreview() }
+        .onChange(of: style) { _ in refreshPreview() }
+        .onChange(of: settings.paperTexture) { _ in refreshPreview() }
         .onChange(of: settings.paperSize) { _ in refreshPreview() }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
-        .alert(L("common.print"), isPresented: $printAlert) {
+        .sheet(isPresented: $showLibrary) {
+            CopybookLibraryView { entry in
+                text = entry.text
+                style = entry.calligraphyStyle
+                showLibrary = false
+            }
+        }
+        .alert(L("copybook.toolong"), isPresented: $showLengthAlert) {
             Button(L("common.done"), role: .cancel) {}
-        } message: {
-            Text(L("print.failed"))
         }
     }
 
     private var configurationPanel: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(L("copybook.text"))
-                .font(.headline)
+        VStack(alignment: .leading, spacing: 12) {
+            // 文本输入框：无冗余说明文字，占位符即提示。
             TextEditor(text: $text)
-                .frame(height: 110)
-                .padding(8)
+                .frame(height: 76)
+                .padding(6)
                 .background(Color(uiColor: .secondarySystemBackground))
-                .cornerRadius(10)
-
-            Picker(L("copybook.grid"), selection: $grid) {
-                ForEach(GridStyle.allCases) { style in
-                    Text(style.displayName).tag(style)
-                }
-            }
-            .pickerStyle(.segmented)
-
-            Stepper(value: $rows, in: 2...10) {
-                HStack { Text(L("copybook.rows")); Spacer(); Text("\(rows)") }
-            }
-            Stepper(value: $cols, in: 2...10) {
-                HStack { Text(L("copybook.cols")); Spacer(); Text("\(cols)") }
-            }
-
-            VStack(alignment: .leading) {
-                Text(L("copybook.red"))
-                Slider(value: $traceAlpha, in: 0.12...0.75, step: 0.01)
-            }
-
-            Picker(L("settings.paper"), selection: $settings.paperSize) {
-                ForEach(PaperSize.allCases) { paper in
-                    Text(paper.displayName).tag(paper)
-                }
-            }
-            .pickerStyle(.segmented)
+                .cornerRadius(8)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(Color(uiColor: .separator), lineWidth: 0.5)
+                )
 
             HStack {
-                Button(L("common.pdf")) { exportPDF() }
-                Button(L("common.print")) { printDocument() }
+                Text("\(config.characters.count) / \(CopybookConfiguration.maxCharacters)")
+                    .font(.caption)
+                    .foregroundColor(config.characters.count >= CopybookConfiguration.maxCharacters ? .red : .secondary)
+                Spacer()
+            }
+
+            Picker(L("copybook.grid"), selection: $grid) {
+                ForEach(GridStyle.allCases) { item in
+                    Text(item.displayName).tag(item)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            Picker(L("style.title"), selection: $style) {
+                ForEach(CalligraphyStyle.allCases) { item in
+                    Text(item.displayName).tag(item)
+                }
+            }
+            .pickerStyle(.menu)
+
+            // 列数与描红颜色同一行。
+            HStack(spacing: 12) {
+                HStack {
+                    Text(L("copybook.cols"))
+                    Stepper("", value: $cols, in: 2...12)
+                        .labelsHidden()
+                    Text("\(cols)")
+                        .frame(width: 20)
+                }
+                Divider().frame(height: 24)
+                HStack {
+                    Text(L("copybook.red"))
+                    Slider(value: $traceAlpha, in: 0.12...0.75, step: 0.01)
+                }
+            }
+            .font(.subheadline)
+
+            // 纸质选择。
+            Picker(L("paper.title"), selection: $settings.paperTexture) {
+                ForEach(PaperTexture.allCases) { item in
+                    Text(item.displayName).tag(item)
+                }
+            }
+            .pickerStyle(.menu)
+
+            HStack(spacing: 10) {
+                Button { exportPDF() } label: {
+                    Label(L("common.pdf"), systemImage: "doc.richtext")
+                }
+                Button { printDocument() } label: {
+                    Label(L("common.print"), systemImage: "printer")
+                }
             }
             .buttonStyle(.borderedProminent)
-            .tint(AppTheme.chineseAccent)
+            .tint(Color(uiColor: settings.themeColor.uiColor))
 
             NavigationLink {
-                ChineseCreationView(initialText: text, isTrace: true)
+                ChineseCreationView(initialText: text, isTrace: true, traceStyle: style, traceTexture: settings.paperTexture)
             } label: {
                 Label(L("copybook.startTracing"), systemImage: "pencil.tip")
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedProminent)
+            .tint(Color(uiColor: settings.themeColor.uiColor))
         }
     }
 
     @ViewBuilder
     private var previewPanel: some View {
-        VStack {
+        VStack(spacing: 6) {
             if let preview = preview {
                 Image(uiImage: preview)
                     .resizable()
                     .scaledToFit()
                     .cornerRadius(4)
-                    .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+                    .shadow(color: .black.opacity(0.10), radius: 8, y: 3)
             } else {
                 ProgressView()
             }
             Text("\(config.characters.count) 字 · \(max(1, config.pages.count)) 页")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func enforceLength() {
+        let count = text.filter { !$0.isWhitespace }.count
+        if count > CopybookConfiguration.maxCharacters {
+            text = String(text.prefix(CopybookConfiguration.maxCharacters + 20))
+            showLengthAlert = true
+        }
     }
 
     private func refreshPreview() {
@@ -137,7 +190,7 @@ struct CopybookView: View {
     private func exportPDF() {
         let data = CopybookRenderer.pdfData(config: config)
         if let url = try? FileSaver.temporaryFile(data: data,
-                                                  name: "墨引书法-字帖",
+                                                  name: L("app.name") + "-" + L("tab.copybook"),
                                                   fileExtension: "pdf") {
             shareItem = ShareItem(url: url)
         }
@@ -146,7 +199,7 @@ struct CopybookView: View {
     private func printDocument() {
         let data = CopybookRenderer.pdfData(config: config)
         Task { @MainActor in
-            if !PrintService.shared.printPDF(data, jobName: L("copybook.title")) {
+            if !PrintService.shared.printPDF(data, jobName: L("tab.copybook")) {
                 printAlert = true
             }
         }

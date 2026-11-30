@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "books": [
+    {
+      "id": "basic_strokes",
+      "title": "基本笔画",
+      "category": "基础入门",
+      "style": "kai",
+      "level": 1,
+      "text": "点横竖撇捺提折钩",
+      "desc": "从最基本的笔画开始练习"
+    },
+    {
+      "id": "basic_radicals",
+      "title": "常用偏旁",
+      "category": "基础入门",
+      "style": "kai",
+      "level": 1,
+      "text": "氵亻扌木口日日宀辶心",
+      "desc": "常见偏旁部首"
+    },
+    {
+      "id": "numbers",
+      "title": "数字汉字",
+      "category": "基础入门",
+      "style": "kai",
+      "level": 1,
+      "text": "一二三四五六七八九十百千万",
+      "desc": "数字的大写与小写"
+    },
+    {
+      "id": "characters_1",
+      "title": "常用字·一级",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "天地玄黄宇宙洪荒日月盈昃辰宿列张",
+      "desc": "千字文开篇"
+    },
+    {
+      "id": "characters_2",
+      "title": "常用字·二级",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "金生丽水玉出昆冈剑号巨阙珠称夜光",
+      "desc": "千字文节选"
+    },
+    {
+      "id": "characters_3",
+      "title": "常用字·三级",
+      "category": "常用汉字",
+      "style": "xing",
+      "level": 3,
+      "text": "春眠不觉晓处处闻啼鸟夜来风雨声花落知多少",
+      "desc": "唐诗·春晓"
+    },
+    {
+      "id": "poem_1",
+      "title": "静夜思",
+      "category": "唐诗名篇",
+      "style": "kai",
+      "level": 2,
+      "text": "床前明月光疑是地上霜举头望明月低头思故乡",
+      "desc": "李白"
+    },
+    {
+      "id": "poem_2",
+      "title": "登鹳雀楼",
+      "category": "唐诗名篇",
+      "style": "maobi",
+      "level": 3,
+      "text": "白日依山尽黄河入海流欲穷千里目更上一层楼",
+      "desc": "王之涣"
+    },
+    {
+      "id": "poem_3",
+      "title": "咏鹅",
+      "category": "唐诗名篇",
+      "style": "xing",
+      "level": 3,
+      "text": "鹅鹅鹅曲项向天歌白毛浮绿水红掌拨清波",
+      "desc": "骆宾王"
+    },
+    {
+      "id": "poem_4",
+      "title": "江雪",
+      "category": "唐诗名篇",
+      "style": "maobi",
+      "level": 4,
+      "text": "千山鸟飞绝万径人踪灭孤舟蓑笠翁独钓寒江雪",
+      "desc": "柳宗元"
+    },
+    {
+      "id": "famous_1",
+      "title": "励志名言",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "业精于勤荒于嬉行成于思毁于随",
+      "desc": "韩愈"
+    },
+    {
+      "id": "famous_2",
+      "title": "修身格言",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "宁静致远淡泊明志厚德载物自强不息",
+      "desc": "传统格言"
+    },
+    {
+      "id": "famous_3",
+      "title": "惜时名言",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 3,
+      "text": "少壮不努力老大徒伤悲一寸光阴一寸金",
+      "desc": "古训"
+    },
+    {
+      "id": "maobi_1",
+      "title": "毛笔字·福",
+      "category": "毛笔书法",
+      "style": "maobi",
+      "level": 3,
+      "text": "福寿康宁吉祥如意",
+      "desc": "吉祥字练习"
+    },
+    {
+      "id": "maobi_2",
+      "title": "毛笔字·山水",
+      "category": "毛笔书法",
+      "style": "maobi",
+      "level": 4,
+      "text": "山清水秀风和日丽鸟语花香",
+      "desc": "写景词语"
+    }
+  ]
+}

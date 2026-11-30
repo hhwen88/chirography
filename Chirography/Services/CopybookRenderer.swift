@@ -4,18 +4,32 @@ import UIKit
 struct CopybookConfiguration {
     var text: String
     var grid: GridStyle
-    var rows: Int
     var cols: Int
     var paper: PaperSize
     var traceAlpha: CGFloat
+    var style: CalligraphyStyle
+    var texture: PaperTexture
+
+    /// 文本上限 500 字。
+    static let maxCharacters = 500
 
     static let `default` = CopybookConfiguration(
         text: "永和九年岁在癸丑暮春之初",
-        grid: .tian, rows: 4, cols: 5, paper: .a4, traceAlpha: 0.28
+        grid: .tian, cols: 5, paper: .a4, traceAlpha: 0.28,
+        style: .kai, texture: .rice
     )
 
     var characters: [String] {
-        Array(text.filter { !$0.isWhitespace }.prefix(200)).map { String($0) }
+        Array(text.filter { !$0.isWhitespace }.prefix(CopybookConfiguration.maxCharacters)).map { String($0) }
+    }
+
+    /// 行数由列数与字数自动适配：A4 每页约 8 行，字数不足以铺满时按需要取最小行数。
+    var rows: Int {
+        let capacityPerPage = cols * 8
+        if characters.count <= capacityPerPage {
+            return max(4, Int(ceil(Double(max(1, characters.count)) / Double(max(1, cols)))))
+        }
+        return 8
     }
 
     var perPage: Int { max(1, rows * cols) }
@@ -81,13 +95,16 @@ enum CopybookRenderer {
     private static func drawPage(_ context: CGContext, bounds: CGRect,
                                  config: CopybookConfiguration,
                                  characters: [String], pageIndex: Int) {
-        UIColor.white.setFill()
+        config.texture.uiColor.setFill()
         context.fill(bounds)
 
+        let headerColor = config.texture == .ink
+            ? UIColor(red: 0.85, green: 0.85, blue: 0.82, alpha: 1)
+            : UIColor(red: 0.55, green: 0.55, blue: 0.55, alpha: 1)
         let header = NSString(string: "墨引书法 · \(config.grid.displayName)")
         header.draw(at: CGPoint(x: 36, y: 26), withAttributes: [
             .font: UIFont.systemFont(ofSize: 11),
-            .foregroundColor: UIColor(red: 0.55, green: 0.55, blue: 0.55, alpha: 1)
+            .foregroundColor: headerColor
         ])
         let pageNumber = NSString(string: "\(pageIndex + 1)")
         pageNumber.draw(at: CGPoint(x: bounds.width - 52, y: 26), withAttributes: [
@@ -102,7 +119,9 @@ enum CopybookRenderer {
                               height: bounds.height - top - margin)
         let cellWidth = gridRect.width / CGFloat(max(1, config.cols))
         let cellHeight = gridRect.height / CGFloat(max(1, config.rows))
-        let gridColor = UIColor(red: 0.78, green: 0.72, blue: 0.66, alpha: 1)
+        let gridColor = config.texture == .ink
+            ? UIColor(red: 0.45, green: 0.42, blue: 0.38, alpha: 1)
+            : UIColor(red: 0.78, green: 0.72, blue: 0.66, alpha: 1)
         let traceColor = UIColor(red: 196/255, green: 75/255, blue: 60/255,
                                  alpha: config.traceAlpha)
 
@@ -114,7 +133,7 @@ enum CopybookRenderer {
                                   width: cellWidth, height: cellHeight)
                 drawGrid(context, cell: cell, style: config.grid, color: gridColor)
                 if index < characters.count {
-                    drawCharacter(characters[index], in: cell, color: traceColor)
+                    drawCharacter(characters[index], in: cell, color: traceColor, style: config.style)
                 }
             }
         }
@@ -152,11 +171,10 @@ enum CopybookRenderer {
         context.strokeLineSegments(between: [from, to])
     }
 
-    private static func drawCharacter(_ character: String, in cell: CGRect, color: UIColor) {
+    private static func drawCharacter(_ character: String, in cell: CGRect,
+                                      color: UIColor, style: CalligraphyStyle) {
         let fontSize = min(cell.width, cell.height) * 0.76
-        let font = UIFont(name: "Kaiti SC", size: fontSize)
-            ?? UIFont(name: "STKaiti", size: fontSize)
-            ?? UIFont.systemFont(ofSize: fontSize)
+        let font = style.uiFont(size: fontSize)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: color

@@ -32,7 +32,7 @@ final class StrokeOrderUIView: UIView {
     override func draw(_ rect: CGRect) {
         UIColor.white.setFill()
         UIRectFill(rect)
-        let inset = rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.10)
+        let inset = rect.insetBy(dx: rect.width * 0.10, dy: rect.height * 0.10)
         let size = min(inset.width, inset.height)
         let square = CGRect(x: inset.midX - size / 2, y: inset.midY - size / 2,
                             width: size, height: size)
@@ -52,8 +52,8 @@ final class StrokeOrderUIView: UIView {
 
         InkRenderer.drawMedian(strokes, in: square,
                                color: UIColor(red: 196/255, green: 75/255, blue: 60/255, alpha: 1),
-                               lineWidth: max(3, size * 0.018),
-                               completedColor: UIColor(red: 0.20, green: 0.20, blue: 0.22, alpha: 0.78),
+                               lineWidth: max(3, size * 0.022),
+                               completedColor: UIColor(red: 0.20, green: 0.20, blue: 0.22, alpha: 0.80),
                                currentStep: currentStep)
     }
 }
@@ -62,50 +62,104 @@ struct StrokeOrderView: View {
     @State private var character = "永"
     @State private var step = 0
     @State private var playing = false
+    @State private var shareItem: ShareItem?
+    @State private var showCopybook = false
 
-    private let timer = Timer.publish(every: 0.9, on: .main, in: .common).autoconnect()
+    private let store = StrokeOrderStore.shared
+    private let timer = Timer.publish(every: 0.85, on: .main, in: .common).autoconnect()
+    private let quickChars = Array("永和天地人心山水日月风云一二三四五六")
 
     private var strokes: [[CGPoint]] {
         guard character.count == 1 else { return [] }
-        return StrokeOrderStore.shared.strokes(for: character)
+        return store.strokes(for: character)
     }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                TextField(L("stroke.placeholder"), text: $character)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.title2)
-                    .multilineTextAlignment(.center)
-                    .onChange(of: character) { _ in
-                        if character.count > 1 { character = String(character.prefix(1)) }
-                        step = 0
-                        playing = false
+                // 输入 + 状态提示。
+                VStack(spacing: 6) {
+                    TextField(L("stroke.placeholder"), text: $character)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.title2)
+                        .multilineTextAlignment(.center)
+                        .onChange(of: character) { _ in
+                            if character.count > 1 { character = String(character.prefix(1)) }
+                            step = 0
+                            playing = false
+                        }
+                    Text("\(L("stroke.coverage")) · \(store.loadDiagnosis)")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+
+                // 常用字快捷选择。
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L("stroke.quick"))
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8), spacing: 6) {
+                        ForEach(quickChars, id: \.self) { ch in
+                            Button { character = String(ch); step = 0; playing = false } label: {
+                                Text(String(ch))
+                                    .font(.title3)
+                                    .frame(maxWidth: .infinity)
+                                    .aspectRatio(1, contentMode: .fit)
+                                    .background(character == String(ch) ? Color.accentColor.opacity(0.2) : Color(uiColor: .secondarySystemBackground))
+                                    .cornerRadius(8)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
+                }
 
                 if strokes.isEmpty {
-                    VStack(spacing: 8) {
+                    VStack(spacing: 10) {
                         Image(systemName: "questionmark.circle")
-                            .font(.system(size: 40))
-                            .foregroundStyle(.secondary)
+                            .font(.system(size: 44))
+                            .foregroundColor(.secondary)
                         Text(L("stroke.unavailable"))
-                            .foregroundStyle(.secondary)
-                        Text(L("stroke.coverage"))
+                            .foregroundColor(.secondary)
+                        Text(L("stroke.unavailable.detail"))
                             .font(.caption)
-                            .foregroundStyle(.tertiary)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
                     }
-                    .frame(height: 300)
+                    .frame(height: 220)
                 } else {
+                    // 大字笔顺演示区。
                     StrokeOrderCanvas(strokes: strokes, currentStep: step)
                         .aspectRatio(1, contentMode: .fit)
-                        .background(Color(uiColor: .secondarySystemBackground))
+                        .background(Color.white)
                         .cornerRadius(12)
+                        .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+                        .padding(.horizontal, 24)
 
                     Text(step < 0
                          ? L("stroke.step", strokes.count, strokes.count)
                          : L("stroke.step", step + 1, strokes.count))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundColor(.secondary)
+
+                    // 逐笔分解条。
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(0..<strokes.count, id: \.self) { idx in
+                                Button {
+                                    step = idx
+                                    playing = false
+                                } label: {
+                                    Text("\(idx + 1)")
+                                        .font(.caption.weight(.bold))
+                                        .frame(width: 32, height: 32)
+                                        .background(step == idx ? Color.accentColor : Color(uiColor: .secondarySystemBackground))
+                                        .foregroundColor(step == idx ? .white : .primary)
+                                        .cornerRadius(8)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
 
                     HStack(spacing: 18) {
                         Button { previous() } label: {
@@ -116,26 +170,26 @@ struct StrokeOrderView: View {
                                   systemImage: playing ? "pause.fill" : "play.fill")
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(AppTheme.chineseAccent)
                         Button { next() } label: {
                             Label(L("stroke.next"), systemImage: "chevron.right")
                         }
                     }
                     .buttonStyle(.bordered)
 
-                    NavigationLink {
-                        ChineseCreationView(initialText: character, isTrace: true)
+                    Button {
+                        showCopybook = true
                     } label: {
-                        Label(L("stroke.copybook"), systemImage: "doc.text")
+                        Label(L("stroke.makeCopybook"), systemImage: "doc.text")
+                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(AppTheme.chineseAccent)
                 }
             }
             .padding()
         }
-        .background(AppTheme.chineseBackground)
+        .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle(L("stroke.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) { LineSwitchMenu() }
         }
@@ -148,7 +202,10 @@ struct StrokeOrderView: View {
                 step += 1
             }
         }
-        .onChange(of: strokes.count) { _ in step = 0 }
+        .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
+        .sheet(isPresented: $showCopybook) {
+            SingleCharacterCopybookSheet(character: character)
+        }
     }
 
     private func previous() {
@@ -159,5 +216,64 @@ struct StrokeOrderView: View {
     private func next() {
         playing = false
         if step >= strokes.count - 1 { step = -1 } else { step += 1 }
+    }
+}
+
+/// 单字字帖：把某个字重复排满一页，可导出 PDF 打印练习。
+struct SingleCharacterCopybookSheet: View {
+    let character: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var shareItem: ShareItem?
+    @State private var cols = 5
+    @State private var style: CalligraphyStyle = .kai
+
+    private var config: CopybookConfiguration {
+        let text = String(repeating: character, count: 40)
+        return CopybookConfiguration(text: text, grid: .tian, cols: cols,
+                                     paper: .a4, traceAlpha: 0.28,
+                                     style: style, texture: .rice)
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack {
+                if let image = CopybookRenderer.previewImage(config: config, maxWidth: 600) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .shadow(color: .black.opacity(0.1), radius: 6)
+                }
+                HStack {
+                    Picker(L("copybook.cols"), selection: $cols) {
+                        ForEach(3...8, id: \.self) { n in Text("\(n)").tag(n) }
+                    }
+                    .pickerStyle(.menu)
+                    Picker(L("style.title"), selection: $style) {
+                        ForEach(CalligraphyStyle.allCases) { s in Text(s.displayName).tag(s) }
+                    }
+                    .pickerStyle(.menu)
+                }
+                .padding()
+                Button {
+                    let data = CopybookRenderer.pdfData(config: config)
+                    if let url = try? FileSaver.temporaryFile(data: data, name: "笔顺-\(character)", fileExtension: "pdf") {
+                        shareItem = ShareItem(url: url)
+                    }
+                } label: {
+                    Label(L("common.pdf"), systemImage: "square.and.arrow.up")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .padding()
+            }
+            .navigationTitle("\(character) · \(L("stroke.makeCopybook"))")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(L("common.done")) { dismiss() }
+                }
+            }
+            .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
+        }
     }
 }
