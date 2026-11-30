@@ -23,10 +23,14 @@ if [ -f "$SRC/ChirographyApp.swift" ] && [ -f "$SRC/Resources/StrokeData/stroke_
 else
   echo "  [FAIL] 缺少 App 入口或笔顺数据"; FAIL=1
 fi
-if grep -q "path: Chirography/Resources" project.yml; then
-  echo "  [PASS] project.yml 显式声明 Resources 资源目录"
+if grep -q "path: Chirography/Resources/Assets.xcassets" project.yml \
+   && grep -q "path: Chirography/Resources/StrokeData/stroke_data.json" project.yml; then
+  echo "  [PASS] project.yml 显式声明 Assets.xcassets 与笔顺数据"
 else
-  echo "  [FAIL] project.yml 未显式声明 Resources，JSON / lproj 可能未进 bundle"; FAIL=1
+  echo "  [FAIL] project.yml 未显式编译 Assets.xcassets / 笔顺数据"; FAIL=1
+fi
+if grep -qE "path: Chirography/Resources$" project.yml; then
+  echo "  [FAIL] project.yml 仍把整个 Resources 当文件夹引用，.xcassets 不会编译为 Assets.car"; FAIL=1
 fi
 
 echo

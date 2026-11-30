@@ -16,9 +16,21 @@ targets:
       - path: Chirography/Services
       - path: Chirography/Views
       - path: Chirography/ChirographyApp.swift
-    # 显式声明资源，避免 XcodeGen 版本差异导致 JSON / lproj / storyboard 漏进 bundle。
+    # 必须显式列出 Assets.xcassets：若只写 Resources 目录，XcodeGen 会把它当文件夹引用，
+    # .xcassets 不会被编译成 Assets.car，导致 TestFlight 报 90022/90023/90713。
     resources:
-      - path: Chirography/Resources
+      - path: Chirography/Resources/Assets.xcassets
+      - path: Chirography/Resources/LaunchScreen.storyboard
+      - path: Chirography/Resources/Copybooks/copybooks.json
+      - path: Chirography/Resources/Copybooks/README.txt
+      - path: Chirography/Resources/Legal/privacy.txt
+      - path: Chirography/Resources/Legal/terms.txt
+      - path: Chirography/Resources/Legal/guide.txt
+      - path: Chirography/Resources/StrokeData/stroke_data.json
+      - path: Chirography/Resources/StrokeData/ARPHICPL.TXT
+      - path: Chirography/Resources/en.lproj
+      - path: Chirography/Resources/zh-Hans.lproj
+      - path: Chirography/Resources/zh-Hant.lproj
     settings:
       base:
         PRODUCT_NAME: Chirography

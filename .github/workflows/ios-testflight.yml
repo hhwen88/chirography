@@ -212,6 +212,35 @@ jobs:
           fi
           echo "✅ Bundle ID ${BID}，Apple Distribution 签名校验通过"
 
+      - name: 校验 IPA 图标与启动页配置
+        run: |
+          set -euo pipefail
+          IPA=$(ls build/export/*.ipa | head -1)
+          TMP=$(mktemp -d)
+          unzip -q "$IPA" -d "$TMP"
+          APP=$(find "$TMP/Payload" -maxdepth 1 -name "*.app" | head -1)
+
+          ICON_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$APP/Info.plist" 2>/dev/null || true)
+          if [ "$ICON_NAME" != "AppIcon" ]; then
+            echo "::error::产物 Info.plist 缺少 CFBundleIconName=AppIcon，实际：${ICON_NAME:-空}"
+            exit 1
+          fi
+
+          if [ ! -f "$APP/Assets.car" ]; then
+            echo "::error::产物缺少 Assets.car，Assets.xcassets 未被编译（检查 project.yml resources）"
+            exit 1
+          fi
+
+          if /usr/libexec/PlistBuddy -c "Print :UILaunchStoryboardName" "$APP/Info.plist" >/dev/null 2>&1; then
+            echo "::error::产物仍有 UILaunchStoryboardName，可能触发 TestFlight 90476"
+            exit 1
+          fi
+          if ! /usr/libexec/PlistBuddy -c "Print :UILaunchScreen" "$APP/Info.plist" >/dev/null 2>&1; then
+            echo "::error::产物缺少 UILaunchScreen 配置"
+            exit 1
+          fi
+          echo "✅ 产物包含 Assets.car / CFBundleIconName / UILaunchScreen"
+
       - name: 上传 IPA 为构建产物
         uses: actions/upload-artifact@v4
         with:
