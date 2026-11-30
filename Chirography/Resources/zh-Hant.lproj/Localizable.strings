@@ -260,3 +260,6 @@
 "trace.prevGroup" = "上一組";
 "trace.nextGroup" = "下一組";
 
+// === 字帖庫書體篩選 ===
+"library.allStyles" = "全部書體";
+

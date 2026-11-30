@@ -260,3 +260,6 @@
 "trace.prevGroup" = "Previous set";
 "trace.nextGroup" = "Next set";
 
+// === Copybook style filter ===
+"library.allStyles" = "All styles";
+

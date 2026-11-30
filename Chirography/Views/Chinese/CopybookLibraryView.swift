@@ -8,15 +8,26 @@ struct CopybookLibraryView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var selectedCategory: String = ""
+    /// 书体筛选：rawValue（kai/xing/li/cao/zhuan），空串表示全部书体。
+    @State private var selectedStyle: String = ""
     @State private var searchText = ""
     @State private var selectedID: String?
 
     private let library = CopybookLibrary.shared
 
     private var filteredBooks: [CopybookEntry] {
-        let base = selectedCategory.isEmpty ? library.allBooks : library.books(in: selectedCategory)
+        var base = selectedCategory.isEmpty ? library.allBooks : library.books(in: selectedCategory)
+        if !selectedStyle.isEmpty {
+            base = base.filter { $0.style == selectedStyle }
+        }
         if searchText.isEmpty { return base }
         return base.filter { $0.title.contains(searchText) || $0.text.contains(searchText) || $0.desc.contains(searchText) }
+    }
+
+    /// 当前内容分类下每种书体的数量，用于书体 chip 计数。
+    private func styleCount(_ raw: String) -> Int {
+        let base = selectedCategory.isEmpty ? library.allBooks : library.books(in: selectedCategory)
+        return base.filter { $0.style == raw }.count
     }
 
     var body: some View {
@@ -32,6 +43,18 @@ struct CopybookLibraryView: View {
                     }
                     .padding(.horizontal)
                     .padding(.vertical, 10)
+                }
+                Divider()
+                // 书体筛选：楷书/行书/隶书/草书/篆书。
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        styleChip(L("library.allStyles"), value: "")
+                        ForEach(CalligraphyStyle.selectableCases) { s in
+                            styleChip(s.displayName, value: s.rawValue)
+                        }
+                    }
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
                 }
                 Divider()
 
@@ -131,6 +154,26 @@ struct CopybookLibraryView: View {
             .background(selectedCategory == value ? Color.accentColor : Color(uiColor: .secondarySystemBackground))
             .foregroundColor(selectedCategory == value ? .white : .primary)
             .cornerRadius(16)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func styleChip(_ title: String, value: String) -> some View {
+        Button {
+            selectedStyle = value
+        } label: {
+            HStack(spacing: 4) {
+                Text(title)
+                Text("\(value.isEmpty ? (selectedCategory.isEmpty ? library.allBooks.count : library.books(in: selectedCategory).count) : styleCount(value))")
+                    .font(.caption2)
+                    .opacity(0.75)
+            }
+            .font(.caption)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(selectedStyle == value ? Color.accentColor.opacity(0.85) : Color(uiColor: .tertiarySystemBackground))
+            .foregroundColor(selectedStyle == value ? .white : .secondary)
+            .cornerRadius(14)
         }
         .buttonStyle(.plain)
     }

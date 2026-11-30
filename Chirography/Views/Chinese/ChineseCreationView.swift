@@ -28,6 +28,9 @@ struct ChineseCreationView: View {
     @State private var saveConfirmation = false
     @State private var signatureName = ""
     @State private var showSignatureQuick = false
+    /// 当前字帖库条目索引；-1 表示自定义文本或尚未定位。
+    /// 用显式状态跟踪，避免每次靠文本匹配（自定义文本永远匹配不到，按钮会永久禁用）。
+    @State private var currentBookIndex: Int = -1
 
     private let scorer = TracingScorer.shared
     private let library = CopybookLibrary.shared
@@ -36,19 +39,8 @@ struct ChineseCreationView: View {
         traceText.isEmpty ? initialText : traceText
     }
 
-    /// 当前临摹文本在字帖库中的索引（-1 表示自定义文本，不在库内）。
-    /// 比较时忽略空白，容忍字帖正文的换行/空格差异。
-    private var currentGroupIndex: Int {
-        let normalized = String(activeTraceText.filter { !$0.isWhitespace })
-        guard !normalized.isEmpty else { return -1 }
-        return library.allBooks.firstIndex {
-            String($0.text.filter { !$0.isWhitespace }) == normalized
-        } ?? -1
-    }
-    private var hasPreviousGroup: Bool { currentGroupIndex > 0 }
-    private var hasNextGroup: Bool {
-        currentGroupIndex >= 0 && currentGroupIndex < library.allBooks.count - 1
-    }
+    private var hasPreviousGroup: Bool { currentBookIndex > 0 }
+    private var hasNextGroup: Bool { library.allBooks.indices.contains(currentBookIndex + 1) }
 
     private var traceCharacters: [String] {
         Array(activeTraceText.filter { !$0.isWhitespace }.prefix(30)).map { String($0) }
@@ -103,6 +95,8 @@ struct ChineseCreationView: View {
                     session.snapshot.traceGrid = traceGrid
                     session.snapshot.traceAlpha = Double(traceAlpha)
                     settings.paperTexture = traceTexture
+                    // 定位当前字帖在库中的位置，让上一组/下一组立即可用。
+                    if currentBookIndex < 0 { currentBookIndex = bookIndex(for: activeTraceText) }
                 }
                 // 兼容旧数据：毛笔不是书体，归位到楷书，避免 Picker 无选中项。
                 if session.snapshot.traceStyle == .maobi { session.snapshot.traceStyle = .kai }
@@ -117,6 +111,21 @@ struct ChineseCreationView: View {
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 HStack(spacing: 12) {
+                    // 上一组 / 下一组：放在导航栏，避免挤占底部工具栏导致「评分」换行。
+                    if isTrace {
+                        HStack(spacing: 4) {
+                            Button { switchGroup(by: -1) } label: {
+                                Image(systemName: "chevron.left")
+                            }
+                            .disabled(!hasPreviousGroup)
+                            .accessibilityLabel(L("trace.prevGroup"))
+                            Button { switchGroup(by: 1) } label: {
+                                Image(systemName: "chevron.right")
+                            }
+                            .disabled(!hasNextGroup)
+                            .accessibilityLabel(L("trace.nextGroup"))
+                        }
+                    }
                     // 落款快捷入口：一键生成含日期的传统落款。
                     Button { showSignatureQuick = true } label: {
                         Image(systemName: "signature")
@@ -181,9 +190,8 @@ struct ChineseCreationView: View {
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .sheet(isPresented: $showTraceLibrary) {
             CopybookLibraryView { entry in
-                traceText = entry.text
-                strokes = []
-                redoStrokes = []
+                applyBook(entry)
+                currentBookIndex = library.allBooks.firstIndex { $0.id == entry.id } ?? -1
                 showTraceLibrary = false
             }
         }
@@ -214,26 +222,12 @@ struct ChineseCreationView: View {
                 }
                 .disabled(strokes.isEmpty)
 
-                if isTrace {
-                    Divider().frame(height: 22)
-                    // 上一组 / 下一组：直接跳到字帖库相邻条目继续练习。
-                    Button { switchGroup(by: -1) } label: {
-                        Image(systemName: "chevron.left")
-                    }
-                    .disabled(!hasPreviousGroup)
-                    .accessibilityLabel(L("trace.prevGroup"))
-                    Button { switchGroup(by: 1) } label: {
-                        Image(systemName: "chevron.right")
-                    }
-                    .disabled(!hasNextGroup)
-                    .accessibilityLabel(L("trace.nextGroup"))
-                }
-
                 Spacer()
 
                 if isTrace {
                     Button { evaluateTrace() } label: {
                         Label(L("trace.score"), systemImage: "star.fill")
+                            .fixedSize(horizontal: true, vertical: false)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(strokes.isEmpty)
@@ -311,26 +305,33 @@ struct ChineseCreationView: View {
         if frame != .none {
             let side = min(canvasSize.width, canvasSize.height)
             let inset = frame.paddingRatio * side
+            let mat = session.snapshot.mountMaterial
+            // 关键：装裱只在画布外围的 padding 区域画材质，内容区保持完全透明，
+            // 绝不能用半透明色层覆盖 InkCanvasView，否则已写笔迹会被盖住而变模糊。
             ZStack {
-                // 多层装裱预览：外层材质色 + 内层卡纸，和导出效果一致。
+                // 外圈绫绢/织锦/木框：用带 padding 的描边填充，中心镂空。
                 if frame == .mat || frame == .scroll {
-                    Color(uiColor: session.snapshot.mountMaterial.silkColor)
-                        .opacity(settings.paperTexture == .ink ? 0.5 : 0.85)
-                        .padding(inset * 0.45)
-                    Color(uiColor: paperColor)
-                        .opacity(0.92)
-                        .padding(inset * 0.45 + inset * 0.14)
+                    RoundedRectangle(cornerRadius: frame == .scroll ? 10 : 2)
+                        .stroke(Color(uiColor: mat.silkColor).opacity(settings.paperTexture == .ink ? 0.65 : 0.95),
+                                lineWidth: max(4, inset * 0.55))
+                        .padding(inset * 0.28)
+                    // 内层卡纸窄边（浅色），仅描边不填充。
+                    RoundedRectangle(cornerRadius: 2)
+                        .stroke(Color(uiColor: UIColor(red: 0.94, green: 0.92, blue: 0.86, alpha: 1)).opacity(0.9),
+                                lineWidth: max(2, inset * 0.16))
+                        .padding(inset * 0.62)
                 }
+                // 外框线。
                 RoundedRectangle(cornerRadius: frame == .scroll ? 10 : 2)
                     .stroke(frameStrokeColor,
                             lineWidth: frame == .gallery ? 6 : (frame == .mat ? 3 : 2))
                     .padding(inset)
-                // 内容窗内金线，模拟卡纸开窗口。
+                // 内容窗内金线，模拟卡纸开窗口（不填充）。
                 RoundedRectangle(cornerRadius: 1)
-                    .stroke(Color(uiColor: session.snapshot.mountMaterial.accentColor),
-                            lineWidth: 1)
+                    .stroke(Color(uiColor: mat.accentColor), lineWidth: 1)
                     .padding(inset + inset * 0.14)
             }
+            .allowsHitTesting(false)
         }
     }
 
@@ -340,21 +341,39 @@ struct ChineseCreationView: View {
             : Color(uiColor: UIColor(red: 0.55, green: 0.42, blue: 0.30, alpha: 1))
     }
 
+    /// 落款以「钤印」形式呈现：朱砂边框 + 朱砂文字，字体跟随当前书法体，不再是机打系统字。
     private var signatureOverlay: some View {
-        Text(session.snapshot.signatureVertical
-             ? Array(session.snapshot.signature).map { String($0) }.joined(separator: "\n")
-             : session.snapshot.signature)
-            .multilineTextAlignment(.center)
-            .font(.system(size: max(14, canvasSize.width * 0.022)))
-            .foregroundColor(Color(uiColor: settings.paperTexture == .ink
-                                   ? UIColor(red: 0.90, green: 0.89, blue: 0.84, alpha: 1)
-                                   : InkColor.black.uiColor))
-            .position(x: signaturePosition.x, y: signaturePosition.y)
-            .gesture(DragGesture(coordinateSpace: .named("canvas"))
-                .onChanged { value in
-                    session.snapshot.signatureX = min(1, max(0, value.location.x / max(1, canvasSize.width)))
-                    session.snapshot.signatureY = min(1, max(0, value.location.y / max(1, canvasSize.height)))
-                })
+        let fontSize: CGFloat = max(14, canvasSize.width * 0.026)
+        let font = Font(session.snapshot.traceStyle.uiFont(size: fontSize))
+        let cinnabar = Color(uiColor: InkColor.cinnabar.uiColor).opacity(0.90)
+        let border = RoundedRectangle(cornerRadius: 3)
+            .stroke(cinnabar, lineWidth: max(1.5, fontSize * 0.12))
+
+        return Group {
+            if session.snapshot.signatureVertical {
+                VStack(spacing: fontSize * 0.16) {
+                    ForEach(Array(session.snapshot.signature.indices), id: \.self) { idx in
+                        Text(String(session.snapshot.signature[idx])).font(font).foregroundColor(cinnabar)
+                    }
+                }
+                .padding(.horizontal, fontSize * 0.30)
+                .padding(.vertical, fontSize * 0.34)
+                .overlay(border)
+            } else {
+                Text(session.snapshot.signature)
+                    .font(font)
+                    .foregroundColor(cinnabar)
+                    .padding(.horizontal, fontSize * 0.40)
+                    .padding(.vertical, fontSize * 0.30)
+                    .overlay(border)
+            }
+        }
+        .position(x: signaturePosition.x, y: signaturePosition.y)
+        .gesture(DragGesture(coordinateSpace: .named("canvas"))
+            .onChanged { value in
+                session.snapshot.signatureX = min(1, max(0, value.location.x / max(1, canvasSize.width)))
+                session.snapshot.signatureY = min(1, max(0, value.location.y / max(1, canvasSize.height)))
+            })
     }
 
     private var sealOverlay: some View {
@@ -565,6 +584,7 @@ struct ChineseCreationView: View {
                                                 ? nil : session.snapshot.mountMaterial)
         options.signature = session.snapshot.signature
         options.signatureVertical = session.snapshot.signatureVertical
+        options.signatureStyle = session.snapshot.traceStyle
         options.signaturePosition = signaturePosition
         options.sealText = session.snapshot.sealText
         options.sealPosition = sealPosition
@@ -608,13 +628,28 @@ struct ChineseCreationView: View {
         }
     }
 
-    /// 切换到字帖库中上一组/下一组：更新描红文本、清空笔迹、同步书体。
+    /// 用字帖条目文本定位它在库中的索引；忽略空白，容忍换行/空格差异。
+    private func bookIndex(for text: String) -> Int {
+        let normalized = String(text.filter { !$0.isWhitespace })
+        guard !normalized.isEmpty else { return -1 }
+        return library.allBooks.firstIndex {
+            String($0.text.filter { !$0.isWhitespace }) == normalized
+        } ?? -1
+    }
+
+    /// 切换到字帖库中上一组/下一组：更新描红文本、清空笔迹、同步书体与索引。
     private func switchGroup(by delta: Int) {
-        let index = currentGroupIndex
-        guard index >= 0 else { return }
-        let target = index + delta
+        // 自定义文本不在库内（索引 -1）时，首次点下一组从头开始、点上一组落到末尾。
+        let base = currentBookIndex >= 0 ? currentBookIndex
+                                         : (delta > 0 ? -1 : library.allBooks.count)
+        let target = base + delta
         guard library.allBooks.indices.contains(target) else { return }
-        let book = library.allBooks[target]
+        applyBook(library.allBooks[target])
+        currentBookIndex = target
+    }
+
+    /// 应用某本字帖：更新描红文本、清空笔迹、同步书体（毛笔归位楷书）。
+    private func applyBook(_ book: CopybookEntry) {
         traceText = book.text
         strokes = []
         redoStrokes = []

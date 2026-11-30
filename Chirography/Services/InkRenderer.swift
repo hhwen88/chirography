@@ -197,17 +197,36 @@ enum InkRenderer {
     }
 
     /// 绘制笔顺中线；step 表示当前高亮第几条（0-based，-1 表示全部完成）。
+    /// 逐笔绘制笔顺。currentProgress 控制「当前笔」已写出比例（0...1），
+    /// 实现真实的起笔—行笔—收笔过程；currentStep < 0 表示整字写完。
     static func drawMedian(_ points: [[CGPoint]], in rect: CGRect,
                            color: UIColor, lineWidth: CGFloat,
-                           completedColor: UIColor, currentStep: Int) {
+                           completedColor: UIColor, currentStep: Int,
+                           currentProgress: CGFloat = 1) {
         for (index, strokePoints) in points.enumerated() where strokePoints.count >= 2 {
+            // 决定该笔要画出的点数：已完成的笔画全画，当前笔按进度画，未到的笔画不画。
+            var visible = strokePoints.count
+            if currentStep >= 0 {
+                if index < currentStep {
+                    visible = strokePoints.count
+                } else if index == currentStep {
+                    let ratio = min(1, max(0, currentProgress))
+                    visible = max(2, Int(ceil(CGFloat(strokePoints.count) * ratio)))
+                } else {
+                    continue
+                }
+            }
+            visible = min(visible, strokePoints.count)
+
             let path = CGMutablePath()
             let first = strokePoints[0]
             path.move(to: CGPoint(x: rect.minX + first.x * rect.width,
                                   y: rect.minY + first.y * rect.height))
-            for p in strokePoints.dropFirst() {
-                path.addLine(to: CGPoint(x: rect.minX + p.x * rect.width,
-                                         y: rect.minY + p.y * rect.height))
+            if visible > 1 {
+                for p in strokePoints[1..<visible] {
+                    path.addLine(to: CGPoint(x: rect.minX + p.x * rect.width,
+                                             y: rect.minY + p.y * rect.height))
+                }
             }
             let isCurrent = index == currentStep
             let strokeColor = (currentStep < 0 || isCurrent) ? color : completedColor

@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "books": [
     {
       "id": "basic_strokes",
@@ -274,7 +274,7 @@
     {
       "id": "maobi_fu",
       "title": "毛笔字·福",
-      "category": "毛笔书法",
+      "category": "经典法帖",
       "style": "kai",
       "level": 3,
       "text": "福寿康宁吉祥如意",
@@ -283,7 +283,7 @@
     {
       "id": "maobi_shanshui",
       "title": "毛笔字·山水",
-      "category": "毛笔书法",
+      "category": "经典法帖",
       "style": "xing",
       "level": 4,
       "text": "山清水秀风和日丽鸟语花香",
@@ -292,7 +292,7 @@
     {
       "id": "maobi_lishu",
       "title": "隶书·正气歌",
-      "category": "毛笔书法",
+      "category": "经典法帖",
       "style": "li",
       "level": 4,
       "text": "天地有正气杂然赋流形下则为河岳上则为日星",
@@ -301,7 +301,7 @@
     {
       "id": "caoshu_jingang",
       "title": "草书·千字文",
-      "category": "毛笔书法",
+      "category": "经典法帖",
       "style": "cao",
       "level": 5,
       "text": "天地玄黄宇宙洪荒日月盈昃辰宿列张寒来暑往秋收冬藏",
@@ -1116,6 +1116,465 @@
       "level": 3,
       "text": "江山壮丽人民勤奋发图强事业兴",
       "desc": "励志对联"
+    },
+    {
+      "id": "tang_chunxiao2",
+      "title": "春晓",
+      "category": "唐诗名篇",
+      "style": "xing",
+      "level": 1,
+      "text": "春眠不觉晓处处闻啼鸟夜来风雨声花落知多少",
+      "desc": "孟浩然五言绝句，清新自然"
+    },
+    {
+      "id": "tang_silang",
+      "title": "思乡",
+      "category": "唐诗名篇",
+      "style": "kai",
+      "level": 2,
+      "text": "床前明月光疑是地上霜举头望明月低头思故乡",
+      "desc": "李白静夜思，千古乡愁"
+    },
+    {
+      "id": "tang_xunyin",
+      "title": "寻隐者不遇",
+      "category": "唐诗名篇",
+      "style": "kai",
+      "level": 1,
+      "text": "松下问童子言师采药去只在此山中云深不知处",
+      "desc": "贾岛五绝，含蓄隽永"
+    },
+    {
+      "id": "tang_guanshan",
+      "title": "关山月",
+      "category": "唐诗名篇",
+      "style": "xing",
+      "level": 3,
+      "text": "明月出天山苍茫云海间长风几万里吹度玉门关",
+      "desc": "李白边塞诗节选，气势雄浑"
+    },
+    {
+      "id": "tang_wangyue",
+      "title": "望岳",
+      "category": "唐诗名篇",
+      "style": "li",
+      "level": 3,
+      "text": "岱宗夫如何齐鲁青未了造化钟神秀阴阳割昏晓",
+      "desc": "杜甫五律节选，雄浑壮阔"
+    },
+    {
+      "id": "tang_fulang",
+      "title": "赋得古原草送别",
+      "category": "唐诗名篇",
+      "style": "xing",
+      "level": 2,
+      "text": "离离原上草一岁一枯荣野火烧不尽春风吹又生",
+      "desc": "白居易五律节选，生生不息"
+    },
+    {
+      "id": "tang_huanghelou",
+      "title": "黄鹤楼送孟浩然之广陵",
+      "category": "唐诗名篇",
+      "style": "xing",
+      "level": 3,
+      "text": "故人西辞黄鹤楼烟花三月下扬州孤帆远影碧空尽唯见长江天际流",
+      "desc": "李白七绝，送别名篇"
+    },
+    {
+      "id": "tang_juezhi",
+      "title": "绝句",
+      "category": "唐诗名篇",
+      "style": "kai",
+      "level": 1,
+      "text": "两个黄鹂鸣翠柳一行白鹭上青天窗含西岭千秋雪门泊东吴万里船",
+      "desc": "杜甫七绝，对工整丽"
+    },
+    {
+      "id": "tang_tianba",
+      "title": "题西林壁",
+      "category": "唐诗名篇",
+      "style": "xing",
+      "level": 2,
+      "text": "横看成岭侧成峰远近高低各不同不识庐山真面目只缘身在此山中",
+      "desc": "苏轼哲理诗"
+    },
+    {
+      "id": "tang_yinhu",
+      "title": "饮湖上初晴后雨",
+      "category": "唐诗名篇",
+      "style": "kai",
+      "level": 2,
+      "text": "水光潋滟晴方好山色空蒙雨亦奇欲把西湖比西子淡妆浓抹总相宜",
+      "desc": "苏轼咏西湖名篇"
+    },
+    {
+      "id": "tang_yanlu",
+      "title": "燕歌行",
+      "category": "唐诗名篇",
+      "style": "cao",
+      "level": 3,
+      "text": "汉家烟尘在东北汉将辞家破残贼男儿本自重横行天子非常赐颜色",
+      "desc": "高适边塞七言节选"
+    },
+    {
+      "id": "tang_badao",
+      "title": "八阵图",
+      "category": "唐诗名篇",
+      "style": "zhuan",
+      "level": 2,
+      "text": "功盖三分国名成八阵图江流石不转遗恨失吞吴",
+      "desc": "杜甫五绝，古朴凝练"
+    },
+    {
+      "id": "song_niannujiao",
+      "title": "念奴娇·赤壁怀古",
+      "category": "宋词名篇",
+      "style": "cao",
+      "level": 3,
+      "text": "大江东去浪淘尽千古风流人物故垒西边人道是三国周郎赤壁",
+      "desc": "苏轼豪放词节选"
+    },
+    {
+      "id": "song_yujia",
+      "title": "雨霖铃",
+      "category": "宋词名篇",
+      "style": "kai",
+      "level": 3,
+      "text": "寒蝉凄切对长亭晚骤雨初歇都门帐饮无绪留恋处兰舟催发",
+      "desc": "柳永婉约词节选"
+    },
+    {
+      "id": "song_shengsheng",
+      "title": "声声慢",
+      "category": "宋词名篇",
+      "style": "li",
+      "level": 3,
+      "text": "寻寻觅觅冷冷清清凄凄惨惨戚戚乍暖还寒时候最难将息",
+      "desc": "李清照词节选，叠字精妙"
+    },
+    {
+      "id": "song_rumeng",
+      "title": "如梦令",
+      "category": "宋词名篇",
+      "style": "kai",
+      "level": 2,
+      "text": "常记溪亭日暮沉醉不知归路兴尽晚回舟误入藕花深处",
+      "desc": "李清照小令，清新灵动"
+    },
+    {
+      "id": "song_pusa",
+      "title": "菩萨蛮",
+      "category": "宋词名篇",
+      "style": "xing",
+      "level": 2,
+      "text": "小山重叠金明灭鬓云欲度香腮雪懒起画蛾眉弄妆梳洗迟",
+      "desc": "温庭筠词节选，绮丽工整"
+    },
+    {
+      "id": "song_huanxisha",
+      "title": "浣溪沙",
+      "category": "宋词名篇",
+      "style": "kai",
+      "level": 2,
+      "text": "一曲新词酒一杯去年天气旧亭台夕阳西下几时回",
+      "desc": "晏殊词节选，闲淡含蓄"
+    },
+    {
+      "id": "song_jieshan",
+      "title": "鹧鸪天",
+      "category": "宋词名篇",
+      "style": "li",
+      "level": 3,
+      "text": "彩袖殷勤捧玉钟当年拚却醉颜红舞低杨柳楼心月歌尽桃花扇底风",
+      "desc": "晏几道词节选，婉丽"
+    },
+    {
+      "id": "song_jiangcheng",
+      "title": "江城子·密州出猎",
+      "category": "宋词名篇",
+      "style": "cao",
+      "level": 3,
+      "text": "老夫聊发少年狂左牵黄右擎苍锦帽貂裘千骑卷平冈",
+      "desc": "苏轼豪放词节选"
+    },
+    {
+      "id": "song_yongyule",
+      "title": "永遇乐·京口北固亭怀古",
+      "category": "宋词名篇",
+      "style": "li",
+      "level": 4,
+      "text": "千古江山英雄无觅孙仲谋处舞榭歌台风流总被雨打风吹去",
+      "desc": "辛弃疾豪放词节选"
+    },
+    {
+      "id": "wen_lanting",
+      "title": "兰亭集序",
+      "category": "古文经典",
+      "style": "xing",
+      "level": 4,
+      "text": "永和九年岁在癸丑暮春之初会于会稽山阴之兰亭修禊事也",
+      "desc": "王羲之散文名篇节选，天下第一行书"
+    },
+    {
+      "id": "wen_tengwang",
+      "title": "滕王阁序",
+      "category": "古文经典",
+      "style": "kai",
+      "level": 4,
+      "text": "豫章故郡洪都新府星分翼轸地接衡庐襟三江而带五湖控蛮荆而引瓯越",
+      "desc": "王勃骈文名篇节选"
+    },
+    {
+      "id": "wen_yueyang",
+      "title": "岳阳楼记",
+      "category": "古文经典",
+      "style": "li",
+      "level": 4,
+      "text": "庆历四年春滕子京谪守巴陵郡越明年政通人和百废具兴",
+      "desc": "范仲淹散文名篇节选"
+    },
+    {
+      "id": "wen_aiqin",
+      "title": "阿房宫赋",
+      "category": "古文经典",
+      "style": "zhuan",
+      "level": 4,
+      "text": "六王毕四海一蜀山兀阿房出覆压三百余里隔离天日",
+      "desc": "杜牧赋体名篇节选"
+    },
+    {
+      "id": "wen_chibi",
+      "title": "赤壁赋",
+      "category": "古文经典",
+      "style": "xing",
+      "level": 4,
+      "text": "壬戌之秋七月既望苏子与客泛舟游于赤壁之下清风徐来水波不兴",
+      "desc": "苏轼文赋名篇节选"
+    },
+    {
+      "id": "wen_shishuo",
+      "title": "师说",
+      "category": "古文经典",
+      "style": "kai",
+      "level": 3,
+      "text": "古之学者必有师师者所以传道受业解惑也人非生而知之者孰能无惑",
+      "desc": "韩愈议论文名篇节选"
+    },
+    {
+      "id": "wen_xiaoshitan",
+      "title": "小石潭记",
+      "category": "古文经典",
+      "style": "kai",
+      "level": 3,
+      "text": "从小丘西行百二十步隔篁竹闻水声如鸣珮环心乐之",
+      "desc": "柳宗元山水游记节选"
+    },
+    {
+      "id": "wen_taohuayuan",
+      "title": "桃花源记",
+      "category": "古文经典",
+      "style": "li",
+      "level": 3,
+      "text": "晋太元中武陵人捕鱼为业缘溪行忘路之远近忽逢桃花林夹岸数百步",
+      "desc": "陶渊明散文名篇节选"
+    },
+    {
+      "id": "wen_zhulou",
+      "title": "陋室铭",
+      "category": "古文经典",
+      "style": "kai",
+      "level": 2,
+      "text": "山不在高有仙则名水不在深有龙则灵斯是陋室惟吾德馨",
+      "desc": "刘禹锡铭文名篇"
+    },
+    {
+      "id": "wen_liulang",
+      "title": "爱莲说",
+      "category": "古文经典",
+      "style": "li",
+      "level": 2,
+      "text": "水陆草木之花可爱者甚蕃晋陶渊明独爱菊自李唐来世人甚爱牡丹",
+      "desc": "周敦颐说理名篇节选"
+    },
+    {
+      "id": "meng_qianzi",
+      "title": "千字文·天地玄黄",
+      "category": "基础入门",
+      "style": "zhuan",
+      "level": 2,
+      "text": "天地玄黄宇宙洪荒日月盈昃辰宿列张寒来暑往秋收冬藏",
+      "desc": "周兴嗣千字文开篇，四字韵文"
+    },
+    {
+      "id": "meng_baijia",
+      "title": "百家姓·赵钱孙李",
+      "category": "基础入门",
+      "style": "kai",
+      "level": 1,
+      "text": "赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨",
+      "desc": "传统蒙学百家姓开篇"
+    },
+    {
+      "id": "meng_sanzijing",
+      "title": "三字经·人之初",
+      "category": "基础入门",
+      "style": "kai",
+      "level": 1,
+      "text": "人之初性本善性相近习相远苟不教性乃迁教之道贵以专",
+      "desc": "传统蒙学三字经开篇"
+    },
+    {
+      "id": "meng_dizi",
+      "title": "弟子规·总叙",
+      "category": "基础入门",
+      "style": "li",
+      "level": 2,
+      "text": "弟子规圣人训首孝悌次谨信泛爱众而亲仁有余力则学文",
+      "desc": "传统蒙学弟子规开篇"
+    },
+    {
+      "id": "meng_zhuzhi",
+      "title": "朱子家训",
+      "category": "基础入门",
+      "style": "kai",
+      "level": 2,
+      "text": "黎明即起洒扫庭除要内外整洁既昏便息关锁门户必亲自检点",
+      "desc": "朱柏庐家训开篇"
+    },
+    {
+      "id": "meng_zengguang",
+      "title": "增广贤文",
+      "category": "基础入门",
+      "style": "xing",
+      "level": 2,
+      "text": "昔时贤文诲汝谆谆集韵增广多见多闻观今宜鉴古无古不成今",
+      "desc": "增广贤文开篇"
+    },
+    {
+      "id": "famous_lunyu1",
+      "title": "论语·学而",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "学而时习之不亦说乎有朋自远方来不亦乐乎人不知而不愠不亦君子乎",
+      "desc": "论语经典章句"
+    },
+    {
+      "id": "famous_lunyu2",
+      "title": "论语·为政",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "温故而知新可以为师矣学而不思则罔思而不学则殆",
+      "desc": "论语学习方法章句"
+    },
+    {
+      "id": "famous_mengzi",
+      "title": "孟子·告子",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "天将降大任于斯人也必先苦其心志劳其筋骨饿其体肤空乏其身",
+      "desc": "孟子励志名篇节选"
+    },
+    {
+      "id": "famous_laozi",
+      "title": "道德经·上善若水",
+      "category": "名言警句",
+      "style": "zhuan",
+      "level": 3,
+      "text": "上善若水水善利万物而不争处众人之所恶故几于道",
+      "desc": "老子道德经节选"
+    },
+    {
+      "id": "famous_zhuangzi",
+      "title": "庄子·逍遥游",
+      "category": "名言警句",
+      "style": "cao",
+      "level": 3,
+      "text": "北冥有鱼其名为鲲鲲之大不知其几千里也化而为鸟其名为鹏",
+      "desc": "庄子逍遥游节选"
+    },
+    {
+      "id": "famous_xunzi",
+      "title": "荀子·劝学",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "不积跬步无以至千里不积小流无以成江海骐骥一跃不能十步",
+      "desc": "荀子劝学节选"
+    },
+    {
+      "id": "famous_zhuge",
+      "title": "诸葛亮·诫子书",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 2,
+      "text": "夫君子之行静以修身俭以养德非淡泊无以明志非宁静无以致远",
+      "desc": "诸葛亮诫子书节选"
+    },
+    {
+      "id": "famous_taiji",
+      "title": "周易·乾卦",
+      "category": "名言警句",
+      "style": "zhuan",
+      "level": 3,
+      "text": "天行健君子以自强不息地势坤君子以厚德载物",
+      "desc": "周易名句"
+    },
+    {
+      "id": "duilian_hai",
+      "title": "海阔天空",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "海阔凭鱼跃天高任鸟飞",
+      "desc": "传统励志对联"
+    },
+    {
+      "id": "duilian_shu",
+      "title": "书山学海",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "书山有路勤为径学海无涯苦作舟",
+      "desc": "传统劝学对联"
+    },
+    {
+      "id": "duilian_feng",
+      "title": "风雨同舟",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 2,
+      "text": "风声雨声读书声声声入耳家事国事天下事事事关心",
+      "desc": "东林书院名联"
+    },
+    {
+      "id": "duilian_qing",
+      "title": "清风明月",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "清风明月本无价近水远山皆有情",
+      "desc": "经典山水对联"
+    },
+    {
+      "id": "duilian_zhong",
+      "title": "忠厚传家",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "忠厚传家久诗书继世长",
+      "desc": "传统传家对联"
+    },
+    {
+      "id": "duilian_chunhui",
+      "title": "春回大地",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 1,
+      "text": "春回大地风光好福满人间喜事多",
+      "desc": "传统春联"
     }
   ]
 }

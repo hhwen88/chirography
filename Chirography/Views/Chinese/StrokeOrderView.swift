@@ -6,6 +6,8 @@ import UIKit
 struct StrokeOrderCanvas: UIViewRepresentable {
     let strokes: [[CGPoint]]
     let currentStep: Int
+    /// 当前笔画已绘制比例（0...1），驱动真实书写动画。
+    var progress: CGFloat = 1
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -19,6 +21,7 @@ struct StrokeOrderCanvas: UIViewRepresentable {
     func updateUIView(_ view: StrokeOrderUIView, context: Context) {
         view.strokes = strokes
         view.currentStep = currentStep
+        view.progress = progress
         view.setNeedsDisplay()
     }
 
@@ -28,6 +31,7 @@ struct StrokeOrderCanvas: UIViewRepresentable {
 final class StrokeOrderUIView: UIView {
     var strokes: [[CGPoint]] = []
     var currentStep: Int = 0
+    var progress: CGFloat = 1
 
     override func draw(_ rect: CGRect) {
         UIColor.white.setFill()
@@ -54,7 +58,8 @@ final class StrokeOrderUIView: UIView {
                                color: UIColor(red: 196/255, green: 75/255, blue: 60/255, alpha: 1),
                                lineWidth: max(3, size * 0.022),
                                completedColor: UIColor(red: 0.20, green: 0.20, blue: 0.22, alpha: 0.80),
-                               currentStep: currentStep)
+                               currentStep: currentStep,
+                               currentProgress: progress)
     }
 }
 
@@ -63,11 +68,16 @@ struct StrokeOrderView: View {
 
     @State private var step = 0
     @State private var playing = false
+    /// 当前笔画已写出比例（0...1），驱动逐点书写动画。
+    @State private var progress: CGFloat = 1
+    /// 笔画写完后的停顿 tick 数，模拟真实运笔的起收节奏。
+    @State private var holdTicks = 0
     @State private var shareItem: ShareItem?
     @State private var showCopybook = false
 
     private let store = StrokeOrderStore.shared
-    private let timer = Timer.publish(every: 0.85, on: .main, in: .common).autoconnect()
+    /// 0.05 秒一帧，让笔画连续显现而非整笔跳变。
+    private let timer = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
     private let quickChars = Array("永和天地人心山水日月风云一二三四五六")
 
     private var strokes: [[CGPoint]] {
@@ -91,6 +101,7 @@ struct StrokeOrderView: View {
                             }
                             step = 0
                             playing = false
+                            progress = 1
                         }
                     Text("\(L("stroke.coverage")) · \(store.loadDiagnosis)")
                         .font(.caption)
@@ -104,7 +115,7 @@ struct StrokeOrderView: View {
                         .foregroundColor(.secondary)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8), spacing: 6) {
                         ForEach(quickChars, id: \.self) { ch in
-                            Button { session.snapshot.strokeCharacter = String(ch); step = 0; playing = false } label: {
+                            Button { session.snapshot.strokeCharacter = String(ch); step = 0; playing = false; progress = 1 } label: {
                                 Text(String(ch))
                                     .font(.title3)
                                     .frame(maxWidth: .infinity)
@@ -146,7 +157,7 @@ struct StrokeOrderView: View {
                     .frame(height: 220)
                 } else {
                     // 大字笔顺演示区。
-                    StrokeOrderCanvas(strokes: strokes, currentStep: step)
+                    StrokeOrderCanvas(strokes: strokes, currentStep: step, progress: progress)
                         .aspectRatio(1, contentMode: .fit)
                         .background(Color.white)
                         .cornerRadius(12)
@@ -166,6 +177,7 @@ struct StrokeOrderView: View {
                                 Button {
                                     step = idx
                                     playing = false
+                                    progress = 1
                                 } label: {
                                     Text("\(idx + 1)")
                                         .font(.caption.weight(.bold))
@@ -183,7 +195,7 @@ struct StrokeOrderView: View {
                         Button { previous() } label: {
                             Label(L("stroke.prev"), systemImage: "chevron.left")
                         }
-                        Button { playing.toggle() } label: {
+                        Button { togglePlay() } label: {
                             Label(playing ? L("stroke.pause") : L("stroke.play"),
                                   systemImage: playing ? "pause.fill" : "play.fill")
                         }
@@ -213,12 +225,7 @@ struct StrokeOrderView: View {
         }
         .onReceive(timer) { _ in
             guard playing, !strokes.isEmpty else { return }
-            if step >= strokes.count - 1 {
-                playing = false
-                step = -1
-            } else {
-                step += 1
-            }
+            advancePlayback()
         }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .sheet(isPresented: $showCopybook) {
@@ -226,13 +233,57 @@ struct StrokeOrderView: View {
         }
     }
 
+    /// 播放/暂停。从头播放时重置到第一笔，暂停时保留当前进度。
+    private func togglePlay() {
+        if !playing {
+            if step < 0 || step >= strokes.count { step = 0 }
+            progress = 0
+            holdTicks = 0
+        }
+        playing.toggle()
+    }
+
+    /// 一帧推进：按笔画点数决定运笔时长（点越多写得越慢），写完停顿后续写下一笔。
+    private func advancePlayback() {
+        guard step >= 0, step < strokes.count else {
+            playing = false
+            return
+        }
+        let points = strokes[step]
+        // 运笔时长：短笔约 0.45s，长笔约 1.1s，体现真实书写节奏。
+        let duration = min(1.1, max(0.45, 0.30 + Double(points.count) * 0.02))
+        let increment: CGFloat = 0.05 / CGFloat(duration)
+
+        if progress < 1 {
+            progress = min(1, progress + increment)
+            holdTicks = 0
+        } else {
+            // 笔画写完后停顿约 0.25s（5 帧）再起下一笔。
+            holdTicks += 1
+            guard holdTicks >= 5 else { return }
+            holdTicks = 0
+            if step >= strokes.count - 1 {
+                playing = false
+                step = -1       // 整字写完，显示完整字形。
+                progress = 1
+            } else {
+                step += 1
+                progress = 0
+            }
+        }
+    }
+
     private func previous() {
         playing = false
+        progress = 1
+        holdTicks = 0
         if step <= 0 { step = -1 } else { step -= 1 }
     }
 
     private func next() {
         playing = false
+        progress = 1
+        holdTicks = 0
         if step >= strokes.count - 1 { step = -1 } else { step += 1 }
     }
 }
