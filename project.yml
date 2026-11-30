@@ -10,27 +10,18 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: "16.0"
+    # 关键：XcodeGen 的 target 没有 `resources:` 字段，写在 resources: 下的资源会被
+    # 当作未知 key 静默忽略，导致 Assets.xcassets 不编译为 Assets.car、
+    # stroke_data.json / *.lproj 不进 bundle。
+    # 唯一正确做法：把整个 Chirography 目录放进 sources:，由 XcodeGen 按扩展名
+    # 自动分配到正确的 build phase：
+    #   .xcassets  -> actool 编译为 Assets.car（AppIcon / AccentColor）
+    #   .lproj     -> 本地化资源
+    #   .swift     -> 源码
+    #   .json/.txt -> Copy Bundle Resources
+    # 使用单一目录递归扫描，确保任何新增资源都不会漏进 bundle。
     sources:
-      - path: Chirography/App
-      - path: Chirography/Models
-      - path: Chirography/Services
-      - path: Chirography/Views
-      - path: Chirography/ChirographyApp.swift
-    # 必须显式列出 Assets.xcassets：若只写 Resources 目录，XcodeGen 会把它当文件夹引用，
-    # .xcassets 不会被编译成 Assets.car，导致 TestFlight 报 90022/90023/90713。
-    resources:
-      - path: Chirography/Resources/Assets.xcassets
-      - path: Chirography/Resources/LaunchScreen.storyboard
-      - path: Chirography/Resources/Copybooks/copybooks.json
-      - path: Chirography/Resources/Copybooks/README.txt
-      - path: Chirography/Resources/Legal/privacy.txt
-      - path: Chirography/Resources/Legal/terms.txt
-      - path: Chirography/Resources/Legal/guide.txt
-      - path: Chirography/Resources/StrokeData/stroke_data.json
-      - path: Chirography/Resources/StrokeData/ARPHICPL.TXT
-      - path: Chirography/Resources/en.lproj
-      - path: Chirography/Resources/zh-Hans.lproj
-      - path: Chirography/Resources/zh-Hant.lproj
+      - path: Chirography
     settings:
       base:
         PRODUCT_NAME: Chirography

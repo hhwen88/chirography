@@ -101,7 +101,22 @@ jobs:
           xcodegen --version
 
       - name: 生成 Xcode 工程
-        run: xcodegen generate
+        run: |
+          set -euo pipefail
+          xcodegen generate
+          PBX=Chirography.xcodeproj/project.pbxproj
+          # XcodeGen 忽略 target 级 resources: 字段；必须确认资源真的进了工程，
+          # 否则 Assets.xcassets 不编译为 Assets.car、笔顺/本地化资源不进 bundle。
+          if ! grep -q "Assets.xcassets" "$PBX"; then
+            echo "::error::生成的工程未引用 Assets.xcassets（检查 project.yml sources）"; exit 1
+          fi
+          if ! grep -q "stroke_data.json" "$PBX"; then
+            echo "::error::生成的工程未引用 stroke_data.json（检查 project.yml sources）"; exit 1
+          fi
+          if ! grep -q "zh-Hans.lproj" "$PBX"; then
+            echo "::error::生成的工程未引用 zh-Hans.lproj（检查 project.yml sources）"; exit 1
+          fi
+          echo "✅ 工程已引用 Assets.xcassets / stroke_data.json / 本地化资源"
 
       - name: 写入版本号
         run: |

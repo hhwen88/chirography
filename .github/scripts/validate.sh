@@ -23,14 +23,18 @@ if [ -f "$SRC/ChirographyApp.swift" ] && [ -f "$SRC/Resources/StrokeData/stroke_
 else
   echo "  [FAIL] 缺少 App 入口或笔顺数据"; FAIL=1
 fi
-if grep -q "path: Chirography/Resources/Assets.xcassets" project.yml \
-   && grep -q "path: Chirography/Resources/StrokeData/stroke_data.json" project.yml; then
-  echo "  [PASS] project.yml 显式声明 Assets.xcassets 与笔顺数据"
+# XcodeGen 的 target 没有 `resources:` 字段。写在 resources: 下的资源会被当作
+# 未知 key 静默忽略，导致 Assets.xcassets 不编译为 Assets.car、stroke_data.json
+# 与 *.lproj 不进 bundle。资源必须放在 sources: 中，由 XcodeGen 按扩展名分配 build phase。
+if grep -qE '^[[:space:]]+resources:' project.yml; then
+  echo "  [FAIL] project.yml 含 target 级 resources: 字段（XcodeGen 会忽略，资源不进 bundle）"; FAIL=1
 else
-  echo "  [FAIL] project.yml 未显式编译 Assets.xcassets / 笔顺数据"; FAIL=1
+  echo "  [PASS] project.yml 无 target 级 resources: 字段"
 fi
-if grep -qE "path: Chirography/Resources$" project.yml; then
-  echo "  [FAIL] project.yml 仍把整个 Resources 当文件夹引用，.xcassets 不会编译为 Assets.car"; FAIL=1
+if grep -qE '^[[:space:]]*-[[:space:]]*path: Chirography[[:space:]]*$' project.yml; then
+  echo "  [PASS] project.yml 以单一 sources: Chirography 递归纳入全部资源"
+else
+  echo "  [FAIL] project.yml 未以单一 sources: Chirography 纳入资源（资源可能不进 bundle）"; FAIL=1
 fi
 
 echo
