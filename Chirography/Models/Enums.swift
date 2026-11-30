@@ -246,22 +246,15 @@ enum CalligraphyStyle: String, CaseIterable, Identifiable, Codable {
         for name in fontNames {
             if let font = UIFont(name: name, size: size) { return font }
         }
-        // 设备未内置对应字体时，用系统字形 + 字重/斜体/宽体特征做可见区分，
-        // 避免所有书体都回退成同一个系统字体。
-        var traits: UIFontDescriptor.SymbolicTraits = []
+        // 设备未内置对应字体时，用系统字体已有的字重/斜体做可见区分。
+        // 不使用 UIFontDescriptor.SymbolicTraits.traitTight 等 SDK 间不稳定的成员。
         switch self {
-        case .xing: traits.insert(.traitItalic)
-        case .maobi, .hei: traits.insert(.traitBold)
-        case .li: traits.insert(.traitExpanded)
-        case .fangsong: traits.insert(.traitTight)
-        case .kai, .song: break
+        case .xing: return UIFont.italicSystemFont(ofSize: size)
+        case .maobi, .hei: return UIFont.systemFont(ofSize: size, weight: .bold)
+        case .li: return UIFont.systemFont(ofSize: size, weight: .semibold)
+        case .fangsong: return UIFont.systemFont(ofSize: size, weight: .light)
+        case .kai, .song: return UIFont.systemFont(ofSize: size)
         }
-        let base = UIFont.systemFont(ofSize: size)
-        if !traits.isEmpty,
-           let descriptor = base.fontDescriptor.withSymbolicTraits(traits) {
-            return UIFont(descriptor: descriptor, size: size)
-        }
-        return base
     }
 }
 

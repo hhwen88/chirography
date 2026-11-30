@@ -249,6 +249,11 @@ for dirpath, _, files in os.walk(root):
                 if '??' not in rhs and 'if let' not in code and 'guard let' not in code:
                     rel(i + 1, path, 'coalescedTouches(for:) 返回可选数组，需 ?? 或 if let 解包')
 
+            # 5) Xcode 27 SDK 的 UIFontDescriptor.SymbolicTraits 没有 traitTight / traitLoose。
+            #    字体回退只用 systemFont(weight:) 与 italicSystemFont。
+            if re.search(r'\.trait(Tight|Loose)\b', code):
+                rel(i + 1, path, 'UIFontDescriptor.SymbolicTraits 无 traitTight/traitLoose，改用 systemFont(weight:)')
+
 for issue in issues:
     print('  [FAIL]', issue)
 if issues:
