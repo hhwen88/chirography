@@ -37,7 +37,7 @@ struct ContactMailView: UIViewControllerRepresentable {
 }
 
 enum ContactSupport {
-    static let email = "help@chirography.app"
+    static let email = "hi@chirography.app"
 
     static func defaultBody() -> String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
