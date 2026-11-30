@@ -116,7 +116,10 @@ jobs:
           if ! grep -q "zh-Hans.lproj" "$PBX"; then
             echo "::error::生成的工程未引用 zh-Hans.lproj（检查 project.yml sources）"; exit 1
           fi
-          echo "✅ 工程已引用 Assets.xcassets / stroke_data.json / 本地化资源"
+          if ! grep -q "ZhiMangXing.ttf" "$PBX"; then
+            echo "::error::生成的工程未引用内置书法字体（检查 project.yml sources Resources/Fonts）"; exit 1
+          fi
+          echo "✅ 工程已引用 Assets.xcassets / stroke_data.json / 本地化资源 / 书法字体"
 
       - name: 写入版本号
         run: |

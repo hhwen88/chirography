@@ -307,6 +307,19 @@ if len(data) < 3500:
     print('  [FAIL] 笔顺数据不足 3500 字'); sys.exit(1)
 if len(data['永']) < 5:
     print('  [FAIL] 示例字「永」笔顺异常'); sys.exit(1)
+# 关键回归：原始 hanzi-writer-data 里 9 个字含浮点坐标（如 743.75）。
+# Swift 解码模型若用 [[[Int]]]，任何一个浮点都会让整份 JSON 解码失败，
+# 导致所有字的笔顺都查不到。必须确认 Swift 侧用 Double 解码。
+store_src = open('Chirography/Services/StrokeOrderStore.swift', encoding='utf-8').read()
+if '[[[Double]]]' not in store_src or 'decode([String: [[[Double]]]].self' not in store_src:
+    print('  [FAIL] StrokeOrderStore 未按 Double 解码笔顺坐标（浮点字会导致整份解码失败）'); sys.exit(1)
+float_chars = []
+for ch, strokes in data.items():
+    for stroke in strokes:
+        for point in stroke:
+            if any(isinstance(v, float) and not v.is_integer() for v in point[:2]):
+                float_chars.append(ch); break
+print(f'  [INFO] 含浮点坐标的字: {len(float_chars)} (需 Double 解码)')
 langs = ['en', 'zh-Hans', 'zh-Hant']
 keysets = {}
 for lang in langs:
@@ -335,6 +348,13 @@ required = [
     'Chirography/Resources/Legal/privacy.txt',
     'Chirography/Resources/Legal/terms.txt',
     'Chirography/Resources/Legal/guide.txt',
+    # 内置书法字体：漏同步会导致真机所有书体回退系统字体（用户反馈「不同步」）。
+    'Chirography/Resources/Fonts/ZhiMangXing.ttf',
+    'Chirography/Resources/Fonts/MaShanZheng.ttf',
+    'Chirography/Resources/Fonts/LiuJianMaoCao.ttf',
+    'Chirography/Resources/Fonts/LongCang.ttf',
+    'Chirography/Resources/Fonts/ZCOOLXiaoWei.ttf',
+    'Chirography/Resources/Fonts/OFL.txt',
 ]
 for p in required:
     if not os.path.isfile(p) or os.path.getsize(p) == 0:
@@ -350,6 +370,18 @@ except Exception as e:
 info = open('Chirography/Info.plist', encoding='utf-8').read()
 if 'NSFaceIDUsageDescription' not in info:
     issues.append('Info.plist 缺少 NSFaceIDUsageDescription')
+# 字体文件必须是有效 TTF，且全部在 Info.plist UIAppFonts 注册。
+font_dir = 'Chirography/Resources/Fonts'
+for ttf in ['ZhiMangXing.ttf', 'MaShanZheng.ttf', 'LiuJianMaoCao.ttf',
+            'LongCang.ttf', 'ZCOOLXiaoWei.ttf']:
+    fp = f'{font_dir}/{ttf}'
+    if os.path.isfile(fp):
+        with open(fp, 'rb') as fh:
+            magic = fh.read(4)
+        if magic not in (b'\x00\x01\x00\x00', b'OTTO', b'true'):
+            issues.append(f'字体文件非有效 TTF: {ttf} (magic={magic.hex()})')
+        if ttf not in info:
+            issues.append(f'Info.plist UIAppFonts 未注册字体: {ttf}')
 # 3) 代码中所有 L("key") 必须在三语中都有定义。
 defined = {}
 base = 'Chirography/Resources'

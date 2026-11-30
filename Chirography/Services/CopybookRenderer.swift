@@ -23,13 +23,14 @@ struct CopybookConfiguration {
         Array(text.filter { !$0.isWhitespace }.prefix(CopybookConfiguration.maxCharacters)).map { String($0) }
     }
 
-    /// 行数由列数与字数自动适配：A4 每页约 8 行，字数不足以铺满时按需要取最小行数。
+    /// 行数由列数与字数自动适配，最少 1 行（支持 1 行 1 列的单字大字帖）。
+    /// 列数为 1 时每行只放 1 字，行数等于字数，单个格子自动放大到接近正方形。
     var rows: Int {
-        let capacityPerPage = cols * 8
-        if characters.count <= capacityPerPage {
-            return max(4, Int(ceil(Double(max(1, characters.count)) / Double(max(1, cols)))))
-        }
-        return 8
+        let safeCols = max(1, cols)
+        let count = max(1, characters.count)
+        let needed = Int(ceil(Double(count) / Double(safeCols)))
+        // 字数未超过一页容量时，按需取行数（最少 1 行）；超出则固定 8 行分页。
+        return count <= safeCols * 8 ? max(1, needed) : 8
     }
 
     var perPage: Int { max(1, rows * cols) }
@@ -117,19 +118,32 @@ enum CopybookRenderer {
         let gridRect = CGRect(x: margin, y: top,
                               width: bounds.width - margin * 2,
                               height: bounds.height - top - margin)
-        let cellWidth = gridRect.width / CGFloat(max(1, config.cols))
-        let cellHeight = gridRect.height / CGFloat(max(1, config.rows))
+        let colCount = max(1, config.cols)
+        let rowCount = max(1, config.rows)
+
+        // 单列（含 1 行 1 列）时把格子约束为正方形并水平居中、垂直居中，
+        // 让单字练习的格子尽量大且美观，而不是铺满整页的细长条。
+        var drawRect = gridRect
+        if colCount == 1 {
+            let side = min(gridRect.width, gridRect.height / CGFloat(rowCount))
+            let totalHeight = side * CGFloat(rowCount)
+            drawRect = CGRect(x: gridRect.midX - side / 2,
+                              y: gridRect.midY - totalHeight / 2,
+                              width: side, height: totalHeight)
+        }
+        let cellWidth = drawRect.width / CGFloat(colCount)
+        let cellHeight = drawRect.height / CGFloat(rowCount)
         let gridColor = config.texture == .ink
             ? UIColor(red: 0.45, green: 0.42, blue: 0.38, alpha: 1)
             : UIColor(red: 0.78, green: 0.72, blue: 0.66, alpha: 1)
         let traceColor = UIColor(red: 196/255, green: 75/255, blue: 60/255,
                                  alpha: config.traceAlpha)
 
-        for row in 0..<max(1, config.rows) {
-            for col in 0..<max(1, config.cols) {
-                let index = row * max(1, config.cols) + col
-                let cell = CGRect(x: gridRect.minX + CGFloat(col) * cellWidth,
-                                  y: gridRect.minY + CGFloat(row) * cellHeight,
+        for row in 0..<rowCount {
+            for col in 0..<colCount {
+                let index = row * colCount + col
+                let cell = CGRect(x: drawRect.minX + CGFloat(col) * cellWidth,
+                                  y: drawRect.minY + CGFloat(row) * cellHeight,
                                   width: cellWidth, height: cellHeight)
                 drawGrid(context, cell: cell, style: config.grid, color: gridColor)
                 if index < characters.count {
@@ -173,7 +187,18 @@ enum CopybookRenderer {
 
     private static func drawCharacter(_ character: String, in cell: CGRect,
                                       color: UIColor, style: CalligraphyStyle) {
-        let fontSize = min(cell.width, cell.height) * 0.76
+        // 目标：字形尽量占满格子。先用基准字号测量该书法字体的实际字形尺寸，
+        // 再按格子可用空间等比放大，避免不同字体字面率不同导致字显得很小。
+        let box = min(cell.width, cell.height)
+        let targetSide = box * 0.92
+        let probeSize: CGFloat = 100
+        let probeFont = style.uiFont(size: probeSize)
+        let probeAttributes: [NSAttributedString.Key: Any] = [.font: probeFont]
+        let probeSizeActual = NSString(string: character).size(withAttributes: probeAttributes)
+        let probeSide = max(1, max(probeSizeActual.width, probeSizeActual.height))
+        // 按测量比例反推能填满 targetSide 的字号；用上限保护避免极端字体溢出。
+        let scale = min(targetSide / probeSide, 2.4)
+        let fontSize = min(probeSize * scale, box * 1.35)
         let font = style.uiFont(size: fontSize)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,

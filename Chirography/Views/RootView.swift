@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var settings: SettingsManager
     @State private var selection = 0
 
     var body: some View {
@@ -51,14 +52,16 @@ struct RootView: View {
             .tabItem { Label(L("tab.settings"), systemImage: "gearshape") }
             .tag(4)
         }
-        .tint(AppTheme.accent(for: appState.line))
+        // 全局强调色统一取用户在「设置」里选的主题色，确保所有页面的
+        // Button / Picker / NavigationLink / .accentColor 一律跟随。
+        .tint(Color(uiColor: settings.themeColor.uiColor))
         .onChange(of: appState.line) { _ in
             selection = 0
         }
     }
 }
 
-/// 左上角的「笔」选择：钢笔 / 毛笔 / 软头笔。
+/// 左上角的「笔」选择：硬笔 / 毛笔 / 软笔。
 /// 放在所有书写界面的导航行首，选择后影响实际笔迹宽度、压力响应与飞白。
 struct InstrumentPickerMenu: View {
     @EnvironmentObject private var settings: SettingsManager

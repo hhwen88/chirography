@@ -10,6 +10,11 @@ struct ChirographyApp: App {
     @State private var unlocked = false
     @Environment(\.scenePhase) private var scenePhase
 
+    init() {
+        // 主动注册内置书法字体，保证字帖/临摹的描红字形立即生效。
+        CalligraphyStyle.registerBundledFonts()
+    }
+
     var body: some Scene {
         WindowGroup {
             ZStack {

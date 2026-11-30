@@ -6,13 +6,18 @@ import UIKit
 final class StrokeOrderStore {
     static let shared = StrokeOrderStore()
 
-    private let data: [String: [[[Int]]]]
+    /// 笔顺坐标在原始数据里绝大多数是 Int，但有 9 个字混入了浮点（如 743.75）。
+    /// 若用 [[[Int]]] 解码，任何一个浮点都会让整份 JSON 解码失败，导致全部字查不到。
+    /// 因此统一按 Double 解码，既容纳整数也容纳小数。
+    private let data: [String: [[[Double]]]]
     let characterCount: Int
+    /// 数据是否成功从 bundle 加载。
+    let isDataLoaded: Bool
     /// 诊断信息：数据是否成功从 bundle 加载，供「笔顺」界面提示用户。
     let loadDiagnosis: String
 
     init() {
-        var loaded: [String: [[[Int]]]] = [:]
+        var loaded: [String: [[[Double]]]] = [:]
         var diag = ""
 
         // XcodeGen 在不同版本下可能把资源放到 bundle 根、StrokeData/ 或 Resources/StrokeData/。
@@ -41,13 +46,14 @@ final class StrokeOrderStore {
 
         var seen = Set<String>()
         for url in candidates where seen.insert(url.path).inserted {
-            if let found = try? Data(contentsOf: url),
-               let decoded = try? JSONDecoder().decode([String: [[[Int]]]].self, from: found),
-               !decoded.isEmpty {
-                loaded = decoded
-                diag = "已加载 \(decoded.count) 字"
-                break
-            }
+            guard let found = try? Data(contentsOf: url) else { continue }
+            // 统一按 Double 解码：JSONDecoder 会把整数数字自动转为 Double，
+            // 因此既能容纳整数坐标，也能容纳混入的小数坐标（9 个字）。
+            guard let decoded = try? JSONDecoder().decode([String: [[[Double]]]].self, from: found),
+                  !decoded.isEmpty else { continue }
+            loaded = decoded
+            diag = "已加载 \(decoded.count) 字"
+            break
         }
         if loaded.isEmpty {
             diag = "未找到内置笔顺数据（bundle 路径异常）"
@@ -55,6 +61,7 @@ final class StrokeOrderStore {
 
         self.data = loaded
         self.characterCount = loaded.count
+        self.isDataLoaded = !loaded.isEmpty
         self.loadDiagnosis = diag
     }
 

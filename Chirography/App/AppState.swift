@@ -8,7 +8,7 @@ enum ProductLine: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// 书写工具：钢笔 / 毛笔 / 软头笔。
+/// 书写工具：硬笔 / 毛笔 / 软笔。
 /// 只影响笔迹手感，不改变纸面与导出尺寸。
 enum WritingInstrument: String, CaseIterable, Identifiable, Codable {
     case fountain
@@ -152,6 +152,7 @@ struct SessionSnapshot: Codable {
 
     var chineseInk: InkColor = .black
     var chineseFrame: ChineseFrame = .none
+    var mountMaterial: MountMaterial = .silkGray
     var signature: String = ""
     var signatureVertical: Bool = true
     var signatureX: CGFloat = 0.18

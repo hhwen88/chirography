@@ -106,7 +106,7 @@ struct GuideSheetView: View {
                 Button(L("common.print")) { printDocument() }
             }
             .buttonStyle(.borderedProminent)
-            .tint(AppTheme.westernAccent)
+            .tint(Color(uiColor: settings.themeColor.uiColor))
 
             NavigationLink {
                 WesternCreationView(showGuide: true, guideConfig: config)

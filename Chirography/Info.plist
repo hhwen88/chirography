@@ -8,6 +8,15 @@
 	<string>墨引书法</string>
 	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
+	<!-- 内置开源书法字体（SIL OFL 1.1，见 Resources/Fonts/OFL.txt），运行时按 PS 名加载。 -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>ZhiMangXing.ttf</string>
+		<string>MaShanZheng.ttf</string>
+		<string>LiuJianMaoCao.ttf</string>
+		<string>LongCang.ttf</string>
+		<string>ZCOOLXiaoWei.ttf</string>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

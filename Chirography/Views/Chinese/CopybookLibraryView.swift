@@ -9,6 +9,7 @@ struct CopybookLibraryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedCategory: String = ""
     @State private var searchText = ""
+    @State private var selectedID: String?
 
     private let library = CopybookLibrary.shared
 
@@ -21,42 +22,31 @@ struct CopybookLibraryView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // 分类横滑选择。
+                // 分类横滑选择：chip 更大、选中态更明显。
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        categoryChip(L("library.all"), value: "")
+                    HStack(spacing: 10) {
+                        categoryChip(L("library.all"), value: "", count: library.allBooks.count)
                         ForEach(library.categories, id: \.self) { cat in
-                            categoryChip(cat, value: cat)
+                            categoryChip(cat, value: cat, count: library.books(in: cat).count)
                         }
                     }
                     .padding(.horizontal)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 10)
                 }
+                Divider()
 
                 List {
-                    ForEach(filteredBooks) { book in
-                        Button {
-                            onSelect(book)
-                            dismiss()
-                        } label: {
-                            VStack(alignment: .leading, spacing: 6) {
-                                // 字帖库是预置内容，不限定书体，因此不显示书体标签。
-                                Text(book.title)
-                                    .font(.headline)
-                                Text(book.desc)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                                Text(String(book.text.prefix(24)) + (book.text.count > 24 ? "…" : ""))
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
-                                    .lineLimit(1)
-                            }
-                            .padding(.vertical, 4)
+                    Section {
+                        ForEach(filteredBooks) { book in
+                            bookRow(book)
                         }
-                        .buttonStyle(.plain)
+                    } footer: {
+                        Text("\(filteredBooks.count) " + L("library.title"))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
                     }
                 }
-                .listStyle(.plain)
+                .listStyle(.insetGrouped)
             }
             .navigationTitle(L("library.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -69,17 +59,78 @@ struct CopybookLibraryView: View {
         }
     }
 
-    private func categoryChip(_ title: String, value: String) -> some View {
+    @ViewBuilder
+    private func bookRow(_ book: CopybookEntry) -> some View {
+        let selected = selectedID == book.id
+        Button {
+            selectedID = book.id
+            // 轻微延迟让选中高亮先显示，随后返回并应用。
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                onSelect(book)
+                dismiss()
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(book.title)
+                        .font(.headline)
+                        .foregroundColor(.primary)
+                    Spacer()
+                    if selected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.accentColor)
+                    }
+                }
+                HStack(spacing: 12) {
+                    Label(book.calligraphyStyle.displayName, systemImage: "paintbrush.fill")
+                    Text(String(format: L("library.count"), book.text.count))
+                    HStack(spacing: 2) {
+                        Text(L("library.level"))
+                        ForEach(0..<5, id: \.self) { i in
+                            Image(systemName: i < book.level ? "star.fill" : "star")
+                                .foregroundColor(i < book.level ? .orange : .secondary.opacity(0.4))
+                        }
+                    }
+                }
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+                Text(book.desc)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+
+                // 内容预览：显示更多字，换行展示，便于判断是否为想要的字帖。
+                Text(book.text)
+                    .font(.subheadline)
+                    .foregroundColor(.primary.opacity(0.85))
+                    .lineLimit(3)
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(uiColor: .secondarySystemBackground))
+                    .cornerRadius(8)
+            }
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func categoryChip(_ title: String, value: String, count: Int) -> some View {
         Button {
             selectedCategory = value
         } label: {
-            Text(title)
-                .font(.subheadline)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .background(selectedCategory == value ? Color.accentColor : Color(uiColor: .secondarySystemBackground))
-                .foregroundColor(selectedCategory == value ? .white : .primary)
-                .cornerRadius(16)
+            HStack(spacing: 5) {
+                Text(title)
+                Text("\(count)")
+                    .font(.caption2)
+                    .opacity(0.75)
+            }
+            .font(.subheadline)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(selectedCategory == value ? Color.accentColor : Color(uiColor: .secondarySystemBackground))
+            .foregroundColor(selectedCategory == value ? .white : .primary)
+            .cornerRadius(16)
         }
         .buttonStyle(.plain)
     }

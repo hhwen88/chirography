@@ -65,7 +65,11 @@ struct CopybookView: View {
                 }
             }
         }
-        .onAppear(perform: refreshPreview)
+        .onAppear {
+            // 兼容旧数据：毛笔不是书体，旧快照若选中 .maobi 归位到楷书。
+            if session.snapshot.copyStyle == .maobi { session.snapshot.copyStyle = .kai }
+            refreshPreview()
+        }
         .onChange(of: session.snapshot.copyText) { _ in enforceLength(); refreshPreview() }
         .onChange(of: session.snapshot.copyGrid) { _ in refreshPreview() }
         .onChange(of: session.snapshot.copyCols) { _ in refreshPreview() }
@@ -116,7 +120,7 @@ struct CopybookView: View {
             // 书体与纸质同一行。
             HStack(spacing: 10) {
                 Picker(L("style.title"), selection: $session.snapshot.copyStyle) {
-                    ForEach(CalligraphyStyle.allCases) { item in
+                    ForEach(CalligraphyStyle.selectableCases) { item in
                         Text(item.displayName).tag(item)
                     }
                 }
@@ -139,7 +143,7 @@ struct CopybookView: View {
             HStack(spacing: 12) {
                 HStack {
                     Text(L("copybook.cols"))
-                    Stepper("", value: $session.snapshot.copyCols, in: 2...12)
+                    Stepper("", value: $session.snapshot.copyCols, in: 1...12)
                         .labelsHidden()
                     Text("\(session.snapshot.copyCols)")
                         .frame(width: 20)
@@ -165,12 +169,12 @@ struct CopybookView: View {
                                     traceStyle: config.style,
                                     traceTexture: config.texture,
                                     traceGrid: config.grid,
-                                    traceAlpha: config.traceAlpha)
+                                    traceAlpha: config.traceAlpha,
+                                    traceCols: config.cols)
             } label: {
                 actionButton(title: L("copybook.startTracing"), systemImage: "pencil.tip")
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color(uiColor: settings.themeColor.uiColor))
+            .buttonStyle(.bordered)
 
             Button { exportPDF() } label: {
                 actionButton(title: L("common.pdf"), systemImage: "doc.richtext")
@@ -223,13 +227,12 @@ struct CopybookView: View {
     }
 
     private func enforceLength() {
-        let chars = Array(session.snapshot.copyText.filter { !$0.isWhitespace }
-            .prefix(CopybookConfiguration.maxCharacters))
-        let normalized = String(chars)
-        if normalized != session.snapshot.copyText {
-            session.snapshot.copyText = normalized
-            showLengthAlert = true
-        }
+        // 只按字数截断用户输入本身，保留换行/空格，不要过滤后再与原串比较：
+        // 否则 TextEditor 里的换行会被当成「超限改动」，每输入几个字就误报超过上限。
+        let chars = Array(session.snapshot.copyText)
+        guard chars.count > CopybookConfiguration.maxCharacters else { return }
+        session.snapshot.copyText = String(chars.prefix(CopybookConfiguration.maxCharacters))
+        showLengthAlert = true
     }
 
     private func refreshPreview() {

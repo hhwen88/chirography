@@ -62,12 +62,6 @@ struct SettingsView: View {
                     .foregroundColor(.secondary)
             }
 
-            Section(L("settings.export")) {
-                Text(L("export.both"))
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-            }
-
             Section(L("settings.about")) {
                 NavigationLink(L("settings.guide")) {
                     LegalTextView(title: L("settings.guide"), resourceName: "guide")
@@ -84,7 +78,7 @@ struct SettingsView: View {
                 NavigationLink(L("settings.about")) { AboutView() }
             }
         }
-        .navigationTitle(L("tab.settings"))
+        .navigationTitle("")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) { LineSwitchMenu() }
         }

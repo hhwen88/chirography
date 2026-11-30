@@ -117,14 +117,28 @@ struct StrokeOrderView: View {
                     }
                 }
 
-                if strokes.isEmpty {
+                if !store.isDataLoaded {
+                    // 数据没进 bundle：这是装载故障，优先于「暂无该字」提示，避免误导。
+                    VStack(spacing: 10) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .font(.system(size: 44))
+                            .foregroundColor(.orange)
+                        Text(L("stroke.data.missing"))
+                            .foregroundColor(.secondary)
+                        Text(store.loadDiagnosis)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(height: 220)
+                } else if strokes.isEmpty {
                     VStack(spacing: 10) {
                         Image(systemName: "questionmark.circle")
                             .font(.system(size: 44))
                             .foregroundColor(.secondary)
                         Text(L("stroke.unavailable"))
                             .foregroundColor(.secondary)
-                        Text(store.characterCount == 0 ? L("stroke.data.missing") : L("stroke.unavailable.detail"))
+                        Text(L("stroke.unavailable.detail"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -253,7 +267,7 @@ struct SingleCharacterCopybookSheet: View {
                     }
                     .pickerStyle(.menu)
                     Picker(L("style.title"), selection: $style) {
-                        ForEach(CalligraphyStyle.allCases) { s in Text(s.displayName).tag(s) }
+                        ForEach(CalligraphyStyle.selectableCases) { s in Text(s.displayName).tag(s) }
                     }
                     .pickerStyle(.menu)
                 }
