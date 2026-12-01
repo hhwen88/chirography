@@ -47,6 +47,7 @@ struct WesternCreationView: View {
                                   * session.snapshot.westernNib.widthFactor,
                               sensitivity: CGFloat(settings.sensitivity),
                               paperColor: paperColor,
+                              paperGrain: session.snapshot.westernPaper.grain,
                               guideImage: guideImage)
 
                 frameOverlay
@@ -179,7 +180,8 @@ struct WesternCreationView: View {
 
     private func artwork() -> UIImage? {
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
-        let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor)
+        let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor,
+                                       grain: session.snapshot.westernPaper.grain)
         let options = ArtworkOptions.western(paper: paperColor,
                                              frame: session.snapshot.westernFrame,
                                              target: session.snapshot.westernExportSize.targetSize,

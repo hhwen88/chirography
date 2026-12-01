@@ -110,7 +110,8 @@ struct ChineseCreationView: View {
                               inkColor: session.snapshot.chineseInk,
                               baseWidth: settings.instrument.baseWidth,
                               sensitivity: CGFloat(settings.sensitivity),
-                              paperColor: paperColor)
+                              paperColor: paperColor,
+                              paperGrain: settings.chinesePaper.grain)
 
                 if isTrace && !traceCharacters.isEmpty {
                     traceOverlay
@@ -695,7 +696,8 @@ struct ChineseCreationView: View {
 
     private func artwork() -> UIImage? {
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
-        let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor)
+        let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor,
+                                       grain: settings.chinesePaper.grain)
         var options = ArtworkOptions.chinese(paper: paperColor,
                                              frame: session.snapshot.chineseFrame,
                                              material: session.snapshot.chineseFrame == .none

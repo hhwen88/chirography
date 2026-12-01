@@ -10,7 +10,6 @@ struct GuideSheetView: View {
     @State private var slant: Double = 8
     @State private var margin: Double = 44
     @State private var traceText = ""
-    @State private var selectedCopybook = ""
     @State private var showLibrary = false
     @State private var preview: UIImage?
     @State private var shareItem: ShareItem?
@@ -105,11 +104,8 @@ struct GuideSheetView: View {
             sectionHeader(L("guide.section.layout"), systemImage: "ruler")
             layoutCard
 
-            if !selectedCopybook.isEmpty {
-                selectedCopybookRow
-            }
-
-            sectionHeader(L("guide.section.actions"), systemImage: "square.and.arrow.up")
+            // 「Pointed Pen Strokes」这类字帖标题提示行与「创作与导出」分组标题已移除；
+            // 选中的字帖内容仍会渲染在预览纸张与导出文件上，操作按钮保持在配置区底部。
             actionButtons
         }
     }
@@ -229,28 +225,6 @@ struct GuideSheetView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var selectedCopybookRow: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "bookmark.fill")
-                .font(.caption)
-                .foregroundColor(Color(uiColor: settings.themeColor.uiColor))
-            Text(selectedCopybook)
-                .font(.caption2)
-                .lineLimit(1)
-            Spacer()
-            Button { selectCopybook(nil) } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(L("wlib.clear"))
-        }
-        .padding(8)
-        .background(Color(uiColor: .secondarySystemBackground))
-        .cornerRadius(8)
-    }
-
     /// 四个操作放在同一行：开始临摹、PNG、PDF、打印。
     @ViewBuilder
     private var actionButtons: some View {
@@ -320,6 +294,8 @@ struct GuideSheetView: View {
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
+                        // 限制预览纸张的垂直高度，少占一行的空间；渲染仍为高分辨率，保持清晰。
+                        .frame(maxHeight: 420)
                         .cornerRadius(3)
                         .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
                 } else {
@@ -356,13 +332,11 @@ struct GuideSheetView: View {
     private func selectCopybook(_ book: WesternCopybookEntry?) {
         guard let book else {
             traceText = ""
-            selectedCopybook = ""
             UserDefaults.standard.removeObject(forKey: copybookStoreKey)
             refreshPreview()
             return
         }
         traceText = book.text
-        selectedCopybook = book.title
         UserDefaults.standard.set(book.id, forKey: copybookStoreKey)
         refreshPreview()
     }

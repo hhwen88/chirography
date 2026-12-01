@@ -141,6 +141,16 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
     var ink: UIColor {
         isDark ? UIColor(red: 0.90, green: 0.89, blue: 0.84, alpha: 1) : InkColor.black.uiColor
     }
+
+    /// 对应的纸面纹理：宣纸纤维 / 竹纸颗粒 / 卡纸平滑 / 深色纸浅纤维。
+    var grain: PaperGrain {
+        switch self {
+        case .shengXuan, .shuXuan, .banShengShu, .gaoli, .legacyRice: return .xuan
+        case .maobian, .yuanshu, .legacyAntique: return .bamboo
+        case .card: return .laid
+        case .ink, .legacyDark: return .dark
+        }
+    }
 }
 
 /// 拉丁书法纸张：按平尖笔/点尖笔对边缘清晰度、防洇和透背的要求分类。
@@ -203,6 +213,17 @@ enum WesternPaper: String, CaseIterable, Identifiable, Codable {
         case .watercolor: return UIColor(red: 245/255, green: 242/255, blue: 233/255, alpha: 1)
         case .marker, .legacyGray: return UIColor(red: 250/255, green: 250/255, blue: 248/255, alpha: 1)
         case .card: return UIColor(red: 246/255, green: 246/255, blue: 243/255, alpha: 1)
+        }
+    }
+
+    /// 对应的纸面纹理：棉浆细纹 / 羊皮斑驳 / 描图冷色 / 水彩颗粒 / 卡纸平滑。
+    var grain: PaperGrain {
+        switch self {
+        case .cotton, .legacyPure, .legacyCream: return .cotton
+        case .parchment: return .parchment
+        case .tracing: return .tracing
+        case .watercolor: return .watercolor
+        case .marker, .legacyGray, .card: return .laid
         }
     }
 }

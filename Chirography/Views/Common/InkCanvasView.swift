@@ -11,6 +11,7 @@ struct InkCanvasView: UIViewRepresentable {
     var baseWidth: CGFloat
     var sensitivity: CGFloat
     var paperColor: UIColor
+    var paperGrain: PaperGrain = .xuan
     var guideImage: UIImage?
     var onStrokeEnd: (() -> Void)?
 
@@ -33,6 +34,7 @@ struct InkCanvasView: UIViewRepresentable {
         view.baseWidth = baseWidth
         view.sensitivity = sensitivity
         view.paperColor = paperColor
+        view.paperGrain = paperGrain
         view.guideImage = guideImage
         view.setNeedsDisplay()
     }
@@ -52,6 +54,7 @@ final class InkCanvasUIView: UIView {
     var baseWidth: CGFloat = 9
     var sensitivity: CGFloat = 1
     var paperColor: UIColor = .white
+    var paperGrain: PaperGrain = .xuan
     var guideImage: UIImage?
 
     override func didMoveToWindow() {
@@ -129,6 +132,12 @@ final class InkCanvasUIView: UIView {
     override func draw(_ rect: CGRect) {
         paperColor.setFill()
         UIRectFill(rect)
+        // 纸张纹理必须先于引导线与笔迹绘制，绝不能用半透明层覆盖已写笔迹，
+        // 否则会像之前装裱层那样把墨迹盖模糊。纹理图已缓存，逐帧只做一次合成。
+        let texture = PaperTextureCache.shared.image(color: paperColor,
+                                                     grain: paperGrain,
+                                                     size: rect.size)
+        texture.draw(in: rect)
         if let guideImage = guideImage {
             guideImage.draw(in: rect)
         }

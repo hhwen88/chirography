@@ -181,7 +181,8 @@ enum InkRenderer {
         }
     }
 
-    static func image(strokes: [InkStroke], size: CGSize, background: UIColor, scale: CGFloat = 0) -> UIImage {
+    static func image(strokes: [InkStroke], size: CGSize, background: UIColor,
+                      scale: CGFloat = 0, grain: PaperGrain = .xuan) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.opaque = true
         format.scale = scale > 0 ? scale : 2
@@ -190,6 +191,12 @@ enum InkRenderer {
             let context = renderer.cgContext
             context.setFillColor(background.cgColor)
             context.fill(rect)
+            // 纸纹先画、笔迹后画：与屏幕画布一致，纹理不会盖住墨迹。
+            let paperImage = PaperTextureRenderer.image(color: background,
+                                                        grain: grain,
+                                                        size: size,
+                                                        scale: scale > 0 ? scale : 2)
+            paperImage.draw(in: rect)
             for stroke in strokes {
                 draw(stroke: stroke, in: rect, paperColor: background)
             }
