@@ -16,8 +16,22 @@ struct GuideSheetConfiguration {
     )
 
     var exampleText: String {
-        let alphabet = Array("abcdefghijklmnopqrstuvwxyz")
-        return String(alphabet.prefix(max(1, min(26, lettersPerRow))))
+        script.exampleText
+    }
+
+    var exampleFont: UIFont {
+        let size = max(12, xHeight * 1.05)
+        for name in script.exampleFontNames {
+            if let font = UIFont(name: name, size: size) { return font }
+        }
+        switch script {
+        case .italic, .copperplate, .modern:
+            return UIFont.italicSystemFont(ofSize: size)
+        case .gothic:
+            return UIFont.boldSystemFont(ofSize: size)
+        default:
+            return UIFont.systemFont(ofSize: size)
+        }
     }
 }
 
@@ -81,14 +95,11 @@ enum GuideSheetRenderer {
             drawGroup(context, baseline: baseline, xHeight: xHeight,
                       config: config, left: left, right: right, color: lineColor)
             if config.showExamples {
-                let fontName = config.script == .copperplate ? "Snell Roundhand" : "Georgia-Italic"
-                let font = UIFont(name: fontName, size: xHeight * 1.05)
-                    ?? UIFont.italicSystemFont(ofSize: xHeight * 1.05)
                 let attributes: [NSAttributedString.Key: Any] = [
-                    .font: font, .foregroundColor: exampleColor
+                    .font: config.exampleFont, .foregroundColor: exampleColor
                 ]
                 let text = NSString(string: config.exampleText)
-                let slantOffset = config.script == .italic
+                let slantOffset = config.script.supportsSlant
                     ? tan(config.slantDegrees * CGFloat.pi / 180) * xHeight * 0.6 : 0
                 text.draw(at: CGPoint(x: left + 2, y: baseline - xHeight * 1.05 - slantOffset),
                           withAttributes: attributes)
@@ -100,22 +111,49 @@ enum GuideSheetRenderer {
     private static func drawGroup(_ context: CGContext, baseline: CGFloat, xHeight: CGFloat,
                                   config: GuideSheetConfiguration, left: CGFloat, right: CGFloat,
                                   color: UIColor) {
-        let ascender = baseline - xHeight * 1.6
-        let xLine = baseline - xHeight
-        let descender = baseline + xHeight * 0.6
-        let slant = config.script == .italic
+        let slant = config.script.supportsSlant
             ? tan(config.slantDegrees * CGFloat.pi / 180) : 0
         let dx = (right - left) * slant
 
-        // Italic 线组向右上倾斜；Copperplate 保持水平。
-        line(context, from: CGPoint(x: left, y: ascender),
-             to: CGPoint(x: right, y: ascender - dx), color: color, width: 0.7)
-        line(context, from: CGPoint(x: left, y: xLine),
-             to: CGPoint(x: right, y: xLine - dx), color: color, width: 0.7)
-        line(context, from: CGPoint(x: left, y: baseline),
-             to: CGPoint(x: right, y: baseline - dx), color: color, width: 1.0)
-        line(context, from: CGPoint(x: left, y: descender),
-             to: CGPoint(x: right, y: descender - dx), color: color, width: 0.7)
+        func draw(_ y: CGFloat, _ width: CGFloat = 0.7) {
+            line(context, from: CGPoint(x: left, y: y),
+                 to: CGPoint(x: right, y: y - dx), color: color, width: width)
+        }
+
+        switch config.script {
+        case .roman:
+            // 碑铭体：帽线 + x 高线 + 基线，强调比例。
+            draw(baseline - xHeight * 1.8, 0.6)
+            draw(baseline - xHeight, 0.6)
+            draw(baseline, 1.1)
+        case .uncial:
+            // 安色尔体：宽圆字形，用帽线与基线两线加一条宽松中线。
+            draw(baseline - xHeight * 1.7, 0.7)
+            draw(baseline - xHeight * 0.85, 0.6)
+            draw(baseline, 1.0)
+        case .gothic:
+            // 哥特体：紧凑四线格，对应密集竖向笔画。
+            draw(baseline - xHeight * 1.45, 0.8)
+            draw(baseline - xHeight * 0.95, 0.6)
+            draw(baseline, 1.1)
+            draw(baseline + xHeight * 0.35, 0.6)
+        case .italic:
+            // 意大利体：倾斜四线格。
+            draw(baseline - xHeight * 1.6, 0.7)
+            draw(baseline - xHeight, 0.7)
+            draw(baseline, 1.0)
+            draw(baseline + xHeight * 0.6, 0.7)
+        case .copperplate:
+            // 铜版体：上升线 + x 高线 + 基线 + 下降线。
+            draw(baseline - xHeight * 1.9, 0.7)
+            draw(baseline - xHeight, 0.7)
+            draw(baseline, 1.1)
+            draw(baseline + xHeight * 0.75, 0.7)
+        case .modern:
+            // 现代花体：只保留基线与 x 高参考，给自由字形留空间。
+            draw(baseline - xHeight, 0.6)
+            draw(baseline, 1.0)
+        }
     }
 
     private static func line(_ context: CGContext, from: CGPoint, to: CGPoint,

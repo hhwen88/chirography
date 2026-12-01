@@ -23,6 +23,10 @@ struct ChirographyApp: App {
                     .environmentObject(language)
                     .environmentObject(settings)
                     .environmentObject(session)
+                    .onChange(of: language.language) { _ in
+                        // 用户未手动选过产品线时，语言切换自动决定中文 / Latin 界面。
+                        appState.applyLanguagePreferenceIfNeeded()
+                    }
 
                 if settings.biometricsEnabled && !unlocked {
                     LockView {

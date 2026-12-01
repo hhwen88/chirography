@@ -48,6 +48,25 @@ final class LanguageManager: ObservableObject {
         self.language = AppLanguage(rawValue: raw) ?? .system
     }
 
+    /// 真正生效的语言是否为中文：显式中文一律中文，显式英文一律英文，
+    /// 跟随系统时以系统首选语言列表首个中文/非中文为准。
+    var effectiveLanguageIsChinese: Bool {
+        switch language {
+        case .zhHans, .zhHant:
+            return true
+        case .english:
+            return false
+        case .system:
+            let preferred = Locale.preferredLanguages.first?.lowercased() ?? ""
+            return preferred.hasPrefix("zh")
+        }
+    }
+
+    /// 语言对应的默认产品线：中文 → 汉字书法，英文 → Latin 书法。
+    var preferredLine: ProductLine {
+        effectiveLanguageIsChinese ? .chinese : .western
+    }
+
     func localized(_ key: String) -> String {
         let preferred = language.bundle ?? Bundle.main
         let value = NSLocalizedString(key, bundle: preferred, comment: "")

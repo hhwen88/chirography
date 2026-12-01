@@ -95,14 +95,88 @@ enum WesternPaper: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// 拉丁书法六大核心类型。rawValue 保留旧数据兼容：italic / copperplate 原样解码。
 enum NibStyle: String, CaseIterable, Identifiable, Codable {
+    case roman
+    case uncial
+    case gothic
     case italic
     case copperplate
+    case modern
 
     var id: String { rawValue }
 
     var displayName: String {
-        self == .italic ? L("guide.italic") : L("guide.copperplate")
+        switch self {
+        case .roman: return L("guide.script.roman")
+        case .uncial: return L("guide.script.uncial")
+        case .gothic: return L("guide.script.gothic")
+        case .italic: return L("guide.script.italic")
+        case .copperplate: return L("guide.script.copperplate")
+        case .modern: return L("guide.script.modern")
+        }
+    }
+
+    var description: String {
+        switch self {
+        case .roman: return L("guide.script.roman.desc")
+        case .uncial: return L("guide.script.uncial.desc")
+        case .gothic: return L("guide.script.gothic.desc")
+        case .italic: return L("guide.script.italic.desc")
+        case .copperplate: return L("guide.script.copperplate.desc")
+        case .modern: return L("guide.script.modern.desc")
+        }
+    }
+
+    var iconName: String {
+        switch self {
+        case .roman: return "doc.text"
+        case .uncial: return "circle"
+        case .gothic: return "textformat"
+        case .italic: return "italic"
+        case .copperplate: return "pencil.tip"
+        case .modern: return "paintbrush"
+        }
+    }
+
+    /// 相对基准笔宽：尖笔类更细，现代毛笔笔更粗。
+    var widthFactor: CGFloat {
+        switch self {
+        case .roman: return 1.0
+        case .uncial: return 1.05
+        case .gothic: return 0.95
+        case .italic: return 1.0
+        case .copperplate: return 0.82
+        case .modern: return 1.15
+        }
+    }
+
+    /// 是否显示倾斜角滑块。
+    var supportsSlant: Bool {
+        self == .italic || self == .copperplate || self == .modern
+    }
+
+    var exampleText: String {
+        switch self {
+        case .roman: return "ABC abc 123"
+        case .uncial: return "ABCD EFGH"
+        case .gothic: return "abcdefghijklmn"
+        case .italic: return "abcdefghijklmnopqrstuvwxyz"
+        case .copperplate: return "Aa Bb Cc Dd"
+        case .modern: return "hello calligraphy"
+        }
+    }
+
+    /// 系统可用字体候选；找不到时由渲染器回退到系统字体。
+    var exampleFontNames: [String] {
+        switch self {
+        case .roman: return ["Times New Roman", "Georgia"]
+        case .uncial: return ["Palatino", "Georgia"]
+        case .gothic: return ["Georgia-Bold", "TimesNewRomanPS-BoldMT"]
+        case .italic: return ["Georgia-Italic", "Applevetica"]
+        case .copperplate: return ["Snell Roundhand", "Georgia-Italic"]
+        case .modern: return ["Snell Roundhand", "Georgia-Italic"]
+        }
     }
 }
 

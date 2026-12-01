@@ -37,7 +37,7 @@ struct WesternCreationView: View {
                               brushStyle: settings.instrument.brushStyle,
                               inkColor: .black,
                               baseWidth: settings.instrument.baseWidth
-                                  * (session.snapshot.westernNib == .italic ? 1 : 0.82),
+                                  * session.snapshot.westernNib.widthFactor,
                               sensitivity: CGFloat(settings.sensitivity),
                               paperColor: paperColor,
                               guideImage: guideImage)
@@ -61,7 +61,7 @@ struct WesternCreationView: View {
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
-                    Picker(L("western.pen"), selection: $session.snapshot.westernNib) {
+                    Picker(L("guide.script"), selection: $session.snapshot.westernNib) {
                         ForEach(NibStyle.allCases) { style in
                             Text(style.displayName).tag(style)
                         }

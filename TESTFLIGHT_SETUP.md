@@ -45,7 +45,7 @@
 
 ## 5. workflow 实际做了什么
 
-1. 检出代码后**先运行 `.github/scripts/validate.sh`**，在编译前检查 `Localizable.strings` 语法（末尾分号、UTF-8、三语键一致）、Info.plist、隐私清单和禁用 API；不通过则立即失败并打印具体行号。
+1. 检出代码后**先运行 `.github/scripts/validate.sh`**，在编译前检查 `Localizable.strings` 语法（末尾分号、UTF-8、三语键一致）、LaunchScreen.storyboard（XML 合法、无字体对象、Info.plist 引用一致）、Swift 初始化自引用、Info.plist、隐私清单和禁用 API；不通过则立即失败并打印具体行号。
 2. 选择最新稳定 Xcode，校验 iOS SDK；检查 4 个 Secret。
 3. `brew install xcodegen` → `xcodegen generate` 生成 `Chirography.xcodeproj`。
 4. `agvtool new-marketing-version` / `agvtool new-version -all` 写入版本号。
@@ -66,6 +66,7 @@
 | `Invalid Pre-Release Train` / train version closed | `market_version` 已关闭 | 提高 `market_version`，如 `1.0.0` → `1.0.1` |
 | `ITMS-90725` SDK 预警 | 使用了 iOS 26 SDK | 当前不阻断；如需提前适配，保持 `use_legacy_xcode26=false` 使用 xcode-27 runner |
 | `Localizable.strings:1:1: validation failed: Couldn't parse property list` | `.strings` 条目缺少结尾分号或编码非法 | 本地执行 `bash .github/scripts/validate.sh` 会打印具体文件与行号；修复后重跑 |
+| `LaunchScreen.storyboard could not be opened` / `IBUIFontDescription fontName unrecognized selector` | Xcode 27 的 ibtoold 无法解析 storyboard 中的 `<fontDescription>`（文字/字体对象） | 启动页已改为纯色背景、无任何字体对象；`validate.sh` 会检查 XML 合法性与禁止标签 |
 | 编译报 Swift 错误 | 源码与 Xcode 版本不兼容 | 看 artifact 中的 `archive.log`，按 error 行修复后重跑 |
 | altool 上传失败但退出码 0 | altool 偶发行为 | workflow 额外检查输出中的失败关键字与 `UPLOAD SUCCEEDED`，会正确判失败 |
 

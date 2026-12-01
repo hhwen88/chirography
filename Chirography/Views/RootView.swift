@@ -30,7 +30,7 @@ struct RootView: View {
                 NavigationStack {
                     GuideSheetView()
                 }
-                .tabItem { Label(L("tab.guide"), systemImage: "doc.text.grid") }
+                .tabItem { Label(L("tab.guide"), systemImage: "square.grid.2x2") }
                 .tag(0)
 
                 NavigationStack {
@@ -93,7 +93,7 @@ struct LineSwitchMenu: View {
         Menu {
             ForEach(ProductLine.allCases) { line in
                 Button {
-                    appState.line = line
+                    appState.selectLine(line)
                 } label: {
                     Label(line == .chinese ? L("line.chinese") : L("line.western"),
                           systemImage: appState.line == line ? "checkmark" : "circle")

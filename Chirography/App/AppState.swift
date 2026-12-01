@@ -60,9 +60,36 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// 用户是否手动选择过产品线。未手动选择时，产品线跟随语言变化。
+    private var lineExplicitlySet: Bool
+
     private init() {
-        let raw = UserDefaults.standard.string(forKey: "chirography.line") ?? ""
-        self.line = ProductLine(rawValue: raw) ?? .chinese
+        let defaults = UserDefaults.standard
+        let raw = defaults.string(forKey: "chirography.line") ?? ""
+        let explicit = defaults.bool(forKey: "chirography.line.explicit")
+        if let stored = ProductLine(rawValue: raw) {
+            // 旧版本没有 explicit 标记，但已有选择记录，一律视为用户显式选择。
+            self.line = stored
+            self.lineExplicitlySet = explicit || !raw.isEmpty
+        } else {
+            // 首次启动：按语言决定中文书法 / Latin 书法。
+            self.line = LanguageManager.shared.preferredLine
+            self.lineExplicitlySet = false
+        }
+    }
+
+    /// 用户手动切换产品线：此后语言变化不再自动覆盖。
+    func selectLine(_ line: ProductLine) {
+        self.line = line
+        self.lineExplicitlySet = true
+        UserDefaults.standard.set(true, forKey: "chirography.line.explicit")
+    }
+
+    /// 语言变化时调用；仅在用户从未手动选过产品线时自动跟随语言。
+    func applyLanguagePreferenceIfNeeded() {
+        guard !lineExplicitlySet else { return }
+        let preferred = LanguageManager.shared.preferredLine
+        if line != preferred { line = preferred }
     }
 }
 
