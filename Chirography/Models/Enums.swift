@@ -28,9 +28,9 @@ enum InkColor: String, CaseIterable, Identifiable, Codable {
 
     var displayName: String {
         switch self {
-        case .black: return "墨黑"
-        case .cinnabar: return "朱砂"
-        case .indigo: return "靛蓝"
+        case .black: return L("ink.black")
+        case .cinnabar: return L("ink.cinnabar")
+        case .indigo: return L("ink.indigo")
         }
     }
 
@@ -52,9 +52,9 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
 
     var displayName: String {
         switch self {
-        case .rice: return "宣纸白"
-        case .antique: return "仿古米黄"
-        case .dark: return "深色"
+        case .rice: return L("chinese.paper.rice")
+        case .antique: return L("chinese.paper.antique")
+        case .dark: return L("chinese.paper.dark")
         }
     }
 
@@ -117,6 +117,18 @@ enum NibStyle: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// 紧凑卡片用的短名，避免书体选择区占用过多空间。
+    var shortDisplayName: String {
+        switch self {
+        case .roman: return L("guide.script.roman.short")
+        case .uncial: return L("guide.script.uncial.short")
+        case .gothic: return L("guide.script.gothic.short")
+        case .italic: return L("guide.script.italic.short")
+        case .copperplate: return L("guide.script.copperplate.short")
+        case .modern: return L("guide.script.modern.short")
+        }
+    }
+
     var description: String {
         switch self {
         case .roman: return L("guide.script.roman.desc")
@@ -125,6 +137,15 @@ enum NibStyle: String, CaseIterable, Identifiable, Codable {
         case .italic: return L("guide.script.italic.desc")
         case .copperplate: return L("guide.script.copperplate.desc")
         case .modern: return L("guide.script.modern.desc")
+        }
+    }
+
+    /// 该书体的传统书写工具。Latin 不用中文毛笔，而是平尖笔/点尖笔/毛笔笔。
+    var recommendedInstrument: WesternInstrument {
+        switch self {
+        case .copperplate: return .pointed
+        case .modern: return .brush
+        default: return .broadEdge
         }
     }
 
@@ -176,6 +197,59 @@ enum NibStyle: String, CaseIterable, Identifiable, Codable {
         case .italic: return ["Georgia-Italic", "Applevetica"]
         case .copperplate: return ["Snell Roundhand", "Georgia-Italic"]
         case .modern: return ["Snell Roundhand", "Georgia-Italic"]
+        }
+    }
+}
+
+/// Latin 书写的三类传统工具：
+/// - 平尖笔（broad-edge）：罗马体、安色尔、哥特、意大利体
+/// - 点尖笔（pointed pen / dip pen）：铜版体、斯宾塞体等
+/// - 毛笔笔（brush pen）：现代花体 / brush lettering
+/// 这里没有中文书法的「毛笔 / 软笔 / 硬笔」概念。
+enum WesternInstrument: String, CaseIterable, Identifiable, Codable {
+    case broadEdge
+    case pointed
+    case brush
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .broadEdge: return L("western.pen.broad")
+        case .pointed: return L("western.pen.pointed")
+        case .brush: return L("western.pen.brush")
+        }
+    }
+
+    var shortDisplayName: String {
+        switch self {
+        case .broadEdge: return L("western.pen.broad.short")
+        case .pointed: return L("western.pen.pointed.short")
+        case .brush: return L("western.pen.brush.short")
+        }
+    }
+
+    var iconName: String {
+        switch self {
+        case .broadEdge: return "pencil"
+        case .pointed: return "pencil.tip"
+        case .brush: return "paintbrush"
+        }
+    }
+
+    var brushStyle: BrushStyle {
+        switch self {
+        case .broadEdge: return .italic
+        case .pointed: return .copperplate
+        case .brush: return .brush
+        }
+    }
+
+    var baseWidth: CGFloat {
+        switch self {
+        case .broadEdge: return 6.0
+        case .pointed: return 4.2
+        case .brush: return 8.0
         }
     }
 }
@@ -337,7 +411,7 @@ enum SealStyle: Int, CaseIterable, Identifiable, Codable {
 
     var id: Int { rawValue }
 
-    var displayName: String { rawValue == 0 ? "朱文" : "白文" }
+    var displayName: String { rawValue == 0 ? L("seal.zhuWen") : L("seal.baiWen") }
 }
 
 // MARK: - 书法字体风格

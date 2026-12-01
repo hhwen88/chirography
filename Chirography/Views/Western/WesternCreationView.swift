@@ -23,9 +23,15 @@ struct WesternCreationView: View {
 
     private var showGuide: Bool { session.snapshot.westernShowGuides }
 
+    private var effectiveGuideConfig: GuideSheetConfiguration {
+        var config = guideConfig
+        config.script = session.snapshot.westernNib
+        return config
+    }
+
     private var guideImage: UIImage? {
         guard showGuide else { return nil }
-        return GuideSheetRenderer.canvasGuideImage(config: guideConfig, size: canvasSize)
+        return GuideSheetRenderer.canvasGuideImage(config: effectiveGuideConfig, size: canvasSize)
     }
 
     private var paperColor: UIColor { session.snapshot.westernPaper.uiColor }
@@ -34,9 +40,9 @@ struct WesternCreationView: View {
         GeometryReader { geometry in
             ZStack {
                 InkCanvasView(strokes: $strokes,
-                              brushStyle: settings.instrument.brushStyle,
+                              brushStyle: settings.westernInstrument.brushStyle,
                               inkColor: .black,
-                              baseWidth: settings.instrument.baseWidth
+                              baseWidth: settings.westernInstrument.baseWidth
                                   * session.snapshot.westernNib.widthFactor,
                               sensitivity: CGFloat(settings.sensitivity),
                               paperColor: paperColor,
@@ -57,7 +63,7 @@ struct WesternCreationView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                InstrumentPickerMenu()
+                WesternInstrumentPickerMenu()
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
@@ -65,6 +71,9 @@ struct WesternCreationView: View {
                         ForEach(NibStyle.allCases) { style in
                             Text(style.displayName).tag(style)
                         }
+                    }
+                    .onChange(of: session.snapshot.westernNib) { newValue in
+                        settings.westernInstrument = newValue.recommendedInstrument
                     }
                     Picker(L("create.bg"), selection: $session.snapshot.westernPaper) {
                         ForEach(WesternPaper.allCases) { item in

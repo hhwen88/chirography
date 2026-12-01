@@ -345,9 +345,13 @@ issues = []
 # 1) 新增资源文件必须存在且为空/合法。
 required = [
     'Chirography/Resources/Copybooks/copybooks.json',
+    'Chirography/Resources/Copybooks/westernCopybooks.json',
     'Chirography/Resources/Legal/privacy.txt',
     'Chirography/Resources/Legal/terms.txt',
     'Chirography/Resources/Legal/guide.txt',
+    'Chirography/Resources/Legal/privacy_en.txt',
+    'Chirography/Resources/Legal/terms_en.txt',
+    'Chirography/Resources/Legal/guide_en.txt',
     # 内置书法字体：漏同步会导致真机所有书体回退系统字体（用户反馈「不同步」）。
     'Chirography/Resources/Fonts/ZhiMangXing.ttf',
     'Chirography/Resources/Fonts/MaShanZheng.ttf',
@@ -366,6 +370,26 @@ try:
         issues.append('字帖库条目不足 5 条')
 except Exception as e:
     issues.append(f'字帖库 JSON 非法: {e}')
+# Latin 字帖库：结构、书体与动态本地化键必须完整。
+try:
+    wlib = json.load(open('Chirography/Resources/Copybooks/westernCopybooks.json', encoding='utf-8'))
+    books = wlib.get('books', [])
+    if len(books) < 12:
+        issues.append('Latin 字帖库条目不足 12 条')
+    valid_styles = {'roman', 'uncial', 'gothic', 'italic', 'copperplate', 'modern'}
+    en_text = open('Chirography/Resources/en.lproj/Localizable.strings', encoding='utf-8').read()
+    en_keys = set(re.findall(r'^"([^"]+)"\s*=', en_text, re.M))
+    for book in books:
+        for field in ['id', 'title', 'categoryKey', 'style', 'level', 'text', 'descKey']:
+            if field not in book:
+                issues.append(f"Latin 字帖条目缺少 {field}: {book.get('id', '?')}")
+        if book.get('style') not in valid_styles:
+            issues.append(f"Latin 字帖书体非法: {book.get('id')} -> {book.get('style')}")
+        for key in [book.get('categoryKey'), book.get('descKey')]:
+            if key and key not in en_keys:
+                issues.append(f'Latin 字帖引用了未本地化的键: {key}')
+except Exception as e:
+    issues.append(f'Latin 字帖库 JSON 非法: {e}')
 # 2) Face ID 用途说明必须与生物识别开关同时存在。
 info = open('Chirography/Info.plist', encoding='utf-8').read()
 if 'NSFaceIDUsageDescription' not in info:

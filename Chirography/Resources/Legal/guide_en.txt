@@ -1,0 +1,43 @@
+Chirography User Guide
+
+Updated: 2026-11-30
+
+1. Copybooks (Chinese)
+1. On the Copybook tab, enter the text you want to practise (up to 500 characters), then choose a script, grid, column count and guide opacity.
+2. Rows are calculated automatically from the text length and columns.
+3. The page preview updates as you change paper and layout settings.
+4. Export a vector PDF with PDF, or print through AirPrint.
+5. Tap Start Tracing to open the tracing canvas.
+
+2. Copybook Library
+1. Open the library from the top of the Copybook tab to browse built-in practice texts by category and script.
+2. Selecting an entry loads it into the copybook immediately.
+3. On the Latin side, open the library from the Guide Sheets tab, choose a copybook, and tap Start Tracing to write over it.
+
+3. Stroke Order
+1. On the Strokes tab, enter a single Chinese character to see its stroke-by-stroke animation.
+2. You can play, pause and step through the strokes.
+3. Stroke data for over 3,500 common characters is bundled and works fully offline.
+
+4. Tracing
+1. The tracing canvas shows a faint guide character. Write over it with a finger or Apple Pencil.
+2. Use the top controls to move to the previous or next copybook of the same script.
+3. Tap Score after writing to see a score, suggestions and encouragement.
+4. Progress shows your score history, average and practice streak.
+
+5. Creation
+1. On the Create tab, write freely. The top menus control pen, paper, ink, mounting and the writing system.
+2. Save finished work to the gallery, or export PNG / PDF to share.
+
+6. Gallery
+1. The Gallery tab shows all saved works in a grid. Tap a work to enlarge it.
+2. You can share, rename or delete works, and open your personal profile and honor badges.
+
+7. Settings
+1. Language: Follow system, Simplified Chinese, Traditional Chinese or English. Changing the language also switches the default writing system (English -> Latin, Chinese -> Chinese calligraphy).
+2. Default paper, paper texture, theme color and pen sensitivity are adjustable.
+3. Optionally enable Face ID / Touch ID to protect the app; verification happens only on this device.
+4. Legal documents, the user guide and a contact email are available in Settings.
+
+8. Fully Offline
+Every feature runs on your device. The app does not access the internet and does not collect personal information.

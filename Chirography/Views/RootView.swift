@@ -86,6 +86,31 @@ struct InstrumentPickerMenu: View {
     }
 }
 
+/// Latin 专用笔具菜单：平尖笔 / 点尖笔 / 毛笔笔。
+/// 不显示中文书法的硬笔/毛笔/软笔，避免把「毛笔」误当成 Latin 传统工具。
+struct WesternInstrumentPickerMenu: View {
+    @EnvironmentObject private var settings: SettingsManager
+
+    var body: some View {
+        Menu {
+            Picker(L("western.pen.title"), selection: $settings.westernInstrument) {
+                ForEach(WesternInstrument.allCases) { item in
+                    Text(item.displayName).tag(item)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: settings.westernInstrument.iconName)
+                Text(settings.westernInstrument.shortDisplayName)
+                Image(systemName: "chevron.down")
+                    .font(.caption2)
+            }
+        }
+        .accessibilityLabel(L("western.pen.title"))
+    }
+}
+
 struct LineSwitchMenu: View {
     @EnvironmentObject private var appState: AppState
 

@@ -1,0 +1,34 @@
+Chirography Privacy Policy
+
+Updated: 2026-11-30
+
+1. Overview
+Chirography is an offline calligraphy practice tool. We respect your privacy. The app does not collect, store or upload personal information or writing content to any server.
+
+2. Data Collection
+1. The app contains no networking code and does not access the internet.
+2. Your artworks, copybook content and tracing scores stay on your device (app sandbox and system settings).
+3. We use no third-party analytics, advertising, crash reporting or tracking SDKs.
+
+3. Local Storage
+1. Gallery: saved in the app support directory; only this app can access it. Deleting the app removes everything.
+2. Settings (language, paper, theme, sensitivity): stored in system UserDefaults, accessible only to this app.
+3. Tracing progress: stored in UserDefaults to show your improvement; never uploaded.
+
+4. Biometrics (Optional)
+If you enable Face ID / Touch ID unlock, the app only calls the system LocalAuthentication API to verify identity on this device. Biometric data is managed by iOS; the app cannot read, store or upload your face or fingerprint. You can turn it off at any time in Settings.
+
+5. Permissions
+The app uses the system share sheet only when you export or share an artwork. It does not require camera, microphone, contacts, location or photo library access. Face ID usage is explained in the system prompt when you enable it.
+
+6. Children's Privacy
+The app is for all ages and does not knowingly collect information from children under 13.
+
+7. Third-Party Content
+Stroke order data comes from hanzi-writer-data / Make Me A Hanzi under the Arphic Public License and is bundled with the app, with no network access. Fonts are supplied by the operating system or bundled open-source fonts; no font is downloaded at runtime.
+
+8. Policy Updates
+Updates to this policy are shown in Settings > Privacy Policy.
+
+9. Contact
+Questions about this policy can be sent through Settings > Contact Us, or to hi@chirography.app.

@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "books": [
+    {
+      "id": "w-roman-01",
+      "title": "Trajan Capitals",
+      "categoryKey": "wlib.cat.basics",
+      "style": "roman",
+      "level": 1,
+      "text": "TRAJAN",
+      "descKey": "wlib.desc.roman"
+    },
+    {
+      "id": "w-roman-02",
+      "title": "Roman Proportion",
+      "categoryKey": "wlib.cat.basics",
+      "style": "roman",
+      "level": 1,
+      "text": "ROMA AETERNA",
+      "descKey": "wlib.desc.roman"
+    },
+    {
+      "id": "w-roman-03",
+      "title": "Classical Serifs",
+      "categoryKey": "wlib.cat.words",
+      "style": "roman",
+      "level": 2,
+      "text": "FORTIS ET FIDELIS",
+      "descKey": "wlib.desc.roman"
+    },
+    {
+      "id": "w-roman-04",
+      "title": "Monumental Letters",
+      "categoryKey": "wlib.cat.words",
+      "style": "roman",
+      "level": 2,
+      "text": "ARs LONGAs",
+      "descKey": "wlib.desc.roman"
+    },
+    {
+      "id": "w-roman-05",
+      "title": "Roman Numerals",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "roman",
+      "level": 3,
+      "text": "MMXXVI",
+      "descKey": "wlib.desc.roman"
+    },
+    {
+      "id": "w-uncial-01",
+      "title": "Round Uncial A",
+      "categoryKey": "wlib.cat.alphabet",
+      "style": "uncial",
+      "level": 1,
+      "text": "ABCDEFGH",
+      "descKey": "wlib.desc.uncial"
+    },
+    {
+      "id": "w-uncial-02",
+      "title": "Broad Curves",
+      "categoryKey": "wlib.cat.alphabet",
+      "style": "uncial",
+      "level": 1,
+      "text": "MNOPQRST",
+      "descKey": "wlib.desc.uncial"
+    },
+    {
+      "id": "w-uncial-03",
+      "title": "Manuscript Words",
+      "categoryKey": "wlib.cat.words",
+      "style": "uncial",
+      "level": 2,
+      "text": "IN PRINCIPIO",
+      "descKey": "wlib.desc.uncial"
+    },
+    {
+      "id": "w-uncial-04",
+      "title": "Light and Life",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "uncial",
+      "level": 2,
+      "text": "LUX ET VITA",
+      "descKey": "wlib.desc.uncial"
+    },
+    {
+      "id": "w-uncial-05",
+      "title": "Peace and Hope",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "uncial",
+      "level": 3,
+      "text": "PAX ET SPES",
+      "descKey": "wlib.desc.uncial"
+    },
+    {
+      "id": "w-gothic-01",
+      "title": "Textura Basics",
+      "categoryKey": "wlib.cat.alphabet",
+      "style": "gothic",
+      "level": 2,
+      "text": "abcdefgh",
+      "descKey": "wlib.desc.gothic"
+    },
+    {
+      "id": "w-gothic-02",
+      "title": "Angular Strokes",
+      "categoryKey": "wlib.cat.alphabet",
+      "style": "gothic",
+      "level": 2,
+      "text": "ijklmnop",
+      "descKey": "wlib.desc.gothic"
+    },
+    {
+      "id": "w-gothic-03",
+      "title": "Medieval Words",
+      "categoryKey": "wlib.cat.words",
+      "style": "gothic",
+      "level": 3,
+      "text": "ars longa",
+      "descKey": "wlib.desc.gothic"
+    },
+    {
+      "id": "w-gothic-04",
+      "title": "Night and Day",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "gothic",
+      "level": 3,
+      "text": "nox et lux",
+      "descKey": "wlib.desc.gothic"
+    },
+    {
+      "id": "w-gothic-05",
+      "title": "Hand and Heart",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "gothic",
+      "level": 4,
+      "text": "manus et cor",
+      "descKey": "wlib.desc.gothic"
+    },
+    {
+      "id": "w-italic-01",
+      "title": "Humanist Minuscules",
+      "categoryKey": "wlib.cat.alphabet",
+      "style": "italic",
+      "level": 1,
+      "text": "abcdefghij",
+      "descKey": "wlib.desc.italic"
+    },
+    {
+      "id": "w-italic-02",
+      "title": "Slanted Rhythm",
+      "categoryKey": "wlib.cat.alphabet",
+      "style": "italic",
+      "level": 1,
+      "text": "klmnopqrst",
+      "descKey": "wlib.desc.italic"
+    },
+    {
+      "id": "w-italic-03",
+      "title": "First Letter",
+      "categoryKey": "wlib.cat.words",
+      "style": "italic",
+      "level": 2,
+      "text": "alla prima",
+      "descKey": "wlib.desc.italic"
+    },
+    {
+      "id": "w-italic-04",
+      "title": "Open Letter",
+      "categoryKey": "wlib.cat.words",
+      "style": "italic",
+      "level": 2,
+      "text": "lettera aperta",
+      "descKey": "wlib.desc.italic"
+    },
+    {
+      "id": "w-italic-05",
+      "title": "Daily Practice",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "italic",
+      "level": 3,
+      "text": "ogni giorno",
+      "descKey": "wlib.desc.italic"
+    },
+    {
+      "id": "w-copper-01",
+      "title": "Pointed Pen Strokes",
+      "categoryKey": "wlib.cat.basics",
+      "style": "copperplate",
+      "level": 2,
+      "text": "a b c d e f g",
+      "descKey": "wlib.desc.copperplate"
+    },
+    {
+      "id": "w-copper-02",
+      "title": "Thick and Thin",
+      "categoryKey": "wlib.cat.basics",
+      "style": "copperplate",
+      "level": 2,
+      "text": "A B C D E F",
+      "descKey": "wlib.desc.copperplate"
+    },
+    {
+      "id": "w-copper-03",
+      "title": "Formal Invitation",
+      "categoryKey": "wlib.cat.words",
+      "style": "copperplate",
+      "level": 3,
+      "text": "Flourish and Grace",
+      "descKey": "wlib.desc.copperplate"
+    },
+    {
+      "id": "w-copper-04",
+      "title": "Ink and Steel",
+      "categoryKey": "wlib.cat.words",
+      "style": "copperplate",
+      "level": 3,
+      "text": "The Art of Writing",
+      "descKey": "wlib.desc.copperplate"
+    },
+    {
+      "id": "w-copper-05",
+      "title": "Steady Hand",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "copperplate",
+      "level": 4,
+      "text": "Practice Makes Perfect",
+      "descKey": "wlib.desc.copperplate"
+    },
+    {
+      "id": "w-modern-01",
+      "title": "Brush Lettering A",
+      "categoryKey": "wlib.cat.alphabet",
+      "style": "modern",
+      "level": 1,
+      "text": "abcdefg",
+      "descKey": "wlib.desc.modern"
+    },
+    {
+      "id": "w-modern-02",
+      "title": "Upstroke and Downstroke",
+      "categoryKey": "wlib.cat.basics",
+      "style": "modern",
+      "level": 1,
+      "text": "hijklmn",
+      "descKey": "wlib.desc.modern"
+    },
+    {
+      "id": "w-modern-03",
+      "title": "Short Words",
+      "categoryKey": "wlib.cat.words",
+      "style": "modern",
+      "level": 2,
+      "text": "create",
+      "descKey": "wlib.desc.modern"
+    },
+    {
+      "id": "w-modern-04",
+      "title": "Flow State",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "modern",
+      "level": 2,
+      "text": "flow state",
+      "descKey": "wlib.desc.modern"
+    },
+    {
+      "id": "w-modern-05",
+      "title": "Make It Yours",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "modern",
+      "level": 3,
+      "text": "make it yours",
+      "descKey": "wlib.desc.modern"
+    }
+  ]
+}

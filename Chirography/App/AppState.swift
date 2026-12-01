@@ -60,34 +60,28 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// 用户是否手动选择过产品线。未手动选择时，产品线跟随语言变化。
-    private var lineExplicitlySet: Bool
-
     private init() {
         let defaults = UserDefaults.standard
         let raw = defaults.string(forKey: "chirography.line") ?? ""
-        let explicit = defaults.bool(forKey: "chirography.line.explicit")
-        if let stored = ProductLine(rawValue: raw) {
-            // 旧版本没有 explicit 标记，但已有选择记录，一律视为用户显式选择。
+        // 只有新版本里用户真正手动点过切换菜单才保留；否则一律按语言归位，
+        // 避免旧版本遗留的「英文界面 + 汉字书法」中英混杂状态。
+        if defaults.bool(forKey: "chirography.line.manual.v2"),
+           let stored = ProductLine(rawValue: raw) {
             self.line = stored
-            self.lineExplicitlySet = explicit || !raw.isEmpty
         } else {
-            // 首次启动：按语言决定中文书法 / Latin 书法。
             self.line = LanguageManager.shared.preferredLine
-            self.lineExplicitlySet = false
         }
     }
 
-    /// 用户手动切换产品线：此后语言变化不再自动覆盖。
+    /// 用户手动切换产品线；切换语言时仍会按语言重新归位。
     func selectLine(_ line: ProductLine) {
         self.line = line
-        self.lineExplicitlySet = true
-        UserDefaults.standard.set(true, forKey: "chirography.line.explicit")
+        UserDefaults.standard.set(true, forKey: "chirography.line.manual.v2")
     }
 
-    /// 语言变化时调用；仅在用户从未手动选过产品线时自动跟随语言。
+    /// 语言变化时调用：英文一律 Latin，中文一律汉字书法。
+    /// 用户仍可手动切换产品线，但下次切换语言会重新按语言归位，避免出现中英混杂界面。
     func applyLanguagePreferenceIfNeeded() {
-        guard !lineExplicitlySet else { return }
         let preferred = LanguageManager.shared.preferredLine
         if line != preferred { line = preferred }
     }
@@ -147,6 +141,11 @@ final class SettingsManager: ObservableObject {
         didSet { UserDefaults.standard.set(instrument.rawValue, forKey: "chirography.instrument") }
     }
 
+    /// Latin 专用笔具：平尖笔 / 点尖笔 / 毛笔笔，不复用中文书法的硬笔/毛笔/软笔。
+    @Published var westernInstrument: WesternInstrument {
+        didSet { UserDefaults.standard.set(westernInstrument.rawValue, forKey: "chirography.western.instrument") }
+    }
+
     private init() {
         let d = UserDefaults.standard
         self.paperSize = PaperSize(rawValue: d.string(forKey: "chirography.paper") ?? "") ?? .a4
@@ -159,6 +158,8 @@ final class SettingsManager: ObservableObject {
             ? false : d.bool(forKey: "chirography.biometrics")
         self.instrument = WritingInstrument(rawValue: d.string(forKey: "chirography.instrument") ?? "")
             ?? .brush
+        self.westernInstrument = WesternInstrument(rawValue: d.string(forKey: "chirography.western.instrument") ?? "")
+            ?? .broadEdge
     }
 }
 

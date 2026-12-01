@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var language: LanguageManager
     @EnvironmentObject private var settings: SettingsManager
+    @EnvironmentObject private var appState: AppState
     @State private var authMessage = ""
     @State private var showAuthAlert = false
 
@@ -39,12 +40,24 @@ struct SettingsView: View {
             }
 
             Section(L("settings.write")) {
-                Picker(L("pen.title"), selection: $settings.instrument) {
-                    ForEach(WritingInstrument.allCases) { item in
-                        Text(item.displayName).tag(item)
+                if appState.line == .western {
+                    Picker(L("western.pen.title"), selection: $settings.westernInstrument) {
+                        ForEach(WesternInstrument.allCases) { item in
+                            Text(item.displayName).tag(item)
+                        }
                     }
+                    .pickerStyle(.menu)
+                    Text(L("western.pen.tip"))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                } else {
+                    Picker(L("pen.title"), selection: $settings.instrument) {
+                        ForEach(WritingInstrument.allCases) { item in
+                            Text(item.displayName).tag(item)
+                        }
+                    }
+                    .pickerStyle(.menu)
                 }
-                .pickerStyle(.menu)
 
                 Slider(value: $settings.sensitivity, in: 0.4...2.5, step: 0.1)
                 Text("\(settings.sensitivity, specifier: "%.1f")×")
@@ -165,11 +178,11 @@ struct AboutView: View {
                 Text(L("about.privacy"))
                     .font(.body)
 
-                Text("笔顺数据：hanzi-writer-data / Make Me A Hanzi，覆盖 \(StrokeOrderStore.shared.characterCount) 个常用字。")
+                Text(L("about.strokes", StrokeOrderStore.shared.characterCount))
                     .font(.footnote)
                     .foregroundColor(.secondary)
 
-                Text("字体：使用系统内置中文字体（楷体/行书/隶书等），不下载外部字体。")
+                Text(L("about.fonts"))
                     .font(.footnote)
                     .foregroundColor(.secondary)
 

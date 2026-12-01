@@ -282,3 +282,51 @@
 // === Copybook style filter ===
 "library.allStyles" = "All styles";
 
+// === Latin scripts, pens, copybooks and UI consistency ===
+"guide.script.roman.short" = "Roman";
+"guide.script.uncial.short" = "Uncial";
+"guide.script.gothic.short" = "Gothic";
+"guide.script.italic.short" = "Italic";
+"guide.script.copperplate.short" = "Copperplate";
+"guide.script.modern.short" = "Modern";
+"western.pen.broad" = "Broad-edge pen";
+"western.pen.pointed" = "Pointed pen";
+"western.pen.brush" = "Brush pen";
+"western.pen.broad.short" = "Broad-edge";
+"western.pen.pointed.short" = "Pointed";
+"western.pen.brush.short" = "Brush pen";
+"western.pen.title" = "Latin pen";
+"western.pen.tip" = "Roman, Uncial, Gothic and Italic use a broad-edge pen; Copperplate uses a pointed pen; modern lettering uses a brush pen.";
+"ink.black" = "Ink black";
+"ink.cinnabar" = "Cinnabar";
+"ink.indigo" = "Indigo";
+"chinese.paper.rice" = "Rice paper white";
+"chinese.paper.antique" = "Antique cream";
+"chinese.paper.dark" = "Dark";
+"seal.zhuWen" = "Relief seal";
+"seal.baiWen" = "Intaglio seal";
+"wlib.title" = "Latin Copybook Library";
+"wlib.clear" = "Remove selected copybook";
+"guide.startTracing" = "Start Tracing";
+"wlib.all" = "All";
+"wlib.allStyles" = "All scripts";
+"wlib.unit" = "copybooks";
+"wlib.search" = "Search copybooks";
+"wlib.count" = "%d characters";
+"wlib.level" = "Level";
+"wlib.cat.basics" = "Basics";
+"wlib.cat.alphabet" = "Alphabet";
+"wlib.cat.words" = "Words";
+"wlib.cat.quotes" = "Short phrases";
+"wlib.desc.roman" = "Proportion and serifs inspired by Roman monumental inscriptions.";
+"wlib.desc.uncial" = "Round, broad letters; ideal for practising broad-edge curves.";
+"wlib.desc.gothic" = "Compact, angular letters from medieval blackletter tradition.";
+"wlib.desc.italic" = "Slanted and flowing handwriting, the root of modern cursive.";
+"wlib.desc.copperplate" = "Pointed-pen writing with strong thick-thin contrast and flourishes.";
+"wlib.desc.modern" = "Free contemporary lettering written with a brush pen.";
+"about.strokes" = "Stroke order data: hanzi-writer-data / Make Me A Hanzi, covering %d common characters.";
+"about.fonts" = "Fonts: bundled open-source calligraphy fonts and system fonts; nothing is downloaded.";
+"copybook.pageInfo" = "%d characters · %d pages";
+"stroke.saveName" = "Stroke order - %@";
+"contact.body" = "App: %@ %@\nSystem: %@";
+

@@ -325,7 +325,9 @@ struct SingleCharacterCopybookSheet: View {
                 .padding()
                 Button {
                     let data = CopybookRenderer.pdfData(config: config)
-                    if let url = try? FileSaver.temporaryFile(data: data, name: "笔顺-\(character)", fileExtension: "pdf") {
+                    if let url = try? FileSaver.temporaryFile(data: data,
+                                                              name: L("stroke.saveName", character),
+                                                              fileExtension: "pdf") {
                         shareItem = ShareItem(url: url)
                     }
                 } label: {

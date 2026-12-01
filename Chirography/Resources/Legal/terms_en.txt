@@ -1,0 +1,33 @@
+Chirography Terms of Use
+
+Updated: 2026-11-30
+
+1. Service
+Chirography is an offline tool for generating Chinese copybooks, looking up stroke order, creating calligraphy and practising tracing, with guide-sheet generation and copybooks for Latin scripts. All features run on your device. No account and no internet connection are required.
+
+2. License
+You may use the app freely for practice, creation and sharing. You own the artworks you create with it.
+
+3. Acceptable Use
+1. Do not use the app for any unlawful activity.
+2. Do not reverse engineer, modify or redistribute the app itself.
+3. Bundled copybook content and stroke data are provided for personal study under their respective licenses.
+
+4. Intellectual Property
+1. The app code and interface design are owned by the developer.
+2. Stroke data follows the Arphic Public License; the full text is available in Settings > About.
+3. Public-domain texts in the copybook library remain the property of their original authors.
+
+5. Disclaimer
+1. The app is provided "as is" without warranty of any kind.
+2. Tracing scores use geometric heuristics and are for practice reference only, not a professional judgment of calligraphy.
+3. The developer is not responsible for lost local works caused by device loss or app deletion. Please back up important artworks.
+
+6. Offline Statement
+The app does not collect personal information, contains no advertising and uses no third-party analytics. See the Privacy Policy for details.
+
+7. Changes
+Updates to these terms are shown in the app. Continued use after an update means you accept the revised terms.
+
+8. Contact
+Questions can be sent through Settings > Contact Us, or to hi@chirography.app.

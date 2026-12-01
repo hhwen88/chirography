@@ -12,6 +12,12 @@
 #
 # 与 PrivLogGPS 打包流程一致：xcodegen → agvtool 写版本号 → xcodebuild
 # archive → xcodebuild -exportArchive → codesign 校验 → altool 上传。
+#
+# SDK 要求：Apple 自 2027-04 起，上传到 App Store Connect 的 iOS/iPadOS App
+# 必须用 iOS 27 SDK 或更高版本构建（即 Xcode 27+）。本工作流固定在
+# GitHub 托管 xcode-27 runner，SDK 低于 27 会直接失败，不允许回退 Xcode 26。
+# 同时，iOS 27 SDK 要求 App 采用 UIScene 生命周期；本项目使用 SwiftUI App
+# 并在 Info.plist 中声明 UIApplicationSceneManifest，已满足。
 name: iOS TestFlight Build & Upload
 
 on:
@@ -39,15 +45,10 @@ on:
         required: false
         default: true
         type: boolean
-      use_legacy_xcode26:
-        description: '回退到 macOS 15 + Xcode 26（仅当 Xcode 27 编译失败时勾选）'
-        required: false
-        default: false
-        type: boolean
 
 jobs:
   build:
-    runs-on: ${{ inputs.use_legacy_xcode26 && 'macos-15' || 'xcode-27' }}
+    runs-on: xcode-27
     timeout-minutes: 90
 
     env:
@@ -65,7 +66,7 @@ jobs:
       - name: 静态校验（strings/plist/离线声明）
         run: bash .github/scripts/validate.sh
 
-      - name: 选择 Xcode 并校验 iOS SDK
+      - name: 选择 Xcode 并校验 iOS SDK（必须为 27+）
         run: |
           set -euo pipefail
           LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null \
@@ -74,16 +75,29 @@ jobs:
           sudo xcode-select -s "$LATEST/Contents/Developer"
           echo "已选用：$LATEST"
           xcodebuild -version
+          XCODE_MAJOR=$(xcodebuild -version | awk 'NR==1 {split($2,a,"."); print a[1]}')
           SDK=$(xcrun --sdk iphoneos --show-sdk-version)
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           echo "iOS SDK: $SDK"
+          echo "SDK path: $SDK_PATH"
+          if ! [[ "$XCODE_MAJOR" =~ ^[0-9]+$ ]]; then
+            echo "::error::无法解析 Xcode 版本：$XCODE_MAJOR"
+            exit 1
+          fi
+          if [ "$XCODE_MAJOR" -lt 27 ]; then
+            echo "::error::Xcode $XCODE_MAJOR 低于 27，Apple 2027-04 起拒绝上传"
+            exit 1
+          fi
           MAJOR=${SDK%%.*}
           if ! [[ "$MAJOR" =~ ^[0-9]+$ ]]; then
             echo "::error::无法解析 iOS SDK 版本：$SDK"
             exit 1
           fi
           if [ "$MAJOR" -lt 27 ]; then
-            echo "::warning::iOS SDK $SDK 低于 27。Apple 2027-04 起可能要求 iOS 27 SDK，可勾选 use_legacy_xcode26 继续。"
+            echo "::error::iOS SDK $SDK 低于 27，Apple 2027-04 起拒绝上传"
+            exit 1
           fi
+          echo "✅ Xcode $XCODE_MAJOR / iOS SDK $SDK 满足 2027-04 上架要求"
 
       - name: 环境自检（缺 Secret 立即失败）
         run: |

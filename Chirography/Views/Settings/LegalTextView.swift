@@ -6,12 +6,21 @@ struct LegalTextView: View {
     let title: String
     let resourceName: String
 
+    @EnvironmentObject private var language: LanguageManager
+
     private var content: String {
-        let candidates = [
-            Bundle.main.url(forResource: resourceName, withExtension: "txt", subdirectory: "Legal"),
-            Bundle.main.url(forResource: resourceName, withExtension: "txt", subdirectory: "Resources/Legal"),
-            Bundle.main.url(forResource: resourceName, withExtension: "txt")
-        ].compactMap { $0 }
+        // 英文界面读 _en 文档；缺失时回退中文，避免空白页。
+        let names = language.effectiveLanguageIsChinese
+            ? [resourceName]
+            : [resourceName + "_en", resourceName]
+        var candidates: [URL] = []
+        for name in names {
+            candidates.append(contentsOf: [
+                Bundle.main.url(forResource: name, withExtension: "txt", subdirectory: "Legal"),
+                Bundle.main.url(forResource: name, withExtension: "txt", subdirectory: "Resources/Legal"),
+                Bundle.main.url(forResource: name, withExtension: "txt")
+            ].compactMap { $0 })
+        }
         for url in candidates {
             if let text = try? String(contentsOf: url, encoding: .utf8) { return text }
         }

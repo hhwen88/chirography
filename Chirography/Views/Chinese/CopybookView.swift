@@ -217,7 +217,7 @@ struct CopybookView: View {
             } else {
                 ProgressView()
             }
-            Text("\(config.characters.count) 字 · \(max(1, config.pages.count)) 页")
+            Text(L("copybook.pageInfo", config.characters.count, max(1, config.pages.count)))
                 .font(.caption)
                 .foregroundColor(.secondary)
         }

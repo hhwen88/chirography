@@ -42,7 +42,7 @@ enum ContactSupport {
     static func defaultBody() -> String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
         let system = UIDevice.current.systemName + " " + UIDevice.current.systemVersion
-        return "\n\n\n---\nApp: 墨引书法 \(version)\nSystem: \(system)\n"
+        return "\n\n\n---\n" + L("contact.body", L("app.name"), version, system) + "\n"
     }
 
     static func canSend() -> Bool { MFMailComposeViewController.canSendMail() }

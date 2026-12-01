@@ -1,6 +1,6 @@
 "app.name" = "墨引書法";
 "line.chinese" = "漢字";
-"line.western" = "Latin";
+"line.western" = "拉丁書法";
 "line.switch" = "切換書寫體系";
 "tab.copybook" = "字帖";
 "tab.stroke" = "筆順";
@@ -281,4 +281,52 @@
 
 // === 字帖庫書體篩選 ===
 "library.allStyles" = "全部書體";
+
+// === Latin 書體、筆具、字帖庫與介面一致性 ===
+"guide.script.roman.short" = "羅馬體";
+"guide.script.uncial.short" = "安色爾";
+"guide.script.gothic.short" = "哥特體";
+"guide.script.italic.short" = "意大利體";
+"guide.script.copperplate.short" = "銅版體";
+"guide.script.modern.short" = "現代花體";
+"western.pen.broad" = "平尖筆";
+"western.pen.pointed" = "點尖筆";
+"western.pen.brush" = "毛筆筆";
+"western.pen.broad.short" = "平尖";
+"western.pen.pointed.short" = "點尖";
+"western.pen.brush.short" = "毛筆筆";
+"western.pen.title" = "拉丁筆具";
+"western.pen.tip" = "羅馬體、安色爾體、哥特體與意大利體使用平尖筆；銅版體使用點尖筆；現代花體使用毛筆筆。";
+"ink.black" = "墨黑";
+"ink.cinnabar" = "朱砂";
+"ink.indigo" = "靛藍";
+"chinese.paper.rice" = "宣紙白";
+"chinese.paper.antique" = "仿古米黃";
+"chinese.paper.dark" = "深色";
+"seal.zhuWen" = "朱文";
+"seal.baiWen" = "白文";
+"wlib.title" = "拉丁字帖庫";
+"wlib.clear" = "移除已選字帖";
+"guide.startTracing" = "開始臨摹";
+"wlib.all" = "全部";
+"wlib.allStyles" = "全部書體";
+"wlib.unit" = "本字帖";
+"wlib.search" = "搜尋字帖";
+"wlib.count" = "%d 字元";
+"wlib.level" = "難度";
+"wlib.cat.basics" = "基礎";
+"wlib.cat.alphabet" = "字母";
+"wlib.cat.words" = "單字";
+"wlib.cat.quotes" = "短句";
+"wlib.desc.roman" = "參考古羅馬碑刻的比例與襯線。";
+"wlib.desc.uncial" = "字形圓潤寬大，適合練習平尖筆弧線。";
+"wlib.desc.gothic" = "筆畫緊湊、稜角分明的哥特風格。";
+"wlib.desc.italic" = "傾斜流暢的連寫體，是現代手寫的基礎。";
+"wlib.desc.copperplate" = "點尖書寫，強調粗細對比與華麗線條。";
+"wlib.desc.modern" = "使用毛筆筆書寫的自由現代花體。";
+"about.strokes" = "筆順資料：hanzi-writer-data / Make Me A Hanzi，涵蓋 %d 個常用字。";
+"about.fonts" = "字型：內建開源書法字型與系統字型，不下載外部字型。";
+"copybook.pageInfo" = "%d 字 · %d 頁";
+"stroke.saveName" = "筆順-%@";
+"contact.body" = "App：%@ %@\nSystem：%@";
 

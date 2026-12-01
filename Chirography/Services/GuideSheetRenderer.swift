@@ -5,37 +5,46 @@ struct GuideSheetConfiguration {
     var script: NibStyle
     var xHeight: CGFloat
     var slantDegrees: CGFloat
-    var lettersPerRow: Int
     var margin: CGFloat
     var paper: PaperSize
     var showExamples: Bool
+    /// 从 Latin 字帖库选中的描摹文本；为空时显示该书体的示例字母。
+    var traceText: String? = nil
 
     static let `default` = GuideSheetConfiguration(
         script: .italic, xHeight: 34, slantDegrees: 8,
-        lettersPerRow: 12, margin: 44, paper: .a4, showExamples: true
+        margin: 44, paper: .a4, showExamples: true, traceText: nil
     )
 
-    var exampleText: String {
-        script.exampleText
+    var isTracing: Bool {
+        guard let text = traceText else { return false }
+        return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    var exampleFont: UIFont {
-        let size = max(12, xHeight * 1.05)
+    var sampleText: String {
+        if isTracing, let text = traceText { return text }
+        return script.exampleText
+    }
+
+    func font(size: CGFloat) -> UIFont {
+        let s = max(10, size)
         for name in script.exampleFontNames {
-            if let font = UIFont(name: name, size: size) { return font }
+            if let font = UIFont(name: name, size: s) { return font }
         }
         switch script {
         case .italic, .copperplate, .modern:
-            return UIFont.italicSystemFont(ofSize: size)
+            return UIFont.italicSystemFont(ofSize: s)
         case .gothic:
-            return UIFont.boldSystemFont(ofSize: size)
+            return UIFont.boldSystemFont(ofSize: s)
         default:
-            return UIFont.systemFont(ofSize: size)
+            return UIFont.systemFont(ofSize: s)
         }
     }
+
+    var exampleFont: UIFont { font(size: max(12, xHeight * 1.05)) }
 }
 
-/// 欧美线引导线纸渲染：Italic 倾斜平行线组 / Copperplate 水平平行线组，矢量 PDF。
+/// Latin 引导线纸渲染：按六大书体绘制差异化线组，矢量 PDF + 高分辨率预览。
 enum GuideSheetRenderer {
     static func pdfData(config: GuideSheetConfiguration) -> Data {
         let bounds = CGRect(origin: .zero, size: config.paper.pointSize)
@@ -46,33 +55,42 @@ enum GuideSheetRenderer {
         }
     }
 
+    /// 预览按逻辑点数放大后以 scale = 1 渲染，避免屏幕像素密度造成的模糊。
     static func previewImage(config: GuideSheetConfiguration, maxWidth: CGFloat) -> UIImage? {
         let paper = config.paper.pointSize
-        let scale = min(maxWidth / paper.width, 3)
+        let scale = min(max(1, maxWidth / paper.width), 4)
         let size = CGSize(width: paper.width * scale, height: paper.height * scale)
         let format = UIGraphicsImageRendererFormat()
         format.opaque = true
+        format.scale = 1
         return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+            renderer.cgContext.interpolationQuality = .high
             renderer.cgContext.scaleBy(x: scale, y: scale)
             drawPage(renderer.cgContext, bounds: CGRect(origin: .zero, size: paper), config: config)
         }
     }
 
-    /// 创作画布上的辅助线（不导出，除非用户明确要求）。
+    /// 创作画布上的辅助线；只有选中字帖时才叠加可描摹文字。
     static func canvasGuideImage(config: GuideSheetConfiguration, size: CGSize) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.opaque = false
+        // 画布辅助线沿用设备像素密度，避免 1x 位图在 Retina 上发虚。
         return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let ctx = renderer.cgContext
+            ctx.interpolationQuality = .high
             let margin = min(config.margin, size.width * 0.12)
             let xHeight = min(max(10, config.xHeight), size.height / 18)
             let rowStep = xHeight * 1.45 + 6
-            let lineColor = UIColor(red: 0.55, green: 0.62, blue: 0.68, alpha: 0.42)
+            let lineColor = UIColor(red: 0.44, green: 0.52, blue: 0.60, alpha: 0.38)
             var baseline = margin + xHeight * 1.6
             while baseline < size.height - margin {
                 drawGroup(ctx, baseline: baseline, xHeight: xHeight,
                           config: config, left: margin, right: size.width - margin,
                           color: lineColor)
+                if config.isTracing && config.showExamples {
+                    drawSample(ctx, config: config, baseline: baseline, xHeight: xHeight,
+                               left: margin, right: size.width - margin)
+                }
                 baseline += rowStep
             }
         }
@@ -85,8 +103,7 @@ enum GuideSheetRenderer {
         let margin = max(12, config.margin)
         let xHeight = min(max(14, config.xHeight), (bounds.height - margin * 2) / 12)
         let rowStep = xHeight * 1.45 + 8
-        let lineColor = UIColor(red: 0.72, green: 0.75, blue: 0.78, alpha: 1)
-        let exampleColor = UIColor(red: 0.86, green: 0.87, blue: 0.88, alpha: 1)
+        let lineColor = UIColor(red: 0.61, green: 0.65, blue: 0.70, alpha: 1)
         let left = margin
         let right = bounds.width - margin
 
@@ -95,17 +112,31 @@ enum GuideSheetRenderer {
             drawGroup(context, baseline: baseline, xHeight: xHeight,
                       config: config, left: left, right: right, color: lineColor)
             if config.showExamples {
-                let attributes: [NSAttributedString.Key: Any] = [
-                    .font: config.exampleFont, .foregroundColor: exampleColor
-                ]
-                let text = NSString(string: config.exampleText)
-                let slantOffset = config.script.supportsSlant
-                    ? tan(config.slantDegrees * CGFloat.pi / 180) * xHeight * 0.6 : 0
-                text.draw(at: CGPoint(x: left + 2, y: baseline - xHeight * 1.05 - slantOffset),
-                          withAttributes: attributes)
+                drawSample(context, config: config, baseline: baseline, xHeight: xHeight,
+                           left: left, right: right)
             }
             baseline += rowStep
         }
+    }
+
+    private static func drawSample(_ context: CGContext, config: GuideSheetConfiguration,
+                                   baseline: CGFloat, xHeight: CGFloat,
+                                   left: CGFloat, right: CGFloat) {
+        let text = NSString(string: config.sampleText)
+        guard text.length > 0 else { return }
+        let available = max(24, right - left - 8)
+        let perCharacter = available / CGFloat(text.length)
+        let size = min(max(12, xHeight * 1.05), perCharacter * 1.8)
+        let color = config.isTracing
+            ? UIColor(red: 0.34, green: 0.40, blue: 0.47, alpha: 0.55)
+            : UIColor(red: 0.68, green: 0.72, blue: 0.76, alpha: 0.90)
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: config.font(size: size), .foregroundColor: color
+        ]
+        let slantOffset = config.script.supportsSlant
+            ? tan(config.slantDegrees * CGFloat.pi / 180) * xHeight * 0.6 : 0
+        text.draw(at: CGPoint(x: left + 3, y: baseline - size - slantOffset),
+                  withAttributes: attributes)
     }
 
     private static func drawGroup(_ context: CGContext, baseline: CGFloat, xHeight: CGFloat,
@@ -122,37 +153,31 @@ enum GuideSheetRenderer {
 
         switch config.script {
         case .roman:
-            // 碑铭体：帽线 + x 高线 + 基线，强调比例。
-            draw(baseline - xHeight * 1.8, 0.6)
-            draw(baseline - xHeight, 0.6)
-            draw(baseline, 1.1)
+            draw(baseline - xHeight * 1.8, 0.7)
+            draw(baseline - xHeight, 0.7)
+            draw(baseline, 1.2)
         case .uncial:
-            // 安色尔体：宽圆字形，用帽线与基线两线加一条宽松中线。
-            draw(baseline - xHeight * 1.7, 0.7)
-            draw(baseline - xHeight * 0.85, 0.6)
-            draw(baseline, 1.0)
+            draw(baseline - xHeight * 1.7, 0.8)
+            draw(baseline - xHeight * 0.85, 0.7)
+            draw(baseline, 1.1)
         case .gothic:
-            // 哥特体：紧凑四线格，对应密集竖向笔画。
-            draw(baseline - xHeight * 1.45, 0.8)
-            draw(baseline - xHeight * 0.95, 0.6)
-            draw(baseline, 1.1)
-            draw(baseline + xHeight * 0.35, 0.6)
+            draw(baseline - xHeight * 1.45, 0.9)
+            draw(baseline - xHeight * 0.95, 0.7)
+            draw(baseline, 1.2)
+            draw(baseline + xHeight * 0.35, 0.7)
         case .italic:
-            // 意大利体：倾斜四线格。
-            draw(baseline - xHeight * 1.6, 0.7)
-            draw(baseline - xHeight, 0.7)
-            draw(baseline, 1.0)
-            draw(baseline + xHeight * 0.6, 0.7)
-        case .copperplate:
-            // 铜版体：上升线 + x 高线 + 基线 + 下降线。
-            draw(baseline - xHeight * 1.9, 0.7)
-            draw(baseline - xHeight, 0.7)
+            draw(baseline - xHeight * 1.6, 0.8)
+            draw(baseline - xHeight, 0.8)
             draw(baseline, 1.1)
-            draw(baseline + xHeight * 0.75, 0.7)
+            draw(baseline + xHeight * 0.6, 0.8)
+        case .copperplate:
+            draw(baseline - xHeight * 1.9, 0.8)
+            draw(baseline - xHeight, 0.8)
+            draw(baseline, 1.2)
+            draw(baseline + xHeight * 0.75, 0.8)
         case .modern:
-            // 现代花体：只保留基线与 x 高参考，给自由字形留空间。
-            draw(baseline - xHeight, 0.6)
-            draw(baseline, 1.0)
+            draw(baseline - xHeight, 0.8)
+            draw(baseline, 1.1)
         }
     }
 
