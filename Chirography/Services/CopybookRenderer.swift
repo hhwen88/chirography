@@ -87,7 +87,7 @@ enum CopybookRenderer {
     private static func drawBlankPage(_ context: CGContext, bounds: CGRect, config: CopybookConfiguration) {
         UIColor.white.setFill()
         context.fill(bounds)
-        let title = NSString(string: "墨引书法")
+        let title = NSString(string: L("app.name"))
         title.draw(at: CGPoint(x: 36, y: 28),
                    withAttributes: [.font: UIFont.systemFont(ofSize: 12),
                                     .foregroundColor: UIColor.gray])
@@ -102,7 +102,7 @@ enum CopybookRenderer {
         let headerColor = config.texture == .ink
             ? UIColor(red: 0.85, green: 0.85, blue: 0.82, alpha: 1)
             : UIColor(red: 0.55, green: 0.55, blue: 0.55, alpha: 1)
-        let header = NSString(string: "墨引书法 · \(config.grid.displayName)")
+        let header = NSString(string: "\(L("app.name")) · \(config.grid.displayName)")
         header.draw(at: CGPoint(x: 36, y: 26), withAttributes: [
             .font: UIFont.systemFont(ofSize: 11),
             .foregroundColor: headerColor

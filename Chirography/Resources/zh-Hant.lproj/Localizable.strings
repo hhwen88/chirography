@@ -328,5 +328,14 @@
 "about.fonts" = "字型：內建開源書法字型與系統字型，不下載外部字型。";
 "copybook.pageInfo" = "%d 字 · %d 頁";
 "stroke.saveName" = "筆順-%@";
+
+// === 設定頁視覺重構 ===
+"settings.section.general" = "偏好與外觀";
+"settings.section.writing" = "書寫工具";
+"settings.section.security" = "隱私與安全";
+"settings.section.legal" = "法律與支援";
+"settings.general.tip" = "介面語言決定預設書法產品線；主題色與紙張會套用到所有書寫頁面。";
+"settings.writing.tip" = "靈敏度越高，越輕的筆觸也會被記錄；拉丁書法按書體推薦筆具。";
+"settings.legal.tip" = "所有文件均隨 App 內建，可離線閱讀。";
 "contact.body" = "App：%@ %@\nSystem：%@";
 

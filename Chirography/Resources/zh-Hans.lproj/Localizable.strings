@@ -328,5 +328,14 @@
 "about.fonts" = "字体：内置开源书法字体与系统字体，不下载外部字体。";
 "copybook.pageInfo" = "%d 字 · %d 页";
 "stroke.saveName" = "笔顺-%@";
+
+// === 设置页视觉重构 ===
+"settings.section.general" = "偏好与外观";
+"settings.section.writing" = "书写工具";
+"settings.section.security" = "隐私与安全";
+"settings.section.legal" = "法律与支持";
+"settings.general.tip" = "界面语言决定默认书法产品线；主题色与纸张会应用到所有书写页面。";
+"settings.writing.tip" = "灵敏度越高，越轻的笔触也会被记录；拉丁书法按书体推荐笔具。";
+"settings.legal.tip" = "所有文档均随 App 内置，可离线阅读。";
 "contact.body" = "App：%@ %@\nSystem：%@";
 

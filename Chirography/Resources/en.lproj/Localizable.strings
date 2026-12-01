@@ -328,5 +328,14 @@
 "about.fonts" = "Fonts: bundled open-source calligraphy fonts and system fonts; nothing is downloaded.";
 "copybook.pageInfo" = "%d characters · %d pages";
 "stroke.saveName" = "Stroke order - %@";
+
+// === Settings redesign ===
+"settings.section.general" = "Preferences & appearance";
+"settings.section.writing" = "Writing tools";
+"settings.section.security" = "Privacy & security";
+"settings.section.legal" = "Legal & support";
+"settings.general.tip" = "The interface language sets the default calligraphy line. Theme and paper apply to every writing page.";
+"settings.writing.tip" = "Higher sensitivity records lighter strokes. Latin scripts recommend a nib by style.";
+"settings.legal.tip" = "All documents are bundled with the app and available offline.";
 "contact.body" = "App: %@ %@\nSystem: %@";
 

@@ -18,15 +18,16 @@ struct ChirographyApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
+                // 语言变化时重建整棵视图树：大量视图只调用全局 L() 而不观察
+                // LanguageManager，单靠 @EnvironmentObject 无法让它们刷新。
+                // 这里显式改变 identity，确保所有导航标题、Tab、设置与作品集
+                // 立即按新语言重新渲染。
                 RootView()
+                    .id(language.language)
                     .environmentObject(appState)
                     .environmentObject(language)
                     .environmentObject(settings)
                     .environmentObject(session)
-                    .onChange(of: language.language) { _ in
-                        // 用户未手动选过产品线时，语言切换自动决定中文 / Latin 界面。
-                        appState.applyLanguagePreferenceIfNeeded()
-                    }
 
                 if settings.biometricsEnabled && !unlocked {
                     LockView {
@@ -37,6 +38,11 @@ struct ChirographyApp: App {
             }
             .onAppear {
                 if !settings.biometricsEnabled { unlocked = true }
+            }
+            // 放在 ZStack 上：RootView 因语言变化被重建时，这个 onChange 仍然保留，
+            // 能可靠地把产品线按语言归位（英文 → Latin，中文 → 汉字书法）。
+            .onChange(of: language.language) { _ in
+                appState.applyLanguagePreferenceIfNeeded()
             }
             .onChange(of: scenePhase) { phase in
                 if phase == .background {

@@ -11,7 +11,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .system: return "System"
+        case .system: return L("settings.language.system")
         case .zhHans: return "简体中文"
         case .zhHant: return "繁體中文"
         case .english: return "English"
@@ -67,8 +67,33 @@ final class LanguageManager: ObservableObject {
         effectiveLanguageIsChinese ? .chinese : .western
     }
 
+    /// 真正用于取字符串的 lproj 名称。跟随系统时必须显式解析，
+    /// 否则会退回主包（开发语言为简体中文），导致英文系统仍显示中文。
+    private var effectiveLprojName: String {
+        switch language {
+        case .zhHans: return "zh-Hans"
+        case .zhHant: return "zh-Hant"
+        case .english: return "en"
+        case .system:
+            let preferred = Locale.preferredLanguages.first?.lowercased() ?? ""
+            guard preferred.hasPrefix("zh") else { return "en" }
+            let traditional = preferred.contains("hant") || preferred.contains("tw")
+                || preferred.contains("hk") || preferred.contains("mo")
+            return traditional ? "zh-Hant" : "zh-Hans"
+        }
+    }
+
+    private var effectiveBundle: Bundle {
+        let name = effectiveLprojName
+        if let path = Bundle.main.path(forResource: name, ofType: "lproj"),
+           let bundle = Bundle(path: path) {
+            return bundle
+        }
+        return Bundle.main
+    }
+
     func localized(_ key: String) -> String {
-        let preferred = language.bundle ?? Bundle.main
+        let preferred = effectiveBundle
         let value = NSLocalizedString(key, bundle: preferred, comment: "")
         if value != key { return value }
         return NSLocalizedString(key, bundle: Bundle.main, comment: "")

@@ -78,7 +78,7 @@ struct StrokeOrderView: View {
     private let store = StrokeOrderStore.shared
     /// 0.05 秒一帧，让笔画连续显现而非整笔跳变。
     private let timer = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
-    private let quickChars = Array("永和天地人心山水日月风云一二三四五六")
+    private let quickChars = Array("永和天地人心山水日月风云一二三四")
 
     private var strokes: [[CGPoint]] {
         let value = session.snapshot.strokeCharacter
@@ -88,12 +88,12 @@ struct StrokeOrderView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: 10) {
                 // 输入 + 状态提示。
-                VStack(spacing: 6) {
+                VStack(spacing: 4) {
                     TextField(L("stroke.placeholder"), text: $session.snapshot.strokeCharacter)
                         .textFieldStyle(.roundedBorder)
-                        .font(.title2)
+                        .font(.title3)
                         .multilineTextAlignment(.center)
                         .onChange(of: session.snapshot.strokeCharacter) { _ in
                             if session.snapshot.strokeCharacter.count > 1 {
@@ -109,15 +109,15 @@ struct StrokeOrderView: View {
                 }
 
                 // 常用字快捷选择。
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(L("stroke.quick"))
-                        .font(.subheadline)
+                        .font(.caption)
                         .foregroundColor(.secondary)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8), spacing: 6) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8), spacing: 4) {
                         ForEach(quickChars, id: \.self) { ch in
                             Button { session.snapshot.strokeCharacter = String(ch); step = 0; playing = false; progress = 1 } label: {
                                 Text(String(ch))
-                                    .font(.title3)
+                                    .font(.headline)
                                     .frame(maxWidth: .infinity)
                                     .aspectRatio(1, contentMode: .fit)
                                     .background(session.snapshot.strokeCharacter == String(ch) ? Color.accentColor.opacity(0.2) : Color(uiColor: .secondarySystemBackground))
@@ -162,12 +162,13 @@ struct StrokeOrderView: View {
                         .background(Color.white)
                         .cornerRadius(12)
                         .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
-                        .padding(.horizontal, 24)
+                        .frame(maxWidth: .infinity, maxHeight: 250)
+                        .padding(.horizontal, 16)
 
                     Text(step < 0
                          ? L("stroke.step", strokes.count, strokes.count)
                          : L("stroke.step", step + 1, strokes.count))
-                        .font(.subheadline)
+                        .font(.caption)
                         .foregroundColor(.secondary)
 
                     // 逐笔分解条。
@@ -180,8 +181,8 @@ struct StrokeOrderView: View {
                                     progress = 1
                                 } label: {
                                     Text("\(idx + 1)")
-                                        .font(.caption.weight(.bold))
-                                        .frame(width: 32, height: 32)
+                                        .font(.caption2.weight(.bold))
+                                        .frame(width: 28, height: 28)
                                         .background(step == idx ? Color.accentColor : Color(uiColor: .secondarySystemBackground))
                                         .foregroundColor(step == idx ? .white : .primary)
                                         .cornerRadius(8)
@@ -191,7 +192,7 @@ struct StrokeOrderView: View {
                         }
                     }
 
-                    HStack(spacing: 18) {
+                    HStack(spacing: 12) {
                         Button { previous() } label: {
                             Label(L("stroke.prev"), systemImage: "chevron.left")
                         }
@@ -215,7 +216,9 @@ struct StrokeOrderView: View {
                     .buttonStyle(.borderedProminent)
                 }
             }
-            .padding()
+            .padding(.horizontal)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
         }
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle(L("stroke.title"))

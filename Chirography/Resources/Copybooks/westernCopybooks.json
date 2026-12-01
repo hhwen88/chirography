@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "books": [
     {
       "id": "w-roman-01",
@@ -34,7 +34,7 @@
       "categoryKey": "wlib.cat.words",
       "style": "roman",
       "level": 2,
-      "text": "ARs LONGAs",
+      "text": "ARS LONGA",
       "descKey": "wlib.desc.roman"
     },
     {
@@ -160,7 +160,7 @@
       "categoryKey": "wlib.cat.words",
       "style": "italic",
       "level": 2,
-      "text": "alla prima",
+      "text": "begin with grace",
       "descKey": "wlib.desc.italic"
     },
     {
@@ -169,7 +169,7 @@
       "categoryKey": "wlib.cat.words",
       "style": "italic",
       "level": 2,
-      "text": "lettera aperta",
+      "text": "open hand",
       "descKey": "wlib.desc.italic"
     },
     {
@@ -178,7 +178,7 @@
       "categoryKey": "wlib.cat.quotes",
       "style": "italic",
       "level": 3,
-      "text": "ogni giorno",
+      "text": "daily practice",
       "descKey": "wlib.desc.italic"
     },
     {
@@ -269,6 +269,60 @@
       "style": "modern",
       "level": 3,
       "text": "make it yours",
+      "descKey": "wlib.desc.modern"
+    },
+    {
+      "id": "w-roman-06",
+      "title": "Classical Words",
+      "categoryKey": "wlib.cat.words",
+      "style": "roman",
+      "level": 3,
+      "text": "VERITAS ET VIRTUS",
+      "descKey": "wlib.desc.roman"
+    },
+    {
+      "id": "w-uncial-06",
+      "title": "Manuscript Line",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "uncial",
+      "level": 3,
+      "text": "IN LUMINE VITA",
+      "descKey": "wlib.desc.uncial"
+    },
+    {
+      "id": "w-gothic-06",
+      "title": "Textura Proverb",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "gothic",
+      "level": 4,
+      "text": "ars longa vita brevis",
+      "descKey": "wlib.desc.gothic"
+    },
+    {
+      "id": "w-italic-06",
+      "title": "Italic Proverb",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "italic",
+      "level": 3,
+      "text": "practice makes perfect",
+      "descKey": "wlib.desc.italic"
+    },
+    {
+      "id": "w-copper-06",
+      "title": "Formal Quote",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "copperplate",
+      "level": 4,
+      "text": "The art of writing",
+      "descKey": "wlib.desc.copperplate"
+    },
+    {
+      "id": "w-modern-06",
+      "title": "Brush Phrase",
+      "categoryKey": "wlib.cat.quotes",
+      "style": "modern",
+      "level": 2,
+      "text": "stay curious",
       "descKey": "wlib.desc.modern"
     }
   ]

@@ -7,13 +7,12 @@ struct GuideSheetConfiguration {
     var slantDegrees: CGFloat
     var margin: CGFloat
     var paper: PaperSize
-    var showExamples: Bool
-    /// 从 Latin 字帖库选中的描摹文本；为空时显示该书体的示例字母。
+    /// 从 Latin 字帖库选中的描摹文本；有值时引导线与导出都显示它。
     var traceText: String? = nil
 
     static let `default` = GuideSheetConfiguration(
         script: .italic, xHeight: 34, slantDegrees: 8,
-        margin: 44, paper: .a4, showExamples: true, traceText: nil
+        margin: 44, paper: .a4, traceText: nil
     )
 
     var isTracing: Bool {
@@ -21,9 +20,10 @@ struct GuideSheetConfiguration {
         return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    var sampleText: String {
-        if isTracing, let text = traceText { return text }
-        return script.exampleText
+    /// 只在选中字帖时显示描摹文字；不再回退到内置示例字母。
+    var sampleText: String? {
+        guard isTracing, let text = traceText else { return nil }
+        return text
     }
 
     func font(size: CGFloat) -> UIFont {
@@ -81,15 +81,15 @@ enum GuideSheetRenderer {
             let margin = min(config.margin, size.width * 0.12)
             let xHeight = min(max(10, config.xHeight), size.height / 18)
             let rowStep = xHeight * 1.45 + 6
-            let lineColor = UIColor(red: 0.44, green: 0.52, blue: 0.60, alpha: 0.38)
+            let lineColor = UIColor(red: 0.36, green: 0.44, blue: 0.52, alpha: 0.48)
             var baseline = margin + xHeight * 1.6
             while baseline < size.height - margin {
                 drawGroup(ctx, baseline: baseline, xHeight: xHeight,
                           config: config, left: margin, right: size.width - margin,
                           color: lineColor)
-                if config.isTracing && config.showExamples {
-                    drawSample(ctx, config: config, baseline: baseline, xHeight: xHeight,
-                               left: margin, right: size.width - margin)
+                if let text = config.sampleText {
+                    drawSample(ctx, config: config, text: text, baseline: baseline,
+                               xHeight: xHeight, left: margin, right: size.width - margin)
                 }
                 baseline += rowStep
             }
@@ -103,7 +103,7 @@ enum GuideSheetRenderer {
         let margin = max(12, config.margin)
         let xHeight = min(max(14, config.xHeight), (bounds.height - margin * 2) / 12)
         let rowStep = xHeight * 1.45 + 8
-        let lineColor = UIColor(red: 0.61, green: 0.65, blue: 0.70, alpha: 1)
+        let lineColor = UIColor(red: 0.40, green: 0.46, blue: 0.53, alpha: 1)
         let left = margin
         let right = bounds.width - margin
 
@@ -111,24 +111,24 @@ enum GuideSheetRenderer {
         while baseline + xHeight * 0.6 < bounds.height - margin {
             drawGroup(context, baseline: baseline, xHeight: xHeight,
                       config: config, left: left, right: right, color: lineColor)
-            if config.showExamples {
-                drawSample(context, config: config, baseline: baseline, xHeight: xHeight,
-                           left: left, right: right)
+            if let text = config.sampleText {
+                drawSample(context, config: config, text: text, baseline: baseline,
+                           xHeight: xHeight, left: left, right: right)
             }
             baseline += rowStep
         }
     }
 
     private static func drawSample(_ context: CGContext, config: GuideSheetConfiguration,
-                                   baseline: CGFloat, xHeight: CGFloat,
+                                   text: String, baseline: CGFloat, xHeight: CGFloat,
                                    left: CGFloat, right: CGFloat) {
-        let text = NSString(string: config.sampleText)
+        let text = NSString(string: text)
         guard text.length > 0 else { return }
         let available = max(24, right - left - 8)
         let perCharacter = available / CGFloat(text.length)
         let size = min(max(12, xHeight * 1.05), perCharacter * 1.8)
         let color = config.isTracing
-            ? UIColor(red: 0.34, green: 0.40, blue: 0.47, alpha: 0.55)
+            ? UIColor(red: 0.24, green: 0.30, blue: 0.37, alpha: 0.78)
             : UIColor(red: 0.68, green: 0.72, blue: 0.76, alpha: 0.90)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: config.font(size: size), .foregroundColor: color

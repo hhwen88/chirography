@@ -9,13 +9,14 @@ struct GuideSheetView: View {
     @State private var xHeight: Double = 34
     @State private var slant: Double = 8
     @State private var margin: Double = 44
-    @State private var showExamples = true
     @State private var traceText = ""
     @State private var selectedCopybook = ""
     @State private var showLibrary = false
     @State private var preview: UIImage?
     @State private var shareItem: ShareItem?
     @State private var printAlert = false
+
+    private let copybookStoreKey = "chirography.western.copybook"
 
     private var config: GuideSheetConfiguration {
         GuideSheetConfiguration(script: script,
@@ -24,7 +25,6 @@ struct GuideSheetView: View {
                                 margin: CGFloat(margin),
                                 // Latin 引导线纸固定 A4，不再提供 A4 / Letter 切换。
                                 paper: .a4,
-                                showExamples: showExamples,
                                 traceText: traceText)
     }
 
@@ -72,25 +72,17 @@ struct GuideSheetView: View {
                 }
             }
         }
-        .onAppear {
-            script = session.snapshot.westernNib
-            refreshPreview()
-        }
-        .onChange(of: script) { newValue in
-            session.snapshot.westernNib = newValue
-            settings.westernInstrument = newValue.recommendedInstrument
-            refreshPreview()
-        }
+        .onAppear { restoreSelectedCopybook() }
         .onChange(of: xHeight) { _ in refreshPreview() }
         .onChange(of: slant) { _ in refreshPreview() }
         .onChange(of: margin) { _ in refreshPreview() }
-        .onChange(of: showExamples) { _ in refreshPreview() }
         .onChange(of: traceText) { _ in refreshPreview() }
         .sheet(isPresented: $showLibrary) {
             WesternCopybookLibraryView { entry in
                 script = entry.nibStyle
-                traceText = entry.text
-                selectedCopybook = entry.title
+                session.snapshot.westernNib = entry.nibStyle
+                settings.westernInstrument = entry.nibStyle.recommendedInstrument
+                selectCopybook(entry)
                 showLibrary = false
             }
         }
@@ -133,7 +125,13 @@ struct GuideSheetView: View {
     private func styleChip(_ item: NibStyle) -> some View {
         let selected = item == script
         let accent = Color(uiColor: settings.themeColor.uiColor)
-        return Button { script = item } label: {
+        return Button {
+            script = item
+            session.snapshot.westernNib = item
+            settings.westernInstrument = item.recommendedInstrument
+            // 切换书体后自动带出该书体的第一本 Latin 字帖，保持临摹内容一致。
+            selectCopybook(WesternCopybookLibrary.shared.books(style: item).first)
+        } label: {
             Text(item.shortDisplayName)
                 .font(.caption2.weight(selected ? .semibold : .regular))
                 .lineLimit(1)
@@ -189,8 +187,6 @@ struct GuideSheetView: View {
                         .frame(width: 32, alignment: .trailing)
                 }
             }
-
-            Toggle(L("guide.examples"), isOn: $showExamples)
         }
         .font(.subheadline)
         .padding(10)
@@ -240,10 +236,7 @@ struct GuideSheetView: View {
                 .font(.caption2)
                 .lineLimit(1)
             Spacer()
-            Button {
-                traceText = ""
-                selectedCopybook = ""
-            } label: {
+            Button { selectCopybook(nil) } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.caption)
                     .foregroundColor(.secondary)
@@ -256,43 +249,40 @@ struct GuideSheetView: View {
         .cornerRadius(8)
     }
 
+    /// 四个操作放在同一行：开始临摹、PNG、PDF、打印。
     @ViewBuilder
     private var actionButtons: some View {
-        VStack(spacing: 6) {
+        HStack(spacing: 6) {
             NavigationLink {
                 WesternCreationView(showGuide: true, guideConfig: config)
             } label: {
-                HStack {
+                VStack(spacing: 3) {
                     Image(systemName: "pencil.tip")
                     Text(L("guide.startTracing"))
-                        .font(.subheadline.weight(.semibold))
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
-                .padding(.horizontal, 12)
-                .frame(height: 38)
-                .background(Color(uiColor: settings.themeColor.uiColor).opacity(0.15))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Color(uiColor: settings.themeColor.uiColor).opacity(0.16))
+                .foregroundColor(Color(uiColor: settings.themeColor.uiColor))
                 .cornerRadius(9)
             }
             .buttonStyle(.plain)
 
-            HStack(spacing: 6) {
-                Button { exportPNG() } label: {
-                    actionButton(title: L("common.png"), systemImage: "photo")
-                }
-                .buttonStyle(.bordered)
-
-                Button { exportPDF() } label: {
-                    actionButton(title: L("common.pdf"), systemImage: "doc.richtext")
-                }
-                .buttonStyle(.bordered)
-
-                Button { printDocument() } label: {
-                    actionButton(title: L("common.print"), systemImage: "printer")
-                }
-                .buttonStyle(.bordered)
+            Button { exportPNG() } label: {
+                actionButton(title: L("common.png"), systemImage: "photo")
             }
+            .buttonStyle(.bordered)
+
+            Button { exportPDF() } label: {
+                actionButton(title: L("common.pdf"), systemImage: "doc.richtext")
+            }
+            .buttonStyle(.bordered)
+
+            Button { printDocument() } label: {
+                actionButton(title: L("common.print"), systemImage: "printer")
+            }
+            .buttonStyle(.bordered)
         }
     }
 
@@ -301,9 +291,9 @@ struct GuideSheetView: View {
             Image(systemName: systemImage)
             Text(title)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
         }
-        .frame(maxWidth: .infinity, minHeight: 42)
+        .frame(maxWidth: .infinity, minHeight: 44)
         .contentShape(Rectangle())
         .font(.caption2)
     }
@@ -321,24 +311,15 @@ struct GuideSheetView: View {
 
     @ViewBuilder
     private var previewPanel: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Label(L("guide.preview"), systemImage: "doc.text")
-                    .font(.subheadline.weight(.semibold))
-                Spacer()
-                Text("\(script.shortDisplayName) · A4")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
-            }
-
+        VStack(spacing: 6) {
             ZStack {
                 if let preview {
                     Image(uiImage: preview)
                         .resizable()
+                        .interpolation(.high)
                         .scaledToFit()
                         .cornerRadius(3)
-                        .shadow(color: .black.opacity(0.10), radius: 8, y: 3)
+                        .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
                 } else {
                     ProgressView()
                 }
@@ -353,12 +334,46 @@ struct GuideSheetView: View {
         .cornerRadius(14)
     }
 
+    // MARK: - 字帖选择与持久化
+
+    private func restoreSelectedCopybook() {
+        let library = WesternCopybookLibrary.shared
+        if let id = UserDefaults.standard.string(forKey: copybookStoreKey),
+           let book = library.allBooks.first(where: { $0.id == id }) {
+            script = book.nibStyle
+            session.snapshot.westernNib = book.nibStyle
+            settings.westernInstrument = book.nibStyle.recommendedInstrument
+            selectCopybook(book)
+            return
+        }
+        script = session.snapshot.westernNib
+        let fallback = library.books(style: script).first ?? library.allBooks.first
+        selectCopybook(fallback)
+    }
+
+    private func selectCopybook(_ book: WesternCopybookEntry?) {
+        guard let book else {
+            traceText = ""
+            selectedCopybook = ""
+            UserDefaults.standard.removeObject(forKey: copybookStoreKey)
+            refreshPreview()
+            return
+        }
+        traceText = book.text
+        selectedCopybook = book.title
+        UserDefaults.standard.set(book.id, forKey: copybookStoreKey)
+        refreshPreview()
+    }
+
+    // MARK: - 输出
+
     private func refreshPreview() {
-        preview = GuideSheetRenderer.previewImage(config: config, maxWidth: 1600)
+        // 2400pt 逻辑宽度渲染，缩放到屏幕时保持引导线与描摹字锐利。
+        preview = GuideSheetRenderer.previewImage(config: config, maxWidth: 2400)
     }
 
     private func exportPNG() {
-        guard let image = GuideSheetRenderer.previewImage(config: config, maxWidth: 1800),
+        guard let image = GuideSheetRenderer.previewImage(config: config, maxWidth: 2400),
               let data = image.pngData(),
               let url = try? FileSaver.temporaryFile(data: data,
                                                       name: "Chirography-GuideSheet",

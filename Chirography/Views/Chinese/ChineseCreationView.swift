@@ -28,9 +28,16 @@ struct ChineseCreationView: View {
     @State private var saveConfirmation = false
     @State private var signatureName = ""
     @State private var showSignatureQuick = false
+    /// 当前选中的画布叠加层；只有选中后才显示删除按钮，避免落款未选中时出现「×」。
+    @State private var selectedOverlay: OverlayTarget?
     /// 当前字帖库条目索引；-1 表示自定义文本或尚未定位。
     /// 用显式状态跟踪，避免每次靠文本匹配（自定义文本永远匹配不到，按钮会永久禁用）。
     @State private var currentBookIndex: Int = -1
+
+    private enum OverlayTarget {
+        case signature
+        case seal
+    }
 
     private let scorer = TracingScorer.shared
     private let library = CopybookLibrary.shared
@@ -87,6 +94,14 @@ struct ChineseCreationView: View {
                 y: session.snapshot.sealY * canvasSize.height)
     }
 
+    private var showsSignatureDelete: Bool {
+        selectedOverlay == .signature && !session.snapshot.signature.isEmpty
+    }
+
+    private var showsSealDelete: Bool {
+        selectedOverlay == .seal && session.snapshot.sealText.count >= 2
+    }
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -131,6 +146,14 @@ struct ChineseCreationView: View {
                 if session.snapshot.traceStyle == .maobi { session.snapshot.traceStyle = .kai }
             }
             .onChange(of: geometry.size) { newSize in canvasSize = newSize }
+            // 重新落笔即视为取消选中，删除按钮自动收起。
+            .onChange(of: strokes.count) { _ in selectedOverlay = nil }
+            .onChange(of: session.snapshot.signature) { newValue in
+                if newValue.isEmpty && selectedOverlay == .signature { selectedOverlay = nil }
+            }
+            .onChange(of: session.snapshot.sealText) { newValue in
+                if newValue.count < 2 && selectedOverlay == .seal { selectedOverlay = nil }
+            }
             .onChange(of: session.snapshot.traceStyle) { _ in
                 guard isTrace else { return }
                 // 切换书体后，把当前文本重新定位到该书体的字帖；找不到则回到未定位状态。
@@ -404,21 +427,28 @@ struct ChineseCreationView: View {
                         .overlay(border)
                 }
             }
+            .simultaneousGesture(TapGesture().onEnded { selectedOverlay = .signature })
             .gesture(DragGesture(coordinateSpace: .named("canvas"))
                 .onChanged { value in
+                    selectedOverlay = .signature
                     session.snapshot.signatureX = min(1, max(0, value.location.x / max(1, canvasSize.width)))
                     session.snapshot.signatureY = min(1, max(0, value.location.y / max(1, canvasSize.height)))
                 })
 
-            Button { session.snapshot.signature = "" } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: deleteSize))
-                    .foregroundColor(.white)
-                    .shadow(radius: 2)
+            if showsSignatureDelete {
+                Button {
+                    session.snapshot.signature = ""
+                    selectedOverlay = nil
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: deleteSize))
+                        .foregroundColor(.white)
+                        .shadow(radius: 2)
+                }
+                .buttonStyle(.plain)
+                .offset(x: deleteSize * 0.55, y: -deleteSize * 0.55)
+                .accessibilityLabel(L("signature.delete"))
             }
-            .buttonStyle(.plain)
-            .offset(x: deleteSize * 0.55, y: -deleteSize * 0.55)
-            .accessibilityLabel(L("signature.delete"))
         }
         .position(x: signaturePosition.x, y: signaturePosition.y)
     }
@@ -443,21 +473,28 @@ struct ChineseCreationView: View {
                                      : Color(uiColor: InkColor.cinnabar.uiColor))
             }
             .frame(width: sealSize, height: sealSize)
+            .simultaneousGesture(TapGesture().onEnded { selectedOverlay = .seal })
             .gesture(DragGesture(coordinateSpace: .named("canvas"))
                 .onChanged { value in
+                    selectedOverlay = .seal
                     session.snapshot.sealX = min(1, max(0, value.location.x / max(1, canvasSize.width)))
                     session.snapshot.sealY = min(1, max(0, value.location.y / max(1, canvasSize.height)))
                 })
 
-            Button { session.snapshot.sealText = "" } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: deleteSize))
-                    .foregroundColor(.white)
-                    .shadow(radius: 2)
+            if showsSealDelete {
+                Button {
+                    session.snapshot.sealText = ""
+                    selectedOverlay = nil
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: deleteSize))
+                        .foregroundColor(.white)
+                        .shadow(radius: 2)
+                }
+                .buttonStyle(.plain)
+                .offset(x: deleteSize * 0.55, y: -deleteSize * 0.55)
+                .accessibilityLabel(L("seal.delete"))
             }
-            .buttonStyle(.plain)
-            .offset(x: deleteSize * 0.55, y: -deleteSize * 0.55)
-            .accessibilityLabel(L("seal.delete"))
         }
         .position(x: sealPosition.x, y: sealPosition.y)
     }

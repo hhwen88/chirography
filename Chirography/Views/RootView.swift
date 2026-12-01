@@ -4,7 +4,8 @@ import SwiftUI
 struct RootView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var settings: SettingsManager
-    @State private var selection = 0
+    // 语言切换会重建 RootView；用 SceneStorage 保留当前 Tab，避免被踢回首页。
+    @SceneStorage("chirography.selectedTab") private var selection = 0
 
     var body: some View {
         TabView(selection: $selection) {
