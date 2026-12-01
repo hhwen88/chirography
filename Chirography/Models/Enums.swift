@@ -43,54 +43,166 @@ enum InkColor: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// 汉字书法纸张：按毛笔书写对吸墨性、晕染和笔锋表现的要求分类。
+/// 旧版 rice / antique / dark 仍可解码，但不在选项中显示，启动时自动归位。
 enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
-    case rice
-    case antique
-    case dark
+    case shengXuan
+    case shuXuan
+    case banShengShu
+    case maobian
+    case yuanshu
+    case gaoli
+    case card
+    case ink
+
+    // 旧数据兼容，不出现在选择器中。
+    case legacyRice = "rice"
+    case legacyAntique = "antique"
+    case legacyDark = "dark"
+
+    static var allCases: [ChinesePaper] {
+        [.shengXuan, .shuXuan, .banShengShu, .maobian, .yuanshu, .gaoli, .card, .ink]
+    }
 
     var id: String { rawValue }
 
+    var normalized: ChinesePaper {
+        switch self {
+        case .legacyRice: return .banShengShu
+        case .legacyAntique: return .maobian
+        case .legacyDark: return .ink
+        default: return self
+        }
+    }
+
+    init(_ texture: PaperTexture) {
+        switch texture {
+        case .rice, .cream: self = .banShengShu
+        case .antique: self = .maobian
+        case .gray: self = .card
+        case .ink: self = .ink
+        }
+    }
+
     var displayName: String {
         switch self {
-        case .rice: return L("chinese.paper.rice")
-        case .antique: return L("chinese.paper.antique")
-        case .dark: return L("chinese.paper.dark")
+        case .shengXuan: return L("chinese.paper.shengXuan")
+        case .shuXuan: return L("chinese.paper.shuXuan")
+        case .banShengShu, .legacyRice: return L("chinese.paper.banShengShu")
+        case .maobian, .legacyAntique: return L("chinese.paper.maobian")
+        case .yuanshu: return L("chinese.paper.yuanshu")
+        case .gaoli: return L("chinese.paper.gaoli")
+        case .card: return L("chinese.paper.card")
+        case .ink, .legacyDark: return L("chinese.paper.ink")
+        }
+    }
+
+    var paperDescription: String {
+        switch self {
+        case .shengXuan: return L("chinese.paper.desc.shengXuan")
+        case .shuXuan: return L("chinese.paper.desc.shuXuan")
+        case .banShengShu, .legacyRice: return L("chinese.paper.desc.banShengShu")
+        case .maobian, .legacyAntique: return L("chinese.paper.desc.maobian")
+        case .yuanshu: return L("chinese.paper.desc.yuanshu")
+        case .gaoli: return L("chinese.paper.desc.gaoli")
+        case .card: return L("chinese.paper.desc.card")
+        case .ink, .legacyDark: return L("chinese.paper.desc.ink")
         }
     }
 
     var uiColor: UIColor {
         switch self {
-        case .rice: return UIColor(red: 250/255, green: 247/255, blue: 242/255, alpha: 1)
-        case .antique: return UIColor(red: 243/255, green: 233/255, blue: 210/255, alpha: 1)
-        case .dark: return UIColor(red: 0.11, green: 0.12, blue: 0.13, alpha: 1)
+        case .shengXuan: return UIColor(red: 250/255, green: 248/255, blue: 243/255, alpha: 1)
+        case .shuXuan: return UIColor(red: 251/255, green: 249/255, blue: 241/255, alpha: 1)
+        case .banShengShu, .legacyRice:
+            return UIColor(red: 250/255, green: 247/255, blue: 240/255, alpha: 1)
+        case .maobian, .legacyAntique:
+            return UIColor(red: 238/255, green: 224/255, blue: 191/255, alpha: 1)
+        case .yuanshu: return UIColor(red: 243/255, green: 231/255, blue: 203/255, alpha: 1)
+        case .gaoli: return UIColor(red: 245/255, green: 240/255, blue: 225/255, alpha: 1)
+        case .card: return UIColor(red: 246/255, green: 246/255, blue: 244/255, alpha: 1)
+        case .ink, .legacyDark: return UIColor(red: 0.11, green: 0.12, blue: 0.13, alpha: 1)
         }
     }
 
+    /// 映射到现有渲染色板，避免改动渲染管线。
+    var texture: PaperTexture {
+        switch self {
+        case .shengXuan, .shuXuan, .banShengShu, .legacyRice: return .rice
+        case .maobian, .legacyAntique, .gaoli: return .antique
+        case .yuanshu: return .cream
+        case .card: return .gray
+        case .ink, .legacyDark: return .ink
+        }
+    }
+
+    var isDark: Bool { self == .ink || self == .legacyDark }
+
     var ink: UIColor {
-        self == .dark ? UIColor(red: 0.90, green: 0.89, blue: 0.84, alpha: 1) : InkColor.black.uiColor
+        isDark ? UIColor(red: 0.90, green: 0.89, blue: 0.84, alpha: 1) : InkColor.black.uiColor
     }
 }
 
+/// 拉丁书法纸张：按平尖笔/点尖笔对边缘清晰度、防洇和透背的要求分类。
+/// 旧版 pure / cream / gray 仍可解码，但不在选项中显示，启动时自动归位。
 enum WesternPaper: String, CaseIterable, Identifiable, Codable {
-    case pure
-    case cream
-    case gray
+    case cotton
+    case parchment
+    case tracing
+    case watercolor
+    case marker
+    case card
+
+    // 旧数据兼容，不出现在选择器中。
+    case legacyPure = "pure"
+    case legacyCream = "cream"
+    case legacyGray = "gray"
+
+    static var allCases: [WesternPaper] {
+        [.cotton, .parchment, .tracing, .watercolor, .marker, .card]
+    }
 
     var id: String { rawValue }
 
+    var normalized: WesternPaper {
+        switch self {
+        case .legacyPure, .legacyCream: return .cotton
+        case .legacyGray: return .marker
+        default: return self
+        }
+    }
+
     var displayName: String {
         switch self {
-        case .pure: return L("western.bg.pure")
-        case .cream: return L("western.bg.cream")
-        case .gray: return L("western.bg.gray")
+        case .cotton, .legacyPure, .legacyCream: return L("western.paper.cotton")
+        case .parchment: return L("western.paper.parchment")
+        case .tracing: return L("western.paper.tracing")
+        case .watercolor: return L("western.paper.watercolor")
+        case .marker, .legacyGray: return L("western.paper.marker")
+        case .card: return L("western.paper.card")
+        }
+    }
+
+    var paperDescription: String {
+        switch self {
+        case .cotton, .legacyPure, .legacyCream: return L("western.paper.desc.cotton")
+        case .parchment: return L("western.paper.desc.parchment")
+        case .tracing: return L("western.paper.desc.tracing")
+        case .watercolor: return L("western.paper.desc.watercolor")
+        case .marker, .legacyGray: return L("western.paper.desc.marker")
+        case .card: return L("western.paper.desc.card")
         }
     }
 
     var uiColor: UIColor {
         switch self {
-        case .pure: return .white
-        case .cream: return UIColor(red: 250/255, green: 245/255, blue: 232/255, alpha: 1)
-        case .gray: return UIColor(red: 0.94, green: 0.95, blue: 0.96, alpha: 1)
+        case .cotton, .legacyPure: return UIColor(red: 252/255, green: 250/255, blue: 245/255, alpha: 1)
+        case .legacyCream: return UIColor(red: 250/255, green: 245/255, blue: 232/255, alpha: 1)
+        case .parchment: return UIColor(red: 247/255, green: 238/255, blue: 218/255, alpha: 1)
+        case .tracing: return UIColor(red: 238/255, green: 242/255, blue: 244/255, alpha: 1)
+        case .watercolor: return UIColor(red: 245/255, green: 242/255, blue: 233/255, alpha: 1)
+        case .marker, .legacyGray: return UIColor(red: 250/255, green: 250/255, blue: 248/255, alpha: 1)
+        case .card: return UIColor(red: 246/255, green: 246/255, blue: 243/255, alpha: 1)
         }
     }
 }

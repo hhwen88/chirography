@@ -25,6 +25,7 @@ struct GuideSheetView: View {
                                 margin: CGFloat(margin),
                                 // Latin 引导线纸固定 A4，不再提供 A4 / Letter 切换。
                                 paper: .a4,
+                                paperColor: session.snapshot.westernPaper.uiColor,
                                 traceText: traceText)
     }
 
@@ -54,7 +55,7 @@ struct GuideSheetView: View {
             }
             .padding(12)
         }
-        .background(Color(uiColor: settings.paperTexture.uiColor.withAlphaComponent(0.22)))
+        .background(Color(uiColor: session.snapshot.westernPaper.uiColor.withAlphaComponent(0.22)))
         // 左上角不显示「引导线纸生成」，只保留笔具菜单。
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
@@ -77,6 +78,7 @@ struct GuideSheetView: View {
         .onChange(of: slant) { _ in refreshPreview() }
         .onChange(of: margin) { _ in refreshPreview() }
         .onChange(of: traceText) { _ in refreshPreview() }
+        .onChange(of: session.snapshot.westernPaper) { _ in refreshPreview() }
         .sheet(isPresented: $showLibrary) {
             WesternCopybookLibraryView { entry in
                 script = entry.nibStyle

@@ -7,6 +7,8 @@ struct GuideSheetConfiguration {
     var slantDegrees: CGFloat
     var margin: CGFloat
     var paper: PaperSize
+    /// 预览/导出使用的纸张底色，跟随 WesternPaper。
+    var paperColor: UIColor = .white
     /// 从 Latin 字帖库选中的描摹文本；有值时引导线与导出都显示它。
     var traceText: String? = nil
 
@@ -97,7 +99,7 @@ enum GuideSheetRenderer {
     }
 
     private static func drawPage(_ context: CGContext, bounds: CGRect, config: GuideSheetConfiguration) {
-        UIColor.white.setFill()
+        config.paperColor.setFill()
         context.fill(bounds)
 
         let margin = max(12, config.margin)

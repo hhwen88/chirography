@@ -339,3 +339,35 @@
 "settings.legal.tip" = "所有文档均随 App 内置，可离线阅读。";
 "contact.body" = "App：%@ %@\nSystem：%@";
 
+// === 中西文专业纸张 ===
+"chinese.paper.title" = "汉字纸张";
+"chinese.paper.shengXuan" = "生宣";
+"chinese.paper.shuXuan" = "熟宣";
+"chinese.paper.banShengShu" = "半生熟宣";
+"chinese.paper.maobian" = "毛边纸";
+"chinese.paper.yuanshu" = "元书纸";
+"chinese.paper.gaoli" = "高丽纸";
+"chinese.paper.card" = "卡纸与硬卡";
+"chinese.paper.ink" = "深色纸";
+"chinese.paper.desc.shengXuan" = "吸水极强，墨色晕染丰富，适合行草与飞白效果。";
+"chinese.paper.desc.shuXuan" = "不吸墨、不晕染，线条边缘清晰，适合小楷与工笔。";
+"chinese.paper.desc.banShengShu" = "适度晕染又易控制，初学楷书、隶书与篆书首选。";
+"chinese.paper.desc.maobian" = "竹浆微黄，吸墨适中，价格亲民的日常练习首选。";
+"chinese.paper.desc.yuanshu" = "竹纸厚韧，表面平滑，吸墨适中，适合长期练习。";
+"chinese.paper.desc.gaoli" = "纤维长、拉力强，不易被笔锋划破，适合大字与大幅创作。";
+"chinese.paper.desc.card" = "表面光滑，适合小幅硬笔书法或软笔小品。";
+"chinese.paper.desc.ink" = "深色纸配浅色墨，反差强烈，适合特殊创作。";
+"western.paper.title" = "拉丁纸张";
+"western.paper.cotton" = "棉浆纸";
+"western.paper.parchment" = "羊皮纸";
+"western.paper.tracing" = "描图纸";
+"western.paper.watercolor" = "水彩纸";
+"western.paper.marker" = "Marker 纸";
+"western.paper.card" = "高克重卡纸";
+"western.paper.desc.cotton" = "100% 棉浆，纹理适中，不刮笔尖、防洇墨，墨色饱满。";
+"western.paper.desc.parchment" = "表面平滑，墨水附着极佳，适合正式证书与高级作品。";
+"western.paper.desc.tracing" = "半透明，适合起草稿、描摹字母结构与叠层创作。";
+"western.paper.desc.watercolor" = "纸厚且纹理丰富，适合混合媒介书法与特殊效果。";
+"western.paper.desc.marker" = "光滑防渗透，使用酒精墨水也不易洇开。";
+"western.paper.desc.card" = "100g 以上平滑卡纸，不刮笔尖，初学者练习硬笔英文书法首选。";
+

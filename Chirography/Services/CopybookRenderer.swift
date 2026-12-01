@@ -8,7 +8,7 @@ struct CopybookConfiguration {
     var paper: PaperSize
     var traceAlpha: CGFloat
     var style: CalligraphyStyle
-    var texture: PaperTexture
+    var texture: ChinesePaper
 
     /// 文本上限 500 字。
     static let maxCharacters = 500
@@ -16,7 +16,7 @@ struct CopybookConfiguration {
     static let `default` = CopybookConfiguration(
         text: "永和九年岁在癸丑暮春之初",
         grid: .tian, cols: 5, paper: .a4, traceAlpha: 0.28,
-        style: .kai, texture: .rice
+        style: .kai, texture: .banShengShu
     )
 
     var characters: [String] {

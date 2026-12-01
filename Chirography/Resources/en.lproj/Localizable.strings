@@ -339,3 +339,35 @@
 "settings.legal.tip" = "All documents are bundled with the app and available offline.";
 "contact.body" = "App: %@ %@\nSystem: %@";
 
+// === Professional paper families ===
+"chinese.paper.title" = "Chinese paper";
+"chinese.paper.shengXuan" = "Raw Xuan";
+"chinese.paper.shuXuan" = "Sized Xuan";
+"chinese.paper.banShengShu" = "Semi-sized Xuan";
+"chinese.paper.maobian" = "Maobian paper";
+"chinese.paper.yuanshu" = "Yuanshu paper";
+"chinese.paper.gaoli" = "Korean paper";
+"chinese.paper.card" = "Card stock";
+"chinese.paper.ink" = "Dark paper";
+"chinese.paper.desc.shengXuan" = "Highly absorbent with rich ink bloom; ideal for running and cursive scripts and dry-brush effects.";
+"chinese.paper.desc.shuXuan" = "Sized and non-absorbent, keeping edges crisp for small regular script and fine-line work.";
+"chinese.paper.desc.banShengShu" = "Balanced absorption and control; the best all-round choice for regular, clerical and seal scripts.";
+"chinese.paper.desc.maobian" = "Light yellow bamboo paper with moderate absorption; the everyday practice essential.";
+"chinese.paper.desc.yuanshu" = "Thicker, tough bamboo paper with a smooth surface and moderate absorption for long-term practice.";
+"chinese.paper.desc.gaoli" = "Long-fibre, high-tensile Korean paper that resists brush damage; suited to large characters and big works.";
+"chinese.paper.desc.card" = "Smooth surface for small hard-pen pieces and compact soft-brush works.";
+"chinese.paper.desc.ink" = "Dark paper with light ink for high-contrast experimental works.";
+"western.paper.title" = "Latin paper";
+"western.paper.cotton" = "Cotton paper";
+"western.paper.parchment" = "Parchment";
+"western.paper.tracing" = "Tracing paper";
+"western.paper.watercolor" = "Watercolor paper";
+"western.paper.marker" = "Marker paper";
+"western.paper.card" = "Heavyweight card";
+"western.paper.desc.cotton" = "100% cotton with a balanced tooth: resists nibs, prevents feathering and keeps ink rich.";
+"western.paper.desc.parchment" = "Smooth surface with excellent ink adhesion; made for formal certificates and premium pieces.";
+"western.paper.desc.tracing" = "Translucent paper for drafts, letterform tracing and layered compositions.";
+"western.paper.desc.watercolor" = "Thick, textured paper for mixed-media lettering and special effects.";
+"western.paper.desc.marker" = "Smooth, bleed-resistant surface that also handles alcohol inks without feathering.";
+"western.paper.desc.card" = "Smooth 100gsm+ card stock: inexpensive and kind to nibs, ideal for beginner practice.";
+

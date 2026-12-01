@@ -6,7 +6,7 @@ struct ChineseCreationView: View {
     var initialText: String = ""
     var isTrace: Bool = false
     var traceStyle: CalligraphyStyle = .kai
-    var traceTexture: PaperTexture = .rice
+    var traceTexture: ChinesePaper = .banShengShu
     var traceGrid: GridStyle = .tian
     var traceAlpha: CGFloat = 0.28
     /// 从字帖带入的列数，决定描红网格排布；1 列时单字大格居中。
@@ -82,7 +82,7 @@ struct ChineseCreationView: View {
         Array(activeTraceText.filter { !$0.isWhitespace }.prefix(30)).map { String($0) }
     }
 
-    private var paperColor: UIColor { settings.paperTexture.uiColor }
+    private var paperColor: UIColor { settings.chinesePaper.uiColor }
 
     private var signaturePosition: CGPoint {
         CGPoint(x: session.snapshot.signatureX * canvasSize.width,
@@ -138,7 +138,7 @@ struct ChineseCreationView: View {
                     session.snapshot.traceStyle = traceStyle
                     session.snapshot.traceGrid = traceGrid
                     session.snapshot.traceAlpha = Double(traceAlpha)
-                    settings.paperTexture = traceTexture
+                    settings.chinesePaper = traceTexture
                     // 定位当前字帖在库中的位置，让上一组/下一组立即可用。
                     if currentBookIndex < 0 { currentBookIndex = bookIndex(for: activeTraceText) }
                 }
@@ -194,11 +194,14 @@ struct ChineseCreationView: View {
                                 Text(color.displayName).tag(color)
                             }
                         }
-                        Picker(L("create.bg"), selection: $settings.paperTexture) {
-                            ForEach(PaperTexture.allCases) { item in
+                        Picker(L("chinese.paper.title"), selection: $settings.chinesePaper) {
+                            ForEach(ChinesePaper.allCases) { item in
                                 Text(item.displayName).tag(item)
                             }
                         }
+                        Text(settings.chinesePaper.paperDescription)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
                         Picker(L("create.frame"), selection: $session.snapshot.chineseFrame) {
                             ForEach(ChineseFrame.allCases) { item in
                                 Text(item.displayName).tag(item)
@@ -369,7 +372,7 @@ struct ChineseCreationView: View {
                 // 外圈绫绢/织锦/木框：用带 padding 的描边填充，中心镂空。
                 if frame == .mat || frame == .scroll {
                     RoundedRectangle(cornerRadius: frame == .scroll ? 10 : 2)
-                        .stroke(Color(uiColor: mat.silkColor).opacity(settings.paperTexture == .ink ? 0.65 : 0.95),
+                        .stroke(Color(uiColor: mat.silkColor).opacity(settings.chinesePaper.isDark ? 0.65 : 0.95),
                                 lineWidth: max(4, inset * 0.55))
                         .padding(inset * 0.28)
                     // 内层卡纸窄边（浅色），仅描边不填充。
@@ -393,7 +396,7 @@ struct ChineseCreationView: View {
     }
 
     private var frameStrokeColor: Color {
-        settings.paperTexture == .ink
+        settings.chinesePaper.isDark
             ? Color.white.opacity(0.55)
             : Color(uiColor: UIColor(red: 0.55, green: 0.42, blue: 0.30, alpha: 1))
     }

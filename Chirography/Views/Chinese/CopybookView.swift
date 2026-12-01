@@ -19,7 +19,7 @@ struct CopybookView: View {
                               paper: settings.paperSize,
                               traceAlpha: CGFloat(session.snapshot.copyTraceAlpha),
                               style: session.snapshot.copyStyle,
-                              texture: settings.paperTexture)
+                              texture: settings.chinesePaper)
     }
 
     var body: some View {
@@ -49,7 +49,7 @@ struct CopybookView: View {
             }
             .padding(12)
         }
-        .background(Color(uiColor: settings.paperTexture.uiColor.withAlphaComponent(0.35)))
+        .background(Color(uiColor: settings.chinesePaper.uiColor.withAlphaComponent(0.35)))
         .navigationTitle(L("tab.copybook"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -75,7 +75,7 @@ struct CopybookView: View {
         .onChange(of: session.snapshot.copyCols) { _ in refreshPreview() }
         .onChange(of: session.snapshot.copyTraceAlpha) { _ in refreshPreview() }
         .onChange(of: session.snapshot.copyStyle) { _ in refreshPreview() }
-        .onChange(of: settings.paperTexture) { _ in refreshPreview() }
+        .onChange(of: settings.chinesePaper) { _ in refreshPreview() }
         .onChange(of: settings.paperSize) { _ in refreshPreview() }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .sheet(isPresented: $showLibrary) {
@@ -130,8 +130,8 @@ struct CopybookView: View {
                 Divider()
                     .frame(height: 26)
 
-                Picker(L("paper.title"), selection: $settings.paperTexture) {
-                    ForEach(PaperTexture.allCases) { item in
+                Picker(L("chinese.paper.title"), selection: $settings.chinesePaper) {
+                    ForEach(ChinesePaper.allCases) { item in
                         Text(item.displayName).tag(item)
                     }
                 }

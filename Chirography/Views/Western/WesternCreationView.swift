@@ -26,6 +26,7 @@ struct WesternCreationView: View {
     private var effectiveGuideConfig: GuideSheetConfiguration {
         var config = guideConfig
         config.script = session.snapshot.westernNib
+        config.paperColor = session.snapshot.westernPaper.uiColor
         return config
     }
 
@@ -75,11 +76,14 @@ struct WesternCreationView: View {
                     .onChange(of: session.snapshot.westernNib) { newValue in
                         settings.westernInstrument = newValue.recommendedInstrument
                     }
-                    Picker(L("create.bg"), selection: $session.snapshot.westernPaper) {
+                    Picker(L("western.paper.title"), selection: $session.snapshot.westernPaper) {
                         ForEach(WesternPaper.allCases) { item in
                             Text(item.displayName).tag(item)
                         }
                     }
+                    Text(session.snapshot.westernPaper.paperDescription)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                     Picker(L("create.frame"), selection: $session.snapshot.westernFrame) {
                         ForEach(WesternFrame.allCases) { item in
                             Text(item.displayName).tag(item)

@@ -303,7 +303,7 @@ struct SingleCharacterCopybookSheet: View {
         let text = String(repeating: character, count: 40)
         return CopybookConfiguration(text: text, grid: .tian, cols: cols,
                                      paper: .a4, traceAlpha: 0.28,
-                                     style: style, texture: .rice)
+                                     style: style, texture: .banShengShu)
     }
 
     var body: some View {

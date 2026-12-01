@@ -125,9 +125,16 @@ final class SettingsManager: ObservableObject {
         didSet { UserDefaults.standard.set(sensitivity, forKey: "chirography.sensitivity") }
     }
 
-    @Published var paperTexture: PaperTexture {
-        didSet { UserDefaults.standard.set(paperTexture.rawValue, forKey: "chirography.texture") }
+    /// 汉字书法纸张：生宣/熟宣/半生熟宣/毛边纸/元书纸/高丽纸/卡纸/深色纸。
+    @Published var chinesePaper: ChinesePaper {
+        didSet {
+            UserDefaults.standard.set(chinesePaper.rawValue, forKey: "chirography.chinese.paper")
+            UserDefaults.standard.set(chinesePaper.texture.rawValue, forKey: "chirography.texture")
+        }
     }
+
+    /// 兼容渲染层的通用色板；由 chinesePaper 推导，不再单独存储。
+    var paperTexture: PaperTexture { chinesePaper.texture }
 
     @Published var themeColor: AppThemeColor {
         didSet { UserDefaults.standard.set(themeColor.rawValue, forKey: "chirography.theme") }
@@ -152,7 +159,13 @@ final class SettingsManager: ObservableObject {
         self.exportFormat = ExportFormat(rawValue: d.string(forKey: "chirography.export") ?? "") ?? .png
         let stored = d.double(forKey: "chirography.sensitivity")
         self.sensitivity = d.object(forKey: "chirography.sensitivity") == nil ? 1.0 : stored
-        self.paperTexture = PaperTexture(rawValue: d.string(forKey: "chirography.texture") ?? "") ?? .rice
+        let legacyTexture = PaperTexture(rawValue: d.string(forKey: "chirography.texture") ?? "") ?? .rice
+        if let raw = d.string(forKey: "chirography.chinese.paper"),
+           let stored = ChinesePaper(rawValue: raw) {
+            self.chinesePaper = stored.normalized
+        } else {
+            self.chinesePaper = ChinesePaper(legacyTexture)
+        }
         self.themeColor = AppThemeColor(rawValue: d.string(forKey: "chirography.theme") ?? "") ?? .cinnabar
         self.biometricsEnabled = d.object(forKey: "chirography.biometrics") == nil
             ? false : d.bool(forKey: "chirography.biometrics")
@@ -191,11 +204,18 @@ struct SessionSnapshot: Codable {
     var sealStyle: SealStyle = .zhuWen
 
     var westernNib: NibStyle = .italic
-    var westernPaper: WesternPaper = .pure
+    var westernPaper: WesternPaper = .cotton
     var westernFrame: WesternFrame = .thin
     var westernExportSize: ExportCanvasSize = .original
     var westernKeepGuides: Bool = false
     var westernShowGuides: Bool = true
+
+    /// 旧快照里的 pure / cream / gray 自动归位到专业纸种。
+    func normalizedForCurrentSchema() -> SessionSnapshot {
+        var copy = self
+        copy.westernPaper = westernPaper.normalized
+        return copy
+    }
 }
 
 final class SessionState: ObservableObject {
@@ -210,7 +230,7 @@ final class SessionState: ObservableObject {
         let defaults = UserDefaults.standard
         if let data = defaults.data(forKey: "chirography.session.v1"),
            let decoded = try? JSONDecoder().decode(SessionSnapshot.self, from: data) {
-            self.snapshot = decoded
+            self.snapshot = decoded.normalizedForCurrentSchema()
         } else {
             self.snapshot = SessionSnapshot()
         }

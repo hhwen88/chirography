@@ -124,6 +124,7 @@ struct SettingsView: View {
     @EnvironmentObject private var language: LanguageManager
     @EnvironmentObject private var settings: SettingsManager
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var session: SessionState
     @State private var authMessage = ""
     @State private var showAuthAlert = false
 
@@ -316,15 +317,24 @@ struct SettingsView: View {
         .buttonStyle(.plain)
     }
 
+    @ViewBuilder
     private var paperMenu: some View {
+        if appState.line == .western {
+            westernPaperMenu
+        } else {
+            chinesePaperMenu
+        }
+    }
+
+    private var chinesePaperMenu: some View {
         Menu {
-            ForEach(PaperTexture.allCases) { item in
+            ForEach(ChinesePaper.allCases) { item in
                 Button {
-                    settings.paperTexture = item
+                    settings.chinesePaper = item
                 } label: {
                     HStack {
                         Text(item.displayName)
-                        if item == settings.paperTexture {
+                        if item == settings.chinesePaper {
                             Spacer(minLength: 12)
                             Image(systemName: "checkmark")
                         }
@@ -332,9 +342,43 @@ struct SettingsView: View {
                 }
             }
         } label: {
-            settingsRow(icon: "doc.text", color: .brown, title: L("settings.paper")) {
+            settingsRow(icon: "doc.text", color: .brown,
+                        title: L("chinese.paper.title"),
+                        subtitle: settings.chinesePaper.paperDescription) {
                 HStack(spacing: 4) {
-                    Text(settings.paperTexture.displayName)
+                    Text(settings.chinesePaper.displayName)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var westernPaperMenu: some View {
+        Menu {
+            ForEach(WesternPaper.allCases) { item in
+                Button {
+                    session.snapshot.westernPaper = item
+                } label: {
+                    HStack {
+                        Text(item.displayName)
+                        if item == session.snapshot.westernPaper {
+                            Spacer(minLength: 12)
+                            Image(systemName: "checkmark")
+                        }
+                    }
+                }
+            }
+        } label: {
+            settingsRow(icon: "doc.text", color: .brown,
+                        title: L("western.paper.title"),
+                        subtitle: session.snapshot.westernPaper.paperDescription) {
+                HStack(spacing: 4) {
+                    Text(session.snapshot.westernPaper.displayName)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     Image(systemName: "chevron.up.chevron.down")
