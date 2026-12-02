@@ -111,7 +111,8 @@ struct ChineseCreationView: View {
                               baseWidth: settings.instrument.baseWidth,
                               sensitivity: CGFloat(settings.sensitivity),
                               paperColor: paperColor,
-                              paperGrain: settings.chinesePaper.grain)
+                              paperGrain: settings.chinesePaper.grain,
+                              inkAbsorption: settings.chinesePaper.inkAbsorption)
 
                 if isTrace && !traceCharacters.isEmpty {
                     traceOverlay
@@ -269,7 +270,7 @@ struct ChineseCreationView: View {
 
     private var toolbar: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 10) {
+            HStack(spacing: 6) {
                 Button { undo() } label: {
                     Image(systemName: "arrow.uturn.backward")
                 }
@@ -287,8 +288,14 @@ struct ChineseCreationView: View {
 
                 if isTrace {
                     Button { evaluateTrace() } label: {
-                        Label(L("trace.score"), systemImage: "star.fill")
-                            .fixedSize(horizontal: true, vertical: false)
+                        Label {
+                            Text(L("trace.score"))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        } icon: {
+                            Image(systemName: "star.fill")
+                        }
+                        .labelStyle(.titleAndIcon)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(strokes.isEmpty)
@@ -298,7 +305,14 @@ struct ChineseCreationView: View {
                     saveToGallery()
                     saveConfirmation = true
                 } label: {
-                    Label(L("common.save"), systemImage: "square.and.arrow.down")
+                    Label {
+                        Text(L("common.save"))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    } icon: {
+                        Image(systemName: "square.and.arrow.down")
+                    }
+                    .labelStyle(.titleAndIcon)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Color(uiColor: settings.themeColor.uiColor))
@@ -308,7 +322,7 @@ struct ChineseCreationView: View {
                 }
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(.regularMaterial)
     }
@@ -697,7 +711,8 @@ struct ChineseCreationView: View {
     private func artwork() -> UIImage? {
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
         let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor,
-                                       grain: settings.chinesePaper.grain)
+                                       grain: settings.chinesePaper.grain,
+                                       absorption: settings.chinesePaper.inkAbsorption)
         var options = ArtworkOptions.chinese(paper: paperColor,
                                              frame: session.snapshot.chineseFrame,
                                              material: session.snapshot.chineseFrame == .none

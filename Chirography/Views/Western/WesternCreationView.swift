@@ -48,6 +48,7 @@ struct WesternCreationView: View {
                               sensitivity: CGFloat(settings.sensitivity),
                               paperColor: paperColor,
                               paperGrain: session.snapshot.westernPaper.grain,
+                              inkAbsorption: session.snapshot.westernPaper.inkAbsorption,
                               guideImage: guideImage)
 
                 frameOverlay
@@ -95,36 +96,10 @@ struct WesternCreationView: View {
                     Image(systemName: "paintbrush")
                 }
             }
-
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button { undo() } label: {
-                    Label(L("common.undo"), systemImage: "arrow.uturn.backward")
-                }
-                .disabled(strokes.isEmpty)
-
-                Button { redo() } label: {
-                    Label(L("common.redo"), systemImage: "arrow.uturn.forward")
-                }
-                .disabled(redoStrokes.isEmpty)
-
-                Button { clearCanvas() } label: {
-                    Label(L("common.clear"), systemImage: "trash")
-                }
-                .disabled(strokes.isEmpty)
-
-                Button {
-                    saveToGallery()
-                    saveConfirmation = true
-                } label: {
-                    Label(L("common.save"), systemImage: "square.and.arrow.down")
-                }
-                .tint(Color(uiColor: settings.themeColor.uiColor))
-
-                Button { showingExportSheet = true } label: {
-                    Label(L("common.share"), systemImage: "square.and.arrow.up")
-                }
-            }
         }
+        // 与中文创作页一致，改用自定义底栏：系统 bottomBar 在窄屏上会把 5 个带文字的
+        // ToolbarItem 挤到屏幕外，导致右侧按钮文字不可见。
+        .safeAreaInset(edge: .bottom) { bottomToolbar }
         .sheet(isPresented: $showingExportSheet) { exportSheet }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .alert(L("create.saved"), isPresented: $saveConfirmation) {
@@ -150,6 +125,57 @@ struct WesternCreationView: View {
             }
             .padding(inset)
         }
+    }
+
+    /// 五个操作等宽排布，图标在上文字在下；文字使用 caption2 + 缩放，
+    /// 保证在 iPhone SE 等窄屏上也不会被挤出屏幕。
+    private var bottomToolbar: some View {
+        HStack(spacing: 4) {
+            toolbarButton(title: L("common.undo"),
+                          systemImage: "arrow.uturn.backward",
+                          isDisabled: strokes.isEmpty) { undo() }
+            toolbarButton(title: L("common.redo"),
+                          systemImage: "arrow.uturn.forward",
+                          isDisabled: redoStrokes.isEmpty) { redo() }
+            toolbarButton(title: L("common.clear"),
+                          systemImage: "trash",
+                          isDisabled: strokes.isEmpty) { clearCanvas() }
+            toolbarButton(title: L("common.save"),
+                          systemImage: "square.and.arrow.down",
+                          isTinted: true) {
+                saveToGallery()
+                saveConfirmation = true
+            }
+            toolbarButton(title: L("common.share"),
+                          systemImage: "square.and.arrow.up") { showingExportSheet = true }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 8)
+        .background(.regularMaterial)
+    }
+
+    private func toolbarButton(title: String, systemImage: String,
+                               isDisabled: Bool = false, isTinted: Bool = false,
+                               action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 2) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 17))
+                Text(title)
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isDisabled)
+        .opacity(isDisabled ? 0.4 : 1)
+        .foregroundColor(isTinted
+                         ? Color(uiColor: settings.themeColor.uiColor)
+                         : Color.primary)
+        .accessibilityLabel(title)
     }
 
     private var exportSheet: some View {
@@ -181,7 +207,8 @@ struct WesternCreationView: View {
     private func artwork() -> UIImage? {
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
         let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor,
-                                       grain: session.snapshot.westernPaper.grain)
+                                       grain: session.snapshot.westernPaper.grain,
+                                       absorption: session.snapshot.westernPaper.inkAbsorption)
         let options = ArtworkOptions.western(paper: paperColor,
                                              frame: session.snapshot.westernFrame,
                                              target: session.snapshot.westernExportSize.targetSize,

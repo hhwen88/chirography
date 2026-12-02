@@ -151,6 +151,20 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
         case .ink, .legacyDark: return .dark
         }
     }
+
+    /// 吸墨强度 0...1：决定墨迹洇渗范围与边缘浓淡，生宣洇、熟宣和卡纸不洇。
+    var inkAbsorption: CGFloat {
+        switch self {
+        case .shengXuan: return 0.95
+        case .banShengShu, .legacyRice: return 0.62
+        case .shuXuan: return 0.30
+        case .maobian, .legacyAntique: return 0.48
+        case .yuanshu: return 0.40
+        case .gaoli: return 0.55
+        case .card: return 0.08
+        case .ink, .legacyDark: return 0.12
+        }
+    }
 }
 
 /// 拉丁书法纸张：按平尖笔/点尖笔对边缘清晰度、防洇和透背的要求分类。
@@ -224,6 +238,18 @@ enum WesternPaper: String, CaseIterable, Identifiable, Codable {
         case .tracing: return .tracing
         case .watercolor: return .watercolor
         case .marker, .legacyGray, .card: return .laid
+        }
+    }
+
+    /// 吸墨强度 0...1：水彩纸洇墨明显，描图纸与卡纸几乎不洇。
+    var inkAbsorption: CGFloat {
+        switch self {
+        case .cotton, .legacyPure, .legacyCream: return 0.38
+        case .parchment: return 0.18
+        case .tracing: return 0.03
+        case .watercolor: return 0.62
+        case .marker, .legacyGray: return 0.12
+        case .card: return 0.06
         }
     }
 }

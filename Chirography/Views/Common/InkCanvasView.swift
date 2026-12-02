@@ -12,6 +12,8 @@ struct InkCanvasView: UIViewRepresentable {
     var sensitivity: CGFloat
     var paperColor: UIColor
     var paperGrain: PaperGrain = .xuan
+    /// 纸张吸墨强度 0...1，由选用的汉字/拉丁纸种决定，传给墨迹渲染层。
+    var inkAbsorption: CGFloat = 0.4
     var guideImage: UIImage?
     var onStrokeEnd: (() -> Void)?
 
@@ -35,6 +37,7 @@ struct InkCanvasView: UIViewRepresentable {
         view.sensitivity = sensitivity
         view.paperColor = paperColor
         view.paperGrain = paperGrain
+        view.inkAbsorption = inkAbsorption
         view.guideImage = guideImage
         view.setNeedsDisplay()
     }
@@ -55,7 +58,11 @@ final class InkCanvasUIView: UIView {
     var sensitivity: CGFloat = 1
     var paperColor: UIColor = .white
     var paperGrain: PaperGrain = .xuan
+    /// 纸张吸墨强度 0...1，由选用的汉字/拉丁纸种决定，传给墨迹渲染层。
+    var inkAbsorption: CGFloat = 0.4
     var guideImage: UIImage?
+    /// 本笔起笔的绝对时间戳，用于计算真实运笔速度。
+    var strokeStartTime: TimeInterval = 0
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -129,6 +136,29 @@ final class InkCanvasUIView: UIView {
         setNeedsDisplay()
     }
 
+    /// 已完成笔迹缓存为位图：多毫与洇渗让每笔路径数增加约 6 倍，
+    /// 若每次触摸都重绘全部笔迹会随笔画数量累积掉帧。缓存后每帧只重绘当前一笔。
+    private var inkCache: UIImage?
+    private var inkCacheKey: String = ""
+
+    private func cacheKey(for rect: CGRect) -> String {
+        let lastID = strokes.last?.id.uuidString ?? "none"
+        return "\(Int(rect.width.rounded()))x\(Int(rect.height.rounded()))|" +
+               "\(strokes.count)|\(lastID)|\(inkAbsorption)|\(paperColor.hashValue)"
+    }
+
+    private func rebuildInkCache(rect: CGRect) -> UIImage? {
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: rect.size, format: format).image { renderer in
+            renderer.cgContext.translateBy(x: -rect.minX, y: -rect.minY)
+            for stroke in strokes {
+                InkRenderer.draw(stroke: stroke, in: rect,
+                                 paperColor: paperColor, absorption: inkAbsorption)
+            }
+        }
+    }
+
     override func draw(_ rect: CGRect) {
         paperColor.setFill()
         UIRectFill(rect)
@@ -141,19 +171,26 @@ final class InkCanvasUIView: UIView {
         if let guideImage = guideImage {
             guideImage.draw(in: rect)
         }
-        if let current = current {
-            InkRenderer.draw(stroke: current, in: rect, paperColor: paperColor)
+
+        let key = cacheKey(for: rect)
+        if key != inkCacheKey {
+            inkCache = rebuildInkCache(rect: rect)
+            inkCacheKey = key
         }
-        for stroke in strokes {
-            InkRenderer.draw(stroke: stroke, in: rect, paperColor: paperColor)
+        inkCache?.draw(in: rect)
+
+        if let current = current {
+            InkRenderer.draw(stroke: current, in: rect,
+                             paperColor: paperColor, absorption: inkAbsorption)
         }
     }
 
     private func newStroke(with touch: UITouch) -> InkStroke {
-        InkStroke(points: [point(from: touch)],
-                  color: inkColor,
-                  baseWidth: baseWidth,
-                  style: brushStyle)
+        strokeStartTime = touch.timestamp
+        return InkStroke(points: [point(from: touch)],
+                         color: inkColor,
+                         baseWidth: baseWidth,
+                         style: brushStyle)
     }
 
     private func point(from touch: UITouch) -> InkPoint {
@@ -169,9 +206,22 @@ final class InkCanvasUIView: UIView {
         let exponent = 1 / max(0.4, min(2.5, sensitivity))
         let force = min(1, max(0.04, pow(raw, exponent)))
         let altitude = min(1, max(0, touch.altitudeAngle / (CGFloat.pi / 2)))
+        // 笔杆方位：azimuthUnitVector 自 iOS 9.1 起可用；手指无方向意义时回落到默认角度。
+        let vector = touch.azimuthUnitVector(in: self)
+        let azimuth: CGFloat
+        if touch.type == .pencil && (abs(vector.dx) > 0.001 || abs(vector.dy) > 0.001) {
+            let angle = atan2(vector.dy, vector.dx)
+            azimuth = min(1, max(0, (angle + CGFloat.pi) / (2 * CGFloat.pi)))
+        } else {
+            azimuth = 0.5
+        }
+        // 使用真实时间戳而非帧计数，coalescedTouches 的细分采样也能得到正确速度。
+        let timestamp = max(0, touch.timestamp - strokeStartTime)
         return InkPoint(x: min(1, max(0, location.x / width)),
                         y: min(1, max(0, location.y / height)),
                         force: force,
-                        altitude: altitude)
+                        altitude: altitude,
+                        azimuth: azimuth,
+                        timestamp: timestamp)
     }
 }
