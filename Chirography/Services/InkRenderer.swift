@@ -311,7 +311,8 @@ enum InkRenderer {
 
     static func image(strokes: [InkStroke], size: CGSize, background: UIColor,
                       scale: CGFloat = 0, grain: PaperGrain = .xuan,
-                      absorption: CGFloat = 0.3) -> UIImage {
+                      absorption: CGFloat = 0.3,
+                      guideImage: UIImage? = nil) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.opaque = true
         format.scale = scale > 0 ? scale : 2
@@ -326,6 +327,9 @@ enum InkRenderer {
                                                         size: size,
                                                         scale: scale > 0 ? scale : 2)
             paperImage.draw(in: rect)
+            // 范字/引导线必须画在笔迹之下：之前导出把它叠在 canvas 之后，
+            // 结果范字盖住临摹墨迹，与屏幕上的层次相反。
+            guideImage?.draw(in: rect)
             for stroke in strokes {
                 draw(stroke: stroke, in: rect, paperColor: background, absorption: absorption)
             }

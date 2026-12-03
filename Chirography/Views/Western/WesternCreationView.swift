@@ -206,14 +206,17 @@ struct WesternCreationView: View {
 
     private func artwork() -> UIImage? {
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
+        let keepGuides = session.snapshot.westernKeepGuides && showGuide
         let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor,
                                        grain: session.snapshot.westernPaper.grain,
-                                       absorption: session.snapshot.westernPaper.inkAbsorption)
+                                       absorption: session.snapshot.westernPaper.inkAbsorption,
+                                       // 引导线画在笔迹之下，和屏幕画布一致；不能再在合成阶段叠加。
+                                       guideImage: keepGuides ? guideImage : nil)
         let options = ArtworkOptions.western(paper: paperColor,
                                              frame: session.snapshot.westernFrame,
                                              target: session.snapshot.westernExportSize.targetSize,
-                                             guides: guideImage,
-                                             keepGuides: session.snapshot.westernKeepGuides && showGuide)
+                                             guides: nil,
+                                             keepGuides: false)
         return ExportCompositor.compose(canvas: canvas, options: options)
     }
 

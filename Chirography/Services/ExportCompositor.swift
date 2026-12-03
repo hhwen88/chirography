@@ -46,7 +46,8 @@ struct ArtworkOptions {
                         material: MountMaterial? = nil) -> ArtworkOptions {
         ArtworkOptions(chinese: true,
                        paperColor: paper,
-                       framePadding: max(0, frame.paddingRatio) * 1000,
+                       // 中文装裱用比例，合成时按内容短边换算；与屏幕预览的内缩比例一致。
+                       framePadding: max(0, frame.paddingRatio),
                        frameLineWidth: frame == .gallery ? 6 : 1,
                        frameLineColor: UIColor(red: 0.55, green: 0.42, blue: 0.30, alpha: 1),
                        ovalCrop: false,
@@ -74,10 +75,12 @@ enum ExportCompositor {
             contentSize = canvasSize
         }
 
-        // 装裱时留出更宽的边，用于绫绢、卡纸与木框的多层结构。
-        let basePadding = options.framePadding
-        let mountInset: CGFloat = (options.mountMaterial != nil) ? max(28, min(contentSize.width, contentSize.height) * 0.055) : 0
-        let padding = basePadding + mountInset
+        // 中文装裱的 framePadding 是比例（与屏幕预览按短边内缩一致）；
+        // 西文框线的 framePadding 是像素，保持原样。
+        let basePadding: CGFloat = options.chinese
+            ? options.framePadding * min(contentSize.width, contentSize.height)
+            : options.framePadding
+        let padding = basePadding
         let outputSize = CGSize(width: contentSize.width + padding * 2,
                                 height: contentSize.height + padding * 2)
         let contentRect = CGRect(x: padding, y: padding,
@@ -105,12 +108,11 @@ enum ExportCompositor {
                 context.addPath(path)
                 context.clip()
             }
+            // canvas 已由 InkRenderer.image 在笔迹之下绘制纸纹，此处不再叠加，
+            // 否则纸纹会盖在墨迹之上，且屏幕与导出的纹理浓度不一致。
+            // canvas 已由 InkRenderer.image 按「纸纹 → 范字/引导线 → 笔迹」合成。
+            // 绝不能在这里再把 guides 叠到 canvas 之上，否则范字会盖住临摹墨迹。
             canvas.draw(in: contentRect)
-            // 宣纸纤维纹理：极低透明度的细纤维，空白纸面呈现纸质感，墨迹几乎不受影响。
-            drawPaperGrain(context, rect: contentRect, darkPaper: isDarkPaper(options.paperColor))
-            if options.keepGuides, let guides = options.guideImage {
-                guides.draw(in: contentRect)
-            }
             context.restoreGState()
 
             // 3) 内容边缘的细压线，让墨迹与裱边之间有清晰界限。
@@ -129,7 +131,7 @@ enum ExportCompositor {
                 context.setStrokeColor(material.accentColor.cgColor)
                 context.setLineWidth(max(1, outputSize.width * 0.0012))
                 context.stroke(inner)
-                let outer = contentRect.insetBy(dx: -mountInset * 0.42, dy: -mountInset * 0.42)
+                let outer = contentRect.insetBy(dx: -padding * 0.18, dy: -padding * 0.18)
                 context.setStrokeColor(UIColor.black.withAlphaComponent(0.22).cgColor)
                 context.setLineWidth(max(1, outputSize.width * 0.002))
                 context.stroke(outer)
@@ -227,122 +229,8 @@ enum ExportCompositor {
     }
 
     private static func drawMountTexture(_ context: CGContext, rect: CGRect, material: MountMaterial) {
-        context.saveGState()
-        context.clip(to: rect)
-        if material.isWood {
-            // 木纹：水平深浅细线 + 稀疏年轮结节。
-            let count = Int(rect.height / 5)
-            for i in 0..<max(1, count) {
-                let y = rect.minY + CGFloat(i) * 5
-                let alpha: CGFloat = (i % 4 == 0) ? 0.13 : (i % 2 == 0 ? 0.07 : 0.035)
-                context.setStrokeColor(UIColor.black.withAlphaComponent(alpha).cgColor)
-                context.setLineWidth(i % 4 == 0 ? 1.4 : 0.8)
-                context.strokeLineSegments(between: [
-                    CGPoint(x: rect.minX, y: y),
-                    CGPoint(x: rect.maxX, y: y + CGFloat((i % 5) - 2) * 1.2)
-                ])
-            }
-            context.setStrokeColor(UIColor.black.withAlphaComponent(0.06).cgColor)
-            context.setLineWidth(1)
-            for k in 0..<3 {
-                let cx = rect.minX + rect.width * CGFloat(k + 1) / 4
-                let cy = rect.minY + rect.height * (0.3 + 0.2 * CGFloat(k % 2))
-                let ring = CGPath(ellipseIn: CGRect(x: cx - 18, y: cy - 8, width: 36, height: 16), transform: nil)
-                context.beginPath()
-                context.addPath(ring)
-                context.strokePath()
-            }
-        } else if material.isBrocade {
-            // 织锦：双向斜纹交叉成菱形格。
-            let step: CGFloat = 20
-            context.setStrokeColor(UIColor.white.withAlphaComponent(0.10).cgColor)
-            context.setLineWidth(1)
-            var x = rect.minX - rect.height
-            while x < rect.maxX + rect.height {
-                context.strokeLineSegments(between: [
-                    CGPoint(x: x, y: rect.minY), CGPoint(x: x + rect.height, y: rect.maxY)])
-                context.strokeLineSegments(between: [
-                    CGPoint(x: x, y: rect.maxY), CGPoint(x: x + rect.height, y: rect.minY)])
-                x += step
-            }
-        } else if material == .linen {
-            // 麻布：横竖交织粗纹。
-            context.setStrokeColor(UIColor.black.withAlphaComponent(0.07).cgColor)
-            context.setLineWidth(0.8)
-            var y = rect.minY
-            while y < rect.maxY {
-                context.strokeLineSegments(between: [CGPoint(x: rect.minX, y: y), CGPoint(x: rect.maxX, y: y)])
-                y += 4
-            }
-            context.setStrokeColor(UIColor.white.withAlphaComponent(0.06).cgColor)
-            var x = rect.minX
-            while x < rect.maxX {
-                context.strokeLineSegments(between: [CGPoint(x: x, y: rect.minY), CGPoint(x: x, y: rect.maxY)])
-                x += 4
-            }
-        } else if material == .gold {
-            // 描金仿古：斜向细金线。
-            context.setStrokeColor(UIColor(red: 0.95, green: 0.82, blue: 0.45, alpha: 0.22).cgColor)
-            context.setLineWidth(0.9)
-            var x = rect.minX - rect.height
-            while x < rect.maxX {
-                context.strokeLineSegments(between: [
-                    CGPoint(x: x, y: rect.minY), CGPoint(x: x + rect.height, y: rect.maxY)])
-                x += 12
-            }
-        } else {
-            // 绫绢：细密斜纹 + 轻微横向织纹。
-            context.setStrokeColor(UIColor.white.withAlphaComponent(0.075).cgColor)
-            context.setLineWidth(0.8)
-            var x = rect.minX - rect.height
-            while x < rect.maxX {
-                context.strokeLineSegments(between: [
-                    CGPoint(x: x, y: rect.minY), CGPoint(x: x + rect.height, y: rect.maxY)])
-                x += 5
-            }
-            context.setStrokeColor(UIColor.black.withAlphaComponent(0.035).cgColor)
-            var yy = rect.minY
-            while yy < rect.maxY {
-                context.strokeLineSegments(between: [CGPoint(x: rect.minX, y: yy), CGPoint(x: rect.maxX, y: yy)])
-                yy += 3
-            }
-        }
-        context.restoreGState()
-    }
-
-    /// 内容窗口四周的内投影，模拟卡纸盖在画面上的厚度。
-    /// 宣纸纤维：细短斜纹 + 稀疏斑点，透明度极低，仅营造纸感不改变墨色。
-    private static func drawPaperGrain(_ context: CGContext, rect: CGRect, darkPaper: Bool) {
-        context.saveGState()
-        context.clip(to: rect)
-        let fiber = darkPaper
-            ? UIColor.white.withAlphaComponent(0.035)
-            : UIColor(red: 0.55, green: 0.48, blue: 0.38, alpha: 0.045)
-        context.setStrokeColor(fiber.cgColor)
-        context.setLineWidth(0.6)
-        // 确定性排布（无随机数，避免每次导出跳变；用互质数打散）。
-        let cols = max(1, Int(rect.width / 11))
-        let rows = max(1, Int(rect.height / 11))
-        for r in 0..<rows {
-            for c in 0..<cols {
-                let hash = (c * 37 + r * 61 + c * r) % 97
-                guard hash % 3 == 0 else { continue }
-                let fx = rect.minX + CGFloat(c) * 11 + CGFloat(hash % 5)
-                let fy = rect.minY + CGFloat(r) * 11 + CGFloat(hash % 7)
-                let len: CGFloat = 2.5 + CGFloat(hash % 4)
-                context.strokeLineSegments(between: [
-                    CGPoint(x: fx, y: fy),
-                    CGPoint(x: fx + len, y: fy + len * 0.4)
-                ])
-            }
-        }
-        context.restoreGState()
-    }
-
-    private static func isDarkPaper(_ color: UIColor) -> Bool {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        color.getRed(&r, green: &g, blue: &b, alpha: &a)
-        return 0.299 * r + 0.587 * g + 0.114 * b < 0.4
+        // 与屏幕预览共用同一套材质纹理，保证所见即所得。
+        MountTextureRenderer.drawTexture(context, rect: rect, material: material)
     }
 
     private static func drawInnerShadow(_ context: CGContext, rect: CGRect, width: CGFloat) {

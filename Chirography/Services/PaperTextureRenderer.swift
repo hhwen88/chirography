@@ -90,16 +90,16 @@ enum PaperTextureRenderer {
     private static func drawClouds(_ context: CGContext, rect: CGRect, dark: Bool, grain: PaperGrain) {
         let strength: CGFloat
         switch grain {
-        case .laid, .tracing: strength = 0.020
-        case .parchment: strength = 0.075
-        case .watercolor, .bamboo: strength = 0.060
-        default: strength = 0.045
+        case .laid, .tracing: strength = 0.030
+        case .parchment: strength = 0.105
+        case .watercolor, .bamboo: strength = 0.085
+        default: strength = 0.070
         }
         let tint = dark
             ? UIColor.white.withAlphaComponent(strength)
             : UIColor(red: 0.42, green: 0.35, blue: 0.25, alpha: strength)
         let radius = max(rect.width, rect.height)
-        for i in 0..<7 {
+        for i in 0..<9 {
             let cx = rect.minX + rect.width * frac(CGFloat(i) * 0.37 + 0.13)
             let cy = rect.minY + rect.height * frac(CGFloat(i) * 0.61 + 0.29)
             let r = radius * (0.32 + frac(CGFloat(i) * 0.23) * 0.34)
@@ -131,21 +131,21 @@ enum PaperTextureRenderer {
         let alpha: CGFloat
         switch grain {
         case .xuan:
-            spacing = 9;  length = 5.5; alpha = dark ? 0.045 : 0.055
+            spacing = 7;  length = 6.5; alpha = dark ? 0.065 : 0.080
         case .bamboo:
-            spacing = 8;  length = 3.5; alpha = dark ? 0.050 : 0.070
+            spacing = 7;  length = 4.0; alpha = dark ? 0.070 : 0.095
         case .cotton:
-            spacing = 11; length = 4.0; alpha = dark ? 0.035 : 0.040
+            spacing = 9;  length = 4.5; alpha = dark ? 0.050 : 0.060
         case .parchment:
-            spacing = 10; length = 4.5; alpha = dark ? 0.050 : 0.060
+            spacing = 9;  length = 5.0; alpha = dark ? 0.070 : 0.085
         case .watercolor:
-            spacing = 7;  length = 3.0; alpha = dark ? 0.060 : 0.075
+            spacing = 6;  length = 3.5; alpha = dark ? 0.080 : 0.100
         case .laid:
-            spacing = 16; length = 2.2; alpha = dark ? 0.025 : 0.028
+            spacing = 14; length = 2.5; alpha = dark ? 0.035 : 0.040
         case .tracing:
-            spacing = 18; length = 2.0; alpha = dark ? 0.018 : 0.020
+            spacing = 16; length = 2.2; alpha = dark ? 0.025 : 0.028
         case .dark:
-            spacing = 10; length = 4.2; alpha = 0.060
+            spacing = 9;  length = 4.8; alpha = 0.085
         }
 
         let fiber = dark
@@ -180,12 +180,12 @@ enum PaperTextureRenderer {
         let step: CGFloat
         let alpha: CGFloat
         switch grain {
-        case .watercolor: step = 6;  alpha = dark ? 0.055 : 0.070
-        case .bamboo:     step = 8;  alpha = dark ? 0.040 : 0.050
-        case .parchment:  step = 9;  alpha = dark ? 0.045 : 0.055
-        case .cotton:     step = 11; alpha = dark ? 0.028 : 0.032
+        case .watercolor: step = 6;  alpha = dark ? 0.075 : 0.095
+        case .bamboo:     step = 7;  alpha = dark ? 0.055 : 0.070
+        case .parchment:  step = 8;  alpha = dark ? 0.060 : 0.075
+        case .cotton:     step = 10; alpha = dark ? 0.035 : 0.045
         case .laid, .tracing: return
-        default:          step = 12; alpha = dark ? 0.025 : 0.030
+        default:          step = 11; alpha = dark ? 0.035 : 0.045
         }
         let color = dark
             ? UIColor.white.withAlphaComponent(alpha)
@@ -210,9 +210,9 @@ enum PaperTextureRenderer {
     private static func drawEdgeShade(_ context: CGContext, rect: CGRect, dark: Bool, grain: PaperGrain) {
         let alpha: CGFloat
         switch grain {
-        case .laid, .tracing: alpha = 0.025
-        case .parchment: alpha = 0.075
-        default: alpha = 0.045
+        case .laid, .tracing: alpha = 0.035
+        case .parchment: alpha = 0.100
+        default: alpha = 0.065
         }
         let colors = [UIColor.black.withAlphaComponent(0).cgColor,
                       UIColor.black.withAlphaComponent(alpha).cgColor]

@@ -104,36 +104,51 @@ struct ChineseCreationView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            ZStack {
-                InkCanvasView(strokes: $strokes,
-                              brushStyle: settings.instrument.brushStyle,
-                              inkColor: session.snapshot.chineseInk,
-                              baseWidth: settings.instrument.baseWidth,
-                              sensitivity: CGFloat(settings.sensitivity),
-                              paperColor: paperColor,
-                              paperGrain: settings.chinesePaper.grain,
-                              inkAbsorption: settings.chinesePaper.inkAbsorption)
+            // 装裱只占外围环带；内容区按框宽内缩，与导出的 contentRect 几何一致，
+            // 笔迹、字帖、落款、印章全部落在装裱窗口内，切换不同裱也不会跑到裱外。
+            let frame = session.snapshot.chineseFrame
+            let mountInset: CGFloat = frame == .none
+                ? 0
+                : frame.paddingRatio * min(geometry.size.width, geometry.size.height)
+            let contentSize = CGSize(width: max(1, geometry.size.width - mountInset * 2),
+                                     height: max(1, geometry.size.height - mountInset * 2))
 
-                if isTrace && !traceCharacters.isEmpty {
-                    traceOverlay
+            ZStack {
+                if frame != .none {
+                    MountMaterialView(material: session.snapshot.mountMaterial,
+                                      frame: frame,
+                                      inset: mountInset,
+                                      darkPaper: settings.chinesePaper.isDark)
                         .allowsHitTesting(false)
                 }
 
-                frameOverlay
-                    .allowsHitTesting(false)
+                ZStack {
+                    InkCanvasView(strokes: $strokes,
+                                  brushStyle: settings.instrument.brushStyle,
+                                  inkColor: session.snapshot.chineseInk,
+                                  baseWidth: settings.instrument.baseWidth,
+                                  sensitivity: CGFloat(settings.sensitivity),
+                                  paperColor: paperColor,
+                                  paperGrain: settings.chinesePaper.grain,
+                                  inkAbsorption: settings.chinesePaper.inkAbsorption,
+                                  guideImage: traceGuideImage)
 
-                if !session.snapshot.signature.isEmpty {
-                    signatureOverlay
-                }
+                    // 范字/格线已作为画布底图绘制在笔迹之下，这里不再叠加 SwiftUI 图层，
+                    // 否则描红字会盖住用户临摹的墨迹（ZStack 后添加的视图在上层）。
+                    if !session.snapshot.signature.isEmpty {
+                        signatureOverlay
+                    }
 
-                if session.snapshot.sealText.count >= 2 {
-                    sealOverlay
+                    if session.snapshot.sealText.count >= 2 {
+                        sealOverlay
+                    }
                 }
+                .frame(width: contentSize.width, height: contentSize.height)
+                .background(Color(uiColor: paperColor))
+                .coordinateSpace(name: "canvas")
             }
-            .coordinateSpace(name: "canvas")
-            .background(Color(uiColor: paperColor))
             .onAppear {
-                canvasSize = geometry.size
+                canvasSize = contentSize
                 if traceText.isEmpty { traceText = initialText }
                 if isTrace {
                     // 从「字帖」进入临摹时，完整继承当时选择的书体、纸质、格型与描红浓度。
@@ -147,7 +162,8 @@ struct ChineseCreationView: View {
                 // 兼容旧数据：毛笔不是书体，归位到楷书，避免 Picker 无选中项。
                 if session.snapshot.traceStyle == .maobi { session.snapshot.traceStyle = .kai }
             }
-            .onChange(of: geometry.size) { newSize in canvasSize = newSize }
+            .onChange(of: geometry.size) { _ in canvasSize = contentSize }
+            .onChange(of: session.snapshot.chineseFrame) { _ in canvasSize = contentSize }
             // 重新落笔即视为取消选中，删除按钮自动收起。
             .onChange(of: strokes.count) { _ in selectedOverlay = nil }
             .onChange(of: session.snapshot.signature) { newValue in
@@ -327,93 +343,17 @@ struct ChineseCreationView: View {
         .background(.regularMaterial)
     }
 
-    private var traceOverlay: some View {
-        let columns = max(1, isTrace ? traceCols : 5)
-        let rows = max(1, (traceCharacters.count + columns - 1) / columns)
-        // 单列（尤其 1 行 1 列）时格子取可用宽高的较大正方格并居中，字自动放大。
-        // 多列时沿用字帖列数，格子取能放进画布的最大正方形。
-        let maxCellByWidth = canvasSize.width / CGFloat(columns)
-        let maxCellByHeight = canvasSize.height / CGFloat(rows)
-        let cell = max(44, min(maxCellByWidth, maxCellByHeight))
-        let gridColor = Color(uiColor: UIColor(red: 0.82, green: 0.72, blue: 0.64, alpha: 0.5))
-
-        return VStack(spacing: 0) {
-            ForEach(0..<rows, id: \.self) { row in
-                HStack(spacing: 0) {
-                    ForEach(0..<columns, id: \.self) { column in
-                        let index = row * columns + column
-                        ZStack {
-                            Rectangle()
-                                .stroke(gridColor, lineWidth: 0.8)
-                            Path { path in
-                                guard session.snapshot.traceGrid != .blank else { return }
-                                path.move(to: CGPoint(x: cell / 2, y: 0))
-                                path.addLine(to: CGPoint(x: cell / 2, y: cell))
-                                path.move(to: CGPoint(x: 0, y: cell / 2))
-                                path.addLine(to: CGPoint(x: cell, y: cell / 2))
-                                if session.snapshot.traceGrid == .mi {
-                                    path.move(to: .zero)
-                                    path.addLine(to: CGPoint(x: cell, y: cell))
-                                    path.move(to: CGPoint(x: cell, y: 0))
-                                    path.addLine(to: CGPoint(x: 0, y: cell))
-                                }
-                            }
-                            .stroke(gridColor.opacity(0.75), lineWidth: 0.6)
-                            if index < traceCharacters.count {
-                                Text(traceCharacters[index])
-                                    .font(Font(session.snapshot.traceStyle.uiFont(size: cell * 0.92)))
-                                    .foregroundColor(Color(uiColor: UIColor(
-                                        red: 196/255, green: 75/255, blue: 60/255,
-                                        alpha: CGFloat(session.snapshot.traceAlpha))))
-                            }
-                        }
-                        .frame(width: cell, height: cell)
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var frameOverlay: some View {
-        let frame = session.snapshot.chineseFrame
-        if frame != .none {
-            let side = min(canvasSize.width, canvasSize.height)
-            let inset = frame.paddingRatio * side
-            let mat = session.snapshot.mountMaterial
-            // 关键：装裱只在画布外围的 padding 区域画材质，内容区保持完全透明，
-            // 绝不能用半透明色层覆盖 InkCanvasView，否则已写笔迹会被盖住而变模糊。
-            ZStack {
-                // 外圈绫绢/织锦/木框：用带 padding 的描边填充，中心镂空。
-                if frame == .mat || frame == .scroll {
-                    RoundedRectangle(cornerRadius: frame == .scroll ? 10 : 2)
-                        .stroke(Color(uiColor: mat.silkColor).opacity(settings.chinesePaper.isDark ? 0.65 : 0.95),
-                                lineWidth: max(4, inset * 0.55))
-                        .padding(inset * 0.28)
-                    // 内层卡纸窄边（浅色），仅描边不填充。
-                    RoundedRectangle(cornerRadius: 2)
-                        .stroke(Color(uiColor: UIColor(red: 0.94, green: 0.92, blue: 0.86, alpha: 1)).opacity(0.9),
-                                lineWidth: max(2, inset * 0.16))
-                        .padding(inset * 0.62)
-                }
-                // 外框线。
-                RoundedRectangle(cornerRadius: frame == .scroll ? 10 : 2)
-                    .stroke(frameStrokeColor,
-                            lineWidth: frame == .gallery ? 6 : (frame == .mat ? 3 : 2))
-                    .padding(inset)
-                // 内容窗内金线，模拟卡纸开窗口（不填充）。
-                RoundedRectangle(cornerRadius: 1)
-                    .stroke(Color(uiColor: mat.accentColor), lineWidth: 1)
-                    .padding(inset + inset * 0.14)
-            }
-            .allowsHitTesting(false)
-        }
-    }
-
-    private var frameStrokeColor: Color {
-        settings.chinesePaper.isDark
-            ? Color.white.opacity(0.55)
-            : Color(uiColor: UIColor(red: 0.55, green: 0.42, blue: 0.30, alpha: 1))
+    /// 描红范字底图：交给 InkCanvasView 在纸纹之后、笔迹之前合成，
+    /// 保证用户临摹的墨迹压在范字之上，而不是被范字盖在最底层。
+    private var traceGuideImage: UIImage? {
+        guard isTrace, !traceCharacters.isEmpty else { return nil }
+        let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
+        return TraceGuideRenderer.image(characters: traceCharacters,
+                                        columns: max(1, isTrace ? traceCols : 5),
+                                        grid: session.snapshot.traceGrid,
+                                        alpha: CGFloat(session.snapshot.traceAlpha),
+                                        style: session.snapshot.traceStyle,
+                                        size: size)
     }
 
     /// 落款以「钤印」形式呈现：朱砂边框 + 朱砂文字，字体跟随当前书法体，不再是机打系统字。
@@ -720,9 +660,13 @@ struct ChineseCreationView: View {
         options.signature = session.snapshot.signature
         options.signatureVertical = session.snapshot.signatureVertical
         options.signatureStyle = session.snapshot.traceStyle
-        options.signaturePosition = signaturePosition
+        // 合成器按「相对内容区的归一化坐标」定位印章（position.x * rect.width），
+        // 必须传 0...1 的 snapshot 值；传像素坐标会放大画布宽度倍，直接飞到裱外。
+        options.signaturePosition = CGPoint(x: session.snapshot.signatureX,
+                                            y: session.snapshot.signatureY)
         options.sealText = session.snapshot.sealText
-        options.sealPosition = sealPosition
+        options.sealPosition = CGPoint(x: session.snapshot.sealX,
+                                       y: session.snapshot.sealY)
         options.sealStyle = session.snapshot.sealStyle
         return ExportCompositor.compose(canvas: canvas, options: options)
     }
