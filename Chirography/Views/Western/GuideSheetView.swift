@@ -33,17 +33,24 @@ struct GuideSheetView: View {
             Group {
                 if geometry.size.width >= 760 {
                     HStack(alignment: .top, spacing: 16) {
-                        configurationPanel
-                            .frame(width: 300)
+                        VStack(alignment: .leading, spacing: 10) {
+                            configurationFields
+                            actionButtons
+                        }
+                        .frame(width: 300)
                         previewPanel
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 } else {
                     VStack(spacing: 8) {
                         ScrollView {
-                            configurationPanel
+                            configurationFields
                         }
-                        .frame(maxHeight: min(300, geometry.size.height * 0.38))
+                        .frame(maxHeight: min(270, geometry.size.height * 0.34))
+
+                        // 按钮固定在配置区下方，不再随配置区滚动，
+                        // 保证「开始临摹」无需滑动即可看到。
+                        actionButtons
 
                         Divider()
 
@@ -95,7 +102,7 @@ struct GuideSheetView: View {
         }
     }
 
-    private var configurationPanel: some View {
+    private var configurationFields: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionHeader(L("guide.section.style"), systemImage: "paintbrush")
             styleStrip
@@ -105,8 +112,8 @@ struct GuideSheetView: View {
             layoutCard
 
             // 「Pointed Pen Strokes」这类字帖标题提示行与「创作与导出」分组标题已移除；
-            // 选中的字帖内容仍会渲染在预览纸张与导出文件上，操作按钮保持在配置区底部。
-            actionButtons
+            // 选中的字帖内容仍会渲染在预览纸张与导出文件上。操作按钮独立出来固定在
+            // 配置区下方，窄屏时无需滚动即可看到「开始临摹」。
         }
     }
 
@@ -294,8 +301,9 @@ struct GuideSheetView: View {
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
-                        // 限制预览纸张的垂直高度，少占一行的空间；渲染仍为高分辨率，保持清晰。
-                        .frame(maxHeight: 420)
+                        // 预览高度再收约两行，把空间让给固定的操作按钮行；
+                        // 渲染仍为高分辨率，缩小显示不损失清晰度。
+                        .frame(maxHeight: 330)
                         .cornerRadius(3)
                         .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
                 } else {

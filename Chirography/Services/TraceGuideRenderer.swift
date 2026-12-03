@@ -31,15 +31,19 @@ enum TraceGuideRenderer {
             let context = renderer.cgContext
             let cols = max(1, columns)
             let rows = max(1, (characters.count + cols - 1) / cols)
-            let cell = max(44, min(size.width / CGFloat(cols), size.height / CGFloat(rows)))
+            // 关键：格子尺寸必须能完整放进画布。之前的 max(44, ...) 下限会在
+            // 窄屏/多列时让 gridWidth 超过画布宽，originX 变负，第一格被裁到
+            // 画布左侧之外，看起来「缺少边框」。只做算术下限，不做视觉下限。
+            let cell = max(1, min(size.width / CGFloat(cols), size.height / CGFloat(rows)))
             let gridWidth = cell * CGFloat(cols)
             let gridHeight = cell * CGFloat(rows)
-            let originX = (size.width - gridWidth) / 2
-            let originY = (size.height - gridHeight) / 2
+            let originX = max(0, (size.width - gridWidth) / 2)
+            let originY = max(0, (size.height - gridHeight) / 2)
 
             let gridColor = UIColor(red: 0.82, green: 0.72, blue: 0.64, alpha: 0.5)
+            let lineWidth: CGFloat = 0.8
             context.setStrokeColor(gridColor.cgColor)
-            context.setLineWidth(0.8)
+            context.setLineWidth(lineWidth)
 
             for row in 0..<rows {
                 for column in 0..<cols {
@@ -48,8 +52,10 @@ enum TraceGuideRenderer {
                                       y: originY + CGFloat(row) * cell,
                                       width: cell, height: cell)
 
-                    // 外框：每一行每一列都画，与之前的 SwiftUI 网格保持一致。
-                    context.stroke(rect)
+                    // 外框内缩半个线宽：沿 rect 边界描边时有一半线宽落在画布外
+                    // 会被裁掉，左上角第一格的左边框因此看起来缺失。
+                    let strokeRect = rect.insetBy(dx: lineWidth / 2, dy: lineWidth / 2)
+                    context.stroke(strokeRect)
 
                     // 田字/米字辅助线。
                     if grid != .blank {
