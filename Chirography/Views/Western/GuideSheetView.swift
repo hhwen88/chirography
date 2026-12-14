@@ -4,6 +4,7 @@ import SwiftUI
 struct GuideSheetView: View {
     @EnvironmentObject private var settings: SettingsManager
     @EnvironmentObject private var session: SessionState
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var script: NibStyle = .italic
     @State private var xHeight: Double = 34
@@ -31,7 +32,9 @@ struct GuideSheetView: View {
     var body: some View {
         GeometryReader { geometry in
             Group {
-                if geometry.size.width >= 760 {
+                // iPad（regular）无论横竖屏都用左右分栏，配置区固定、预览区吃掉剩余宽度，
+                // 避免竖屏落到窄屏单列后预览被挤成一条、四周大片留白。
+                if sizeClass == .regular || geometry.size.width >= 760 {
                     HStack(alignment: .top, spacing: 16) {
                         VStack(alignment: .leading, spacing: 10) {
                             configurationFields
@@ -41,6 +44,7 @@ struct GuideSheetView: View {
                         previewPanel
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     VStack(spacing: 8) {
                         ScrollView {
@@ -301,9 +305,9 @@ struct GuideSheetView: View {
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
-                        // 预览高度再收约两行，把空间让给固定的操作按钮行；
-                        // 渲染仍为高分辨率，缩小显示不损失清晰度。
-                        .frame(maxHeight: 330)
+                        // 窄屏收约两行给固定按钮行；iPad 放开上限，让预览铺满右侧可用区。
+                        // 渲染始终是 2400pt 高分辨率，放大显示也不糊。
+                        .frame(maxHeight: sizeClass == .regular ? nil : 330)
                         .cornerRadius(3)
                         .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
                 } else {

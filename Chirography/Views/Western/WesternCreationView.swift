@@ -39,9 +39,11 @@ struct WesternCreationView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            // 固定参考比例居中：iPad 旋转时画布只等比缩放，归一化笔迹不变形；
-            // 导出用同一个 canvasSize，屏幕与成品一致。
-            let contentSize = CanvasGeometry.fittedSize(in: geometry.size)
+            // 画布铺满方式由「设置」里的 canvasFillMode 决定，默认 fill 铺满可用区；
+            // fit 保持 1:1.414 竖幅（旋转不变形），adaptive 按方向选横/竖幅。
+            // 导出统一取同一个 canvasSize，屏幕与成品一致。
+            let contentSize = CanvasGeometry.size(in: geometry.size,
+                                                  mode: settings.canvasFillMode)
             ZStack {
                 InkCanvasView(strokes: $strokes,
                               brushStyle: settings.westernInstrument.brushStyle,

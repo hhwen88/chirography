@@ -4,6 +4,7 @@ import SwiftUI
 struct CopybookView: View {
     @EnvironmentObject private var settings: SettingsManager
     @EnvironmentObject private var session: SessionState
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     @FocusState private var textFocused: Bool
     @State private var preview: UIImage?
@@ -25,13 +26,16 @@ struct CopybookView: View {
     var body: some View {
         GeometryReader { geometry in
             Group {
-                if geometry.size.width >= 760 {
+                // iPad（regular）固定左右分栏：配置区 320、预览区吃掉剩余宽度，
+                // 竖屏也不会退到单列把预览挤成一条。
+                if sizeClass == .regular || geometry.size.width >= 760 {
                     HStack(alignment: .top, spacing: 16) {
                         configurationPanel
                             .frame(width: 320)
                         previewPanel
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     VStack(spacing: 8) {
                         // 配置区压缩为可滚动区，把剩余高度尽量留给纸张预览。

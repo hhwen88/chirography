@@ -373,4 +373,11 @@
 "menu.window" = "視窗";
 "menu.newWindow" = "新建書寫視窗";
 "menu.switchLine" = "切換產品線";
+"settings.canvasFill" = "畫布鋪滿方式";
+"canvas.fill.mode.fill" = "鋪滿螢幕";
+"canvas.fill.mode.fit" = "保持比例";
+"canvas.fill.mode.adaptive" = "隨方向自適應";
+"canvas.fill.hint.fill" = "畫布鋪滿整個區域；旋轉 iPad 後筆跡比例可能變化。";
+"canvas.fill.hint.fit" = "保持 A4 直幅比例；旋轉不變形，四周有少量留白。";
+"canvas.fill.hint.adaptive" = "橫屏用寬幅、直屏用直幅，各方向都盡量鋪滿。";
 

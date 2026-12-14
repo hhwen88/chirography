@@ -104,16 +104,17 @@ struct ChineseCreationView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            // iPad 横竖屏切换时可用区宽高比会从 4:3 变到 3:4。笔迹存的是归一化坐标，
-            // 若画布跟着可用区变形，同一幅字就会被拉伸。这里让内容画布恒为参考比例
-            // （1:1.414 竖幅），旋转只做等比缩放，笔迹与落款比例不变；导出的尺寸也取
-            // 同一个 canvasSize，屏幕与成品完全一致。装裱只占内容区外围环带。
+            // 画布铺满方式由「设置」里的 canvasFillMode 决定，默认 fill 铺满可用区。
+            // fill: 铺满屏幕（旋转后笔迹比例随屏幕变化）；fit: 恒为 1:1.414 竖幅、旋转不变形；
+            // adaptive: 横屏横幅 / 竖屏竖幅。导出统一取同一个 canvasSize，屏幕与成品一致。
+            // 装裱只在内容区外围占一圈环带，故先从可用区扣掉环带宽度。
             let frame = session.snapshot.chineseFrame
             let ratio = frame.paddingRatio
             let reserve = ratio * min(geometry.size.width, geometry.size.height)
             let contentAvailable = CGSize(width: max(1, geometry.size.width - reserve * 2),
                                           height: max(1, geometry.size.height - reserve * 2))
-            let contentSize = CanvasGeometry.fittedSize(in: contentAvailable)
+            let contentSize = CanvasGeometry.size(in: contentAvailable,
+                                                  mode: settings.canvasFillMode)
             let mountInset = frame == .none
                 ? 0
                 : CanvasGeometry.mountInset(for: ratio,

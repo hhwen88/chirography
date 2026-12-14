@@ -373,4 +373,11 @@
 "menu.window" = "Window";
 "menu.newWindow" = "New Writing Window";
 "menu.switchLine" = "Switch Script";
+"settings.canvasFill" = "Canvas Fit";
+"canvas.fill.mode.fill" = "Fill Screen";
+"canvas.fill.mode.fit" = "Keep Ratio";
+"canvas.fill.mode.adaptive" = "Auto by Orientation";
+"canvas.fill.hint.fill" = "Fills the whole area; strokes may stretch when you rotate the iPad.";
+"canvas.fill.hint.fit" = "Keeps the A4 portrait ratio; no distortion on rotation, with small margins.";
+"canvas.fill.hint.adaptive" = "Wide canvas in landscape, tall canvas in portrait.";
 

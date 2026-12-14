@@ -65,6 +65,7 @@ final class StrokeOrderUIView: UIView {
 
 struct StrokeOrderView: View {
     @EnvironmentObject private var session: SessionState
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var step = 0
     @State private var playing = false
@@ -113,7 +114,8 @@ struct StrokeOrderView: View {
                     Text(L("stroke.quick"))
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8), spacing: 4) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()),
+                                             count: sizeClass == .regular ? 12 : 8), spacing: 4) {
                         ForEach(quickChars, id: \.self) { ch in
                             Button { session.snapshot.strokeCharacter = String(ch); step = 0; playing = false; progress = 1 } label: {
                                 Text(String(ch))
@@ -156,13 +158,15 @@ struct StrokeOrderView: View {
                     }
                     .frame(height: 220)
                 } else {
-                    // 大字笔顺演示区。
+                    // 大字笔顺演示区。iPhone 限高 250 保证下方按钮不被 TabBar 挡住；
+                    // iPad 空间充足，放宽到 600，让演示字占据大部分画面。
                     StrokeOrderCanvas(strokes: strokes, currentStep: step, progress: progress)
                         .aspectRatio(1, contentMode: .fit)
                         .background(Color.white)
                         .cornerRadius(12)
                         .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
-                        .frame(maxWidth: .infinity, maxHeight: 250)
+                        .frame(maxWidth: .infinity,
+                               maxHeight: sizeClass == .regular ? 600 : 250)
                         .padding(.horizontal, 16)
 
                     Text(step < 0

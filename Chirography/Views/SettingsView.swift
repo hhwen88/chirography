@@ -198,6 +198,8 @@ struct SettingsView: View {
             instrumentMenu
             settingsDivider
             sensitivityControl
+            settingsDivider
+            canvasFillMenu
             settingsFooter(L("settings.writing.tip"))
         }
     }
@@ -509,6 +511,46 @@ struct SettingsView: View {
             .padding(.horizontal, 14)
             .padding(.bottom, 4)
         }
+    }
+
+    /// 画布铺满方式：铺满屏幕 / 保持比例 / 随方向自适应。
+    /// 用 Menu 承载三档，副标题给出当前档位的取舍说明，避免再增加一行说明文字。
+    private var canvasFillMenu: some View {
+        Menu {
+            ForEach(CanvasFillMode.allCases) { mode in
+                Button {
+                    settings.canvasFillMode = mode
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(mode.displayName)
+                            Text(mode.hint)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
+                        if mode == settings.canvasFillMode {
+                            Spacer(minLength: 8)
+                            Image(systemName: "checkmark")
+                        }
+                    }
+                }
+            }
+        } label: {
+            settingsRow(icon: "rectangle.expand.vertical",
+                        color: accent,
+                        title: L("settings.canvasFill"),
+                        subtitle: settings.canvasFillMode.hint) {
+                HStack(spacing: 4) {
+                    Text(settings.canvasFillMode.displayName)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     private var biometricRow: some View {

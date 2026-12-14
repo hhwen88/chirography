@@ -153,6 +153,11 @@ final class SettingsManager: ObservableObject {
         didSet { UserDefaults.standard.set(westernInstrument.rawValue, forKey: "chirography.western.instrument") }
     }
 
+    /// 创作画布铺满方式：默认铺满屏幕；用户可在设置里切回「保持比例」或「随方向自适应」。
+    @Published var canvasFillMode: CanvasFillMode {
+        didSet { UserDefaults.standard.set(canvasFillMode.rawValue, forKey: "chirography.canvas.fill") }
+    }
+
     private init() {
         let d = UserDefaults.standard
         self.paperSize = PaperSize(rawValue: d.string(forKey: "chirography.paper") ?? "") ?? .a4
@@ -173,6 +178,7 @@ final class SettingsManager: ObservableObject {
             ?? .brush
         self.westernInstrument = WesternInstrument(rawValue: d.string(forKey: "chirography.western.instrument") ?? "")
             ?? .broadEdge
+        self.canvasFillMode = CanvasFillMode(rawValue: d.string(forKey: "chirography.canvas.fill") ?? "") ?? .fill
     }
 }
 
