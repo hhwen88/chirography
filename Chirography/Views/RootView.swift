@@ -83,34 +83,7 @@ struct RootView: View {
                 // iPad：侧边栏 + 详情。宽屏上比 TabView 更充分利用空间，
                 // 且产品线切换与详情导航互不干扰。
                 NavigationSplitView {
-                    List(selection: Binding(
-                        get: { currentDestination.rawValue },
-                        set: { sidebarRaw = $0 }
-                    )) {
-                        Section {
-                            ForEach(ProductLine.allCases) { line in
-                                Button {
-                                    appState.selectLine(line)
-                                } label: {
-                                    Label(
-                                        line == .chinese ? L("line.chinese") : L("line.western"),
-                                        systemImage: appState.line == line
-                                            ? "checkmark.circle.fill" : "circle"
-                                    )
-                                }
-                            }
-                        } header: {
-                            Text(L("line.switch"))
-                        }
-                        Section {
-                            ForEach(availableDestinations) { dest in
-                                NavigationLink(value: dest.rawValue) {
-                                    Label(L(dest.titleKey), systemImage: dest.icon)
-                                }
-                            }
-                        }
-                    }
-                    .navigationTitle(L("app.name"))
+                    sidebarList
                 } detail: {
                     NavigationStack {
                         detailView(currentDestination)
@@ -127,6 +100,45 @@ struct RootView: View {
         // 全局强调色统一取用户在「设置」里选的主题色，确保所有页面的
         // Button / Picker / NavigationLink / .accentColor 一律跟随。
         .tint(Color(uiColor: settings.themeColor.uiColor))
+    }
+
+    /// iPad 侧边栏。独立成计算属性，避免 NavigationSplitView 的 content 闭包里
+    /// 同时塞入 List + Binding + ForEach + 三元 Label 导致编译器类型检查超时。
+    @ViewBuilder
+    private var sidebarList: some View {
+        List(selection: Binding(
+            get: { currentDestination.rawValue },
+            set: { sidebarRaw = $0 }
+        )) {
+            Section {
+                ForEach(ProductLine.allCases) { line in
+                    sidebarLineRow(for: line)
+                }
+            } header: {
+                Text(L("line.switch"))
+            }
+            Section {
+                ForEach(availableDestinations) { dest in
+                    NavigationLink(value: dest.rawValue) {
+                        Label(L(dest.titleKey), systemImage: dest.icon)
+                    }
+                }
+            }
+        }
+        .navigationTitle(L("app.name"))
+    }
+
+    /// 产品线切换行：把标题与图标的两个三元表达式拆到局部变量，
+    /// 使 Label 只接收简单 String 参数。
+    @ViewBuilder
+    private func sidebarLineRow(for line: ProductLine) -> some View {
+        let title: String = line == .chinese ? L("line.chinese") : L("line.western")
+        let iconName: String = appState.line == line ? "checkmark.circle.fill" : "circle"
+        Button {
+            appState.selectLine(line)
+        } label: {
+            Label(title, systemImage: iconName)
+        }
     }
 
     private var tabView: some View {

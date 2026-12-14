@@ -179,7 +179,6 @@ struct UserProfileView: View {
             }
         }
         .presentationDetents([.large])
-        .modifier(AdaptiveSheetStyle())
     }
 
     private var medalHeader: some View {

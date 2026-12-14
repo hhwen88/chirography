@@ -281,12 +281,10 @@ struct ChineseCreationView: View {
                 currentBookIndex = library.allBooks.firstIndex { $0.id == entry.id } ?? -1
                 showTraceLibrary = false
             }
-            .modifier(AdaptiveSheetStyle())
         }
         // 用 item 绑定，避免结果与 isPresented 两个状态不同步导致空白页。
         .sheet(item: $evaluation) { result in
             TraceResultView(evaluation: result)
-                .modifier(AdaptiveSheetStyle())
         }
         .sheet(isPresented: $showProgress) { TraceProgressView() }
         .sheet(isPresented: $showExportOptions) { exportOptionsSheet }

@@ -318,7 +318,6 @@ enum ExportCompositor {
             }
         } else {
             let string = NSString(string: text)
-            let size = string.size(withAttributes: attributes)
             string.draw(at: CGPoint(x: box.minX + padX, y: box.minY + padY),
                         withAttributes: attributes)
         }

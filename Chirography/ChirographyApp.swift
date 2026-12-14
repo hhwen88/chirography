@@ -67,8 +67,7 @@ struct ChirographyApp: App {
                     Button {
                         appState.selectLine(line)
                     } label: {
-                        Label(line == .chinese ? L("line.chinese") : L("line.western"),
-                              systemImage: appState.line == line ? "checkmark" : "circle")
+                        lineMenuLabel(for: line)
                     }
                     .keyboardShortcut(line == .chinese ? "1" : "2", modifiers: .command)
                 }
@@ -87,6 +86,14 @@ struct ChirographyApp: App {
             .environmentObject(settings)
             .environmentObject(session)
         }
+    }
+
+    /// 把产品线菜单项标题/图标拆到局部变量，避免 commands 里出现
+    /// 与 RootView 侧边栏相同的三元 Label 类型检查超时。
+    private func lineMenuLabel(for line: ProductLine) -> some View {
+        let title: String = line == .chinese ? L("line.chinese") : L("line.western")
+        let iconName: String = appState.line == line ? "checkmark" : "circle"
+        return Label(title, systemImage: iconName)
     }
 }
 

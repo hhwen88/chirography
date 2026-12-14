@@ -145,13 +145,10 @@ struct GalleryView: View {
         }
         .sheet(isPresented: $showProfile) {
             UserProfileView()
-                // iPad 上 large detent 会占满屏幕且无法调整，改用可缩放的 formSheet。
                 .presentationDetents([.large])
-                .modifier(AdaptiveSheetStyle())
         }
         .sheet(item: $selectedWork) { work in
             WorkDetailView(work: work, shareItem: $shareItem)
-                .modifier(AdaptiveSheetStyle())
         }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .alert(L("gallery.deleteAll"), isPresented: $showDeleteAllConfirm) {
@@ -348,7 +345,6 @@ struct WorkDetailView: View {
                 }
             }
             .presentationDetents([.medium])
-            .modifier(AdaptiveSheetStyle())
         }
     }
 
