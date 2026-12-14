@@ -104,12 +104,15 @@ struct RootView: View {
 
     /// iPad 侧边栏。独立成计算属性，避免 NavigationSplitView 的 content 闭包里
     /// 同时塞入 List + Binding + ForEach + 三元 Label 导致编译器类型检查超时。
+    ///
+    /// 这里刻意不用 `List(selection:)`：iOS 上它的 content-builder 重载只接受
+    /// `Binding<Set<SelectionValue>>?`（多选），单选 non-optional 版是 macOS 13+
+    /// 专属，传 `Binding<String?>` 又无法匹配多选重载——无论哪种写法都会在 iOS
+    /// 编译期报 "unavailable in iOS"。改为手动管理选中态，detail 由
+    /// `currentDestination`（派生自 sidebarRaw）驱动，彻底避开重载歧义。
     @ViewBuilder
     private var sidebarList: some View {
-        List(selection: Binding(
-            get: { currentDestination.rawValue },
-            set: { sidebarRaw = $0 }
-        )) {
+        List {
             Section {
                 ForEach(ProductLine.allCases) { line in
                     sidebarLineRow(for: line)
@@ -119,9 +122,19 @@ struct RootView: View {
             }
             Section {
                 ForEach(availableDestinations) { dest in
-                    NavigationLink(value: dest.rawValue) {
+                    Button {
+                        sidebarRaw = dest.rawValue
+                    } label: {
                         Label(L(dest.titleKey), systemImage: dest.icon)
+                            .foregroundColor(
+                                currentDestination.rawValue == dest.rawValue
+                                    ? Color(uiColor: settings.themeColor.uiColor)
+                                    : Color.primary
+                            )
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
             }
         }
