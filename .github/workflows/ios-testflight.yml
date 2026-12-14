@@ -199,11 +199,12 @@ jobs:
 
       - name: 失败时上传完整构建日志
         if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: archive-log-${{ inputs.market_version }}-${{ inputs.build_number }}
           path: build/archive.log
-          retention-days: 7
+          retention-days: 3
 
       - name: 导出 IPA
         run: |
@@ -273,12 +274,15 @@ jobs:
           fi
           echo "✅ 产物包含 Assets.car / CFBundleIconName / UILaunchScreen"
 
+      # 这一步只是把 IPA 留一份供下载，真正的交付是下面的 altool 上传 TestFlight。
+      # artifact 配额满时若让它失败，会连带阻断 TestFlight 上传，故必须降级为警告。
       - name: 上传 IPA 为构建产物
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: Chirography-iOS-${{ inputs.market_version }}-${{ inputs.build_number }}
           path: build/export/*.ipa
-          retention-days: 30
+          retention-days: 5
 
       - name: 上传到 TestFlight
         if: ${{ inputs.upload_testflight }}

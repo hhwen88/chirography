@@ -49,8 +49,9 @@ jobs:
 
       - name: Upload build log on failure
         if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: build-check-log
           path: build-check.log
-          retention-days: 7
+          retention-days: 3
