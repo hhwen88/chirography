@@ -370,4 +370,7 @@
 "western.paper.desc.watercolor" = "纸厚且纹理丰富，适合混合媒介书法与特殊效果。";
 "western.paper.desc.marker" = "光滑防渗透，使用酒精墨水也不易洇开。";
 "western.paper.desc.card" = "100g 以上平滑卡纸，不刮笔尖，初学者练习硬笔英文书法首选。";
+"menu.window" = "窗口";
+"menu.newWindow" = "新建书写窗口";
+"menu.switchLine" = "切换产品线";
 

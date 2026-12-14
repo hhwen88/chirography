@@ -370,4 +370,7 @@
 "western.paper.desc.watercolor" = "Thick, textured paper for mixed-media lettering and special effects.";
 "western.paper.desc.marker" = "Smooth, bleed-resistant surface that also handles alcohol inks without feathering.";
 "western.paper.desc.card" = "Smooth 100gsm+ card stock: inexpensive and kind to nibs, ideal for beginner practice.";
+"menu.window" = "Window";
+"menu.newWindow" = "New Writing Window";
+"menu.switchLine" = "Switch Script";
 

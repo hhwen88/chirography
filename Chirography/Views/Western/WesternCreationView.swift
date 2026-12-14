@@ -39,6 +39,9 @@ struct WesternCreationView: View {
 
     var body: some View {
         GeometryReader { geometry in
+            // 固定参考比例居中：iPad 旋转时画布只等比缩放，归一化笔迹不变形；
+            // 导出用同一个 canvasSize，屏幕与成品一致。
+            let contentSize = CanvasGeometry.fittedSize(in: geometry.size)
             ZStack {
                 InkCanvasView(strokes: $strokes,
                               brushStyle: settings.westernInstrument.brushStyle,
@@ -54,12 +57,15 @@ struct WesternCreationView: View {
                 frameOverlay
                     .allowsHitTesting(false)
             }
+            .frame(width: contentSize.width, height: contentSize.height)
+            .background(Color(uiColor: paperColor))
             .coordinateSpace(name: "canvas")
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onAppear {
-                canvasSize = geometry.size
+                canvasSize = contentSize
                 if forceShowGuides { session.snapshot.westernShowGuides = true }
             }
-            .onChange(of: geometry.size) { newSize in canvasSize = newSize }
+            .onChange(of: geometry.size) { _ in canvasSize = contentSize }
         }
         .background(Color(uiColor: paperColor))
         .navigationTitle(L("western.create.title"))
@@ -133,16 +139,19 @@ struct WesternCreationView: View {
         HStack(spacing: 4) {
             toolbarButton(title: L("common.undo"),
                           systemImage: "arrow.uturn.backward",
-                          isDisabled: strokes.isEmpty) { undo() }
+                          isDisabled: strokes.isEmpty,
+                          shortcut: .init("z", modifiers: .command)) { undo() }
             toolbarButton(title: L("common.redo"),
                           systemImage: "arrow.uturn.forward",
-                          isDisabled: redoStrokes.isEmpty) { redo() }
+                          isDisabled: redoStrokes.isEmpty,
+                          shortcut: .init("z", modifiers: [.command, .shift])) { redo() }
             toolbarButton(title: L("common.clear"),
                           systemImage: "trash",
                           isDisabled: strokes.isEmpty) { clearCanvas() }
             toolbarButton(title: L("common.save"),
                           systemImage: "square.and.arrow.down",
-                          isTinted: true) {
+                          isTinted: true,
+                          shortcut: .init("s", modifiers: .command)) {
                 saveToGallery()
                 saveConfirmation = true
             }
@@ -156,6 +165,7 @@ struct WesternCreationView: View {
 
     private func toolbarButton(title: String, systemImage: String,
                                isDisabled: Bool = false, isTinted: Bool = false,
+                               shortcut: KeyboardShortcut? = nil,
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 2) {
@@ -176,6 +186,20 @@ struct WesternCreationView: View {
                          ? Color(uiColor: settings.themeColor.uiColor)
                          : Color.primary)
         .accessibilityLabel(title)
+        // 外接键盘快捷键（iPadOS / macOS）：仅传给指定了 shortcut 的按钮。
+        .modifier(OptionalKeyboardShortcut(shortcut: shortcut))
+    }
+
+    /// 让快捷键可选：SwiftUI 的 .keyboardShortcut 没有直接接受 nil 的重载。
+    private struct OptionalKeyboardShortcut: ViewModifier {
+        let shortcut: KeyboardShortcut?
+        func body(content: Content) -> some View {
+            if let shortcut = shortcut {
+                content.keyboardShortcut(shortcut)
+            } else {
+                content
+            }
+        }
     }
 
     private var exportSheet: some View {

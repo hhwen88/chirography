@@ -93,6 +93,7 @@ struct GuideSheetView: View {
                 selectCopybook(entry)
                 showLibrary = false
             }
+            .modifier(AdaptiveSheetStyle())
         }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .alert(L("common.print"), isPresented: $printAlert) {

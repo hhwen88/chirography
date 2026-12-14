@@ -125,6 +125,7 @@ struct SettingsView: View {
     @EnvironmentObject private var settings: SettingsManager
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var session: SessionState
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var authMessage = ""
     @State private var showAuthAlert = false
 
@@ -135,66 +136,28 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 18) {
                 brandCard
 
-                SettingsCard(title: L("settings.section.general"),
-                             systemImage: "gearshape",
-                             accent: accent) {
-                    languageMenu
-                    settingsDivider
-                    themeMenu
-                    settingsDivider
-                    paperMenu
-                    settingsFooter(L("settings.general.tip"))
-                }
+                if sizeClass == .regular {
+                    // iPad 宽屏：偏好/书写 与 隐私/法律分成左右两列，减少纵向滚动。
+                    HStack(alignment: .top, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 18) {
+                            generalCard
+                            writingCard
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
 
-                SettingsCard(title: L("settings.section.writing"),
-                             systemImage: "pencil.tip",
-                             accent: accent) {
-                    instrumentMenu
-                    settingsDivider
-                    sensitivityControl
-                    settingsFooter(L("settings.writing.tip"))
-                }
-
-                SettingsCard(title: L("settings.section.security"),
-                             systemImage: "lock",
-                             accent: accent) {
-                    biometricRow
-                    settingsFooter(L("settings.biometrics.tip"))
-                }
-
-                SettingsCard(title: L("settings.section.legal"),
-                             systemImage: "info.circle",
-                             accent: accent) {
-                    settingsNavigationRow(title: L("settings.guide"),
-                                          icon: "book.closed",
-                                          color: .blue) {
-                        LegalTextView(title: L("settings.guide"), resourceName: "guide")
+                        VStack(alignment: .leading, spacing: 18) {
+                            securityCard
+                            legalCard
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    settingsDivider
-                    settingsNavigationRow(title: L("settings.privacy"),
-                                          icon: "hand.raised",
-                                          color: .teal) {
-                        LegalTextView(title: L("settings.privacy"), resourceName: "privacy")
+                } else {
+                    VStack(alignment: .leading, spacing: 18) {
+                        generalCard
+                        writingCard
+                        securityCard
+                        legalCard
                     }
-                    settingsDivider
-                    settingsNavigationRow(title: L("settings.terms"),
-                                          icon: "doc.text",
-                                          color: .indigo) {
-                        LegalTextView(title: L("settings.terms"), resourceName: "terms")
-                    }
-                    settingsDivider
-                    settingsNavigationRow(title: L("settings.contact"),
-                                          icon: "envelope",
-                                          color: .orange) {
-                        contactView
-                    }
-                    settingsDivider
-                    settingsNavigationRow(title: L("settings.about"),
-                                          icon: "info.circle",
-                                          color: .purple) {
-                        AboutView()
-                    }
-                    settingsFooter(L("settings.legal.tip"))
                 }
             }
             .padding(.horizontal, 16)
@@ -210,6 +173,78 @@ struct SettingsView: View {
             Button(L("common.done"), role: .cancel) {}
         } message: {
             Text(authMessage)
+        }
+    }
+
+    // MARK: - 设置分组卡片（宽屏分栏与窄屏单列共用）
+
+    private var generalCard: some View {
+        SettingsCard(title: L("settings.section.general"),
+                     systemImage: "gearshape",
+                     accent: accent) {
+            languageMenu
+            settingsDivider
+            themeMenu
+            settingsDivider
+            paperMenu
+            settingsFooter(L("settings.general.tip"))
+        }
+    }
+
+    private var writingCard: some View {
+        SettingsCard(title: L("settings.section.writing"),
+                     systemImage: "pencil.tip",
+                     accent: accent) {
+            instrumentMenu
+            settingsDivider
+            sensitivityControl
+            settingsFooter(L("settings.writing.tip"))
+        }
+    }
+
+    private var securityCard: some View {
+        SettingsCard(title: L("settings.section.security"),
+                     systemImage: "lock",
+                     accent: accent) {
+            biometricRow
+            settingsFooter(L("settings.biometrics.tip"))
+        }
+    }
+
+    private var legalCard: some View {
+        SettingsCard(title: L("settings.section.legal"),
+                     systemImage: "info.circle",
+                     accent: accent) {
+            settingsNavigationRow(title: L("settings.guide"),
+                                  icon: "book.closed",
+                                  color: .blue) {
+                LegalTextView(title: L("settings.guide"), resourceName: "guide")
+            }
+            settingsDivider
+            settingsNavigationRow(title: L("settings.privacy"),
+                                  icon: "hand.raised",
+                                  color: .teal) {
+                LegalTextView(title: L("settings.privacy"), resourceName: "privacy")
+            }
+            settingsDivider
+            settingsNavigationRow(title: L("settings.terms"),
+                                  icon: "doc.text",
+                                  color: .indigo) {
+                LegalTextView(title: L("settings.terms"), resourceName: "terms")
+            }
+            settingsDivider
+            settingsNavigationRow(title: L("settings.contact"),
+                                  icon: "envelope",
+                                  color: .orange) {
+                contactView
+            }
+            settingsDivider
+            settingsNavigationRow(title: L("settings.about"),
+                                  icon: "info.circle",
+                                  color: .purple) {
+                AboutView()
+            }
+            settingsFooter(L("settings.legal.tip"))
         }
     }
 

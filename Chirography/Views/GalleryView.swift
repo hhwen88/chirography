@@ -3,6 +3,7 @@ import SwiftUI
 import PhotosUI
 
 struct GalleryView: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @ObservedObject private var store: GalleryStore = .shared
     @State private var selectedWork: Work?
     @State private var shareItem: ShareItem?
@@ -13,7 +14,11 @@ struct GalleryView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var showProfile = false
 
-    private let columns = [GridItem(.adaptive(minimum: 130), spacing: 12)]
+    /// iPad 宽屏用更大的卡片，充分利用横向空间；iPhone 保持紧凑网格。
+    private var columns: [GridItem] {
+        let minimum: CGFloat = sizeClass == .regular ? 200 : 130
+        return [GridItem(.adaptive(minimum: minimum), spacing: 12)]
+    }
 
     /// 当前分类下的作品，再按书体筛选与关键词检索。
     private var filteredWorks: [Work] {
@@ -140,9 +145,13 @@ struct GalleryView: View {
         }
         .sheet(isPresented: $showProfile) {
             UserProfileView()
+                // iPad 上 large detent 会占满屏幕且无法调整，改用可缩放的 formSheet。
+                .presentationDetents([.large])
+                .modifier(AdaptiveSheetStyle())
         }
         .sheet(item: $selectedWork) { work in
             WorkDetailView(work: work, shareItem: $shareItem)
+                .modifier(AdaptiveSheetStyle())
         }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .alert(L("gallery.deleteAll"), isPresented: $showDeleteAllConfirm) {
@@ -184,7 +193,8 @@ struct GalleryView: View {
                         Color.gray.opacity(0.2)
                     }
                 }
-                .frame(width: 130, height: 130)
+                .frame(maxWidth: .infinity)
+                .aspectRatio(1, contentMode: .fit)
                 .clipped()
                 .cornerRadius(8)
 
@@ -338,6 +348,7 @@ struct WorkDetailView: View {
                 }
             }
             .presentationDetents([.medium])
+            .modifier(AdaptiveSheetStyle())
         }
     }
 

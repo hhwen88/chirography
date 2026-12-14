@@ -104,14 +104,22 @@ struct ChineseCreationView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            // 装裱只占外围环带；内容区按框宽内缩，与导出的 contentRect 几何一致，
-            // 笔迹、字帖、落款、印章全部落在装裱窗口内，切换不同裱也不会跑到裱外。
+            // iPad 横竖屏切换时可用区宽高比会从 4:3 变到 3:4。笔迹存的是归一化坐标，
+            // 若画布跟着可用区变形，同一幅字就会被拉伸。这里让内容画布恒为参考比例
+            // （1:1.414 竖幅），旋转只做等比缩放，笔迹与落款比例不变；导出的尺寸也取
+            // 同一个 canvasSize，屏幕与成品完全一致。装裱只占内容区外围环带。
             let frame = session.snapshot.chineseFrame
-            let mountInset: CGFloat = frame == .none
+            let ratio = frame.paddingRatio
+            let reserve = ratio * min(geometry.size.width, geometry.size.height)
+            let contentAvailable = CGSize(width: max(1, geometry.size.width - reserve * 2),
+                                          height: max(1, geometry.size.height - reserve * 2))
+            let contentSize = CanvasGeometry.fittedSize(in: contentAvailable)
+            let mountInset = frame == .none
                 ? 0
-                : frame.paddingRatio * min(geometry.size.width, geometry.size.height)
-            let contentSize = CGSize(width: max(1, geometry.size.width - mountInset * 2),
-                                     height: max(1, geometry.size.height - mountInset * 2))
+                : CanvasGeometry.mountInset(for: ratio,
+                                            contentShortSide: min(contentSize.width, contentSize.height))
+            let outerSize = CGSize(width: contentSize.width + mountInset * 2,
+                                   height: contentSize.height + mountInset * 2)
 
             ZStack {
                 if frame != .none {
@@ -119,6 +127,7 @@ struct ChineseCreationView: View {
                                       frame: frame,
                                       inset: mountInset,
                                       darkPaper: settings.chinesePaper.isDark)
+                        .frame(width: outerSize.width, height: outerSize.height)
                         .allowsHitTesting(false)
                 }
 
@@ -272,10 +281,12 @@ struct ChineseCreationView: View {
                 currentBookIndex = library.allBooks.firstIndex { $0.id == entry.id } ?? -1
                 showTraceLibrary = false
             }
+            .modifier(AdaptiveSheetStyle())
         }
         // 用 item 绑定，避免结果与 isPresented 两个状态不同步导致空白页。
         .sheet(item: $evaluation) { result in
             TraceResultView(evaluation: result)
+                .modifier(AdaptiveSheetStyle())
         }
         .sheet(isPresented: $showProgress) { TraceProgressView() }
         .sheet(isPresented: $showExportOptions) { exportOptionsSheet }
@@ -291,10 +302,12 @@ struct ChineseCreationView: View {
                     Image(systemName: "arrow.uturn.backward")
                 }
                 .disabled(strokes.isEmpty)
+                .keyboardShortcut("z", modifiers: .command)
                 Button { redo() } label: {
                     Image(systemName: "arrow.uturn.forward")
                 }
                 .disabled(redoStrokes.isEmpty)
+                .keyboardShortcut("z", modifiers: [.command, .shift])
                 Button { clearCanvas() } label: {
                     Image(systemName: "trash")
                 }
@@ -332,6 +345,7 @@ struct ChineseCreationView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Color(uiColor: settings.themeColor.uiColor))
+                .keyboardShortcut("s", modifiers: .command)
 
                 Button { showExportOptions = true } label: {
                     Image(systemName: "square.and.arrow.up")

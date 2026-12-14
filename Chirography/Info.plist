@@ -48,8 +48,9 @@
 	<dict/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
+		<!-- iPadOS 多窗口：允许同一 App 打开多个书写窗口。 -->
 		<key>UIApplicationSupportsMultipleScenes</key>
-		<false/>
+		<true/>
 	</dict>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
