@@ -69,10 +69,13 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<!-- 完全离线：无网络权限、无相机/麦克风/通讯录/照片库权限、无后台模式、无 ATS 例外、无第三方 SDK。 -->
+	<!-- 完全离线：无网络、无麦克风/通讯录/后台模式、无 ATS 例外、无第三方 SDK；照片与相机均只在本地处理。 -->
 	<!-- 仅在用户主动开启「指纹/人脸解锁」时用于本地解锁；生物识别数据不离开设备。 -->
 	<key>NSFaceIDUsageDescription</key>
 	<string>用于解锁您的书法作品集，保护隐私内容。生物识别数据仅在本机验证，不会上传。</string>
+	<!-- 用户主动点「拍照临摹」时才调用相机；照片只在设备本地处理，不上传、不存储到云端。 -->
+	<key>NSCameraUsageDescription</key>
+	<string>用于拍摄字帖或文字作为临摹底图。照片仅在本机处理，不会上传或保存到服务器。</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

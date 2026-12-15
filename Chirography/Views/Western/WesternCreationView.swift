@@ -15,6 +15,11 @@ struct WesternCreationView: View {
     @State private var shareItem: ShareItem?
     @State private var saveConfirmation = false
     @State private var canvasSize: CGSize = CGSize(width: 1000, height: 1200)
+    /// 拍照临摹照片底图；rendered 为渲染缓存，写字时不现算 CI，避免卡顿。
+    @State private var photoGuide: UIImage?
+    @State private var photoGuideRendered: UIImage?
+    @State private var photoSource: PhotoSourcePicker.Source?
+    @State private var keepPhotoInExport = false
 
     init(showGuide: Bool = false, guideConfig: GuideSheetConfiguration = .default) {
         self.guideConfig = guideConfig
@@ -30,9 +35,26 @@ struct WesternCreationView: View {
         return config
     }
 
+    /// 照片底图与引导线互斥：有照片时优先显示照片灰度底图。
     private var guideImage: UIImage? {
+        if photoGuideRendered != nil { return photoGuideRendered }
         guard showGuide else { return nil }
         return GuideSheetRenderer.canvasGuideImage(config: effectiveGuideConfig, size: canvasSize)
+    }
+
+    private func rebuildPhotoGuide() {
+        guard let photoGuide else {
+            photoGuideRendered = nil
+            return
+        }
+        let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
+        photoGuideRendered = PhotoGuideRenderer.image(from: photoGuide, size: size)
+    }
+
+    private func clearPhotoGuide() {
+        photoGuide = nil
+        photoGuideRendered = nil
+        keepPhotoInExport = false
     }
 
     private var paperColor: UIColor { session.snapshot.westernPaper.uiColor }
@@ -99,6 +121,20 @@ struct WesternCreationView: View {
                             Text(item.displayName).tag(item)
                         }
                     }
+                    Divider()
+                    // 拍照临摹：照片只在本地处理成灰度底图。
+                    Button { photoSource = .camera } label: {
+                        Label(L("photo.camera"), systemImage: "camera")
+                    }
+                    Button { photoSource = .photoLibrary } label: {
+                        Label(L("photo.library"), systemImage: "photo.on.rectangle")
+                    }
+                    if photoGuide != nil {
+                        Button(role: .destructive) { clearPhotoGuide() } label: {
+                            Label(L("photo.clear"), systemImage: "photo.slash")
+                        }
+                    }
+                    Divider()
                     Toggle(L("guide.showLines"), isOn: $session.snapshot.westernShowGuides)
                 } label: {
                     Image(systemName: "paintbrush")
@@ -109,6 +145,11 @@ struct WesternCreationView: View {
         // ToolbarItem 挤到屏幕外，导致右侧按钮文字不可见。
         .safeAreaInset(edge: .bottom) { bottomToolbar }
         .sheet(isPresented: $showingExportSheet) { exportSheet }
+        .sheet(item: $photoSource) { source in
+            PhotoSourcePicker(source: source, image: $photoGuide)
+        }
+        .onChange(of: photoGuide) { _ in rebuildPhotoGuide() }
+        .onChange(of: canvasSize) { _ in rebuildPhotoGuide() }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .alert(L("create.saved"), isPresented: $saveConfirmation) {
             Button(L("common.done"), role: .cancel) {}
@@ -207,6 +248,11 @@ struct WesternCreationView: View {
     private var exportSheet: some View {
         NavigationStack {
             Form {
+                if photoGuide != nil {
+                    Section(L("photo.export.section")) {
+                        Toggle(L("photo.export.keep"), isOn: $keepPhotoInExport)
+                    }
+                }
                 Picker("", selection: $session.snapshot.westernExportSize) {
                     ForEach(ExportCanvasSize.allCases) { size in
                         Text(size.displayName).tag(size)
@@ -233,11 +279,18 @@ struct WesternCreationView: View {
     private func artwork() -> UIImage? {
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
         let keepGuides = session.snapshot.westernKeepGuides && showGuide
+        // 底图画在笔迹之下，和屏幕画布一致；不能再在合成阶段叠加。
+        // 照片底图默认不进成品，仅在用户打开开关时合成；否则沿用引导线逻辑。
+        let exportGuide: UIImage?
+        if photoGuide != nil {
+            exportGuide = keepPhotoInExport ? photoGuideRendered : nil
+        } else {
+            exportGuide = keepGuides ? guideImage : nil
+        }
         let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor,
                                        grain: session.snapshot.westernPaper.grain,
                                        absorption: session.snapshot.westernPaper.inkAbsorption,
-                                       // 引导线画在笔迹之下，和屏幕画布一致；不能再在合成阶段叠加。
-                                       guideImage: keepGuides ? guideImage : nil)
+                                       guideImage: exportGuide)
         let options = ArtworkOptions.western(paper: paperColor,
                                              frame: session.snapshot.westernFrame,
                                              target: session.snapshot.westernExportSize.targetSize,

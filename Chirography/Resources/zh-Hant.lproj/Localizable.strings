@@ -380,4 +380,9 @@
 "canvas.fill.hint.fill" = "畫布鋪滿整個區域；旋轉 iPad 後筆跡比例可能變化。";
 "canvas.fill.hint.fit" = "保持 A4 直幅比例；旋轉不變形，四周有少量留白。";
 "canvas.fill.hint.adaptive" = "橫屏用寬幅、直屏用直幅，各方向都盡量鋪滿。";
+"photo.camera" = "拍照臨摹";
+"photo.library" = "從相簿選照片臨摹";
+"photo.clear" = "移除照片底圖";
+"photo.export.section" = "照片底圖";
+"photo.export.keep" = "匯出時保留照片底圖";
 

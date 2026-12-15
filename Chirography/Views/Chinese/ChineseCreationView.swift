@@ -35,6 +35,13 @@ struct ChineseCreationView: View {
     /// 拖动叠加层时的起始归一化位置。拖动必须用「起点 + 位移」，不能用指尖绝对坐标，
     /// 否则手指一落下落款就跳到指尖，抓不住、也调不准。
     @State private var overlayDragOrigin: CGPoint?
+    /// 拍照/相册导入的临摹照片底图（本地处理，不上传）。photoGuideRendered 是渲染缓存，
+    /// 写字时每笔都会触发 body 重算，绝不能在计算属性里现算 CI 灰度，否则落笔卡顿。
+    @State private var photoGuide: UIImage?
+    @State private var photoGuideRendered: UIImage?
+    @State private var photoSource: PhotoSourcePicker.Source?
+    /// 导出时是否把照片底图一起合成；默认关闭，成品只保留用户墨迹。
+    @State private var keepPhotoInExport = false
     /// 当前字帖库条目索引；-1 表示自定义文本或尚未定位。
     /// 用显式状态跟踪，避免每次靠文本匹配（自定义文本永远匹配不到，按钮会永久禁用）。
     @State private var currentBookIndex: Int = -1
@@ -267,6 +274,19 @@ struct ChineseCreationView: View {
                             }
                         }
                         Divider()
+                        // 拍照临摹：相机与相册二选一，照片只在本地处理成灰度底图。
+                        Button { photoSource = .camera } label: {
+                            Label(L("photo.camera"), systemImage: "camera")
+                        }
+                        Button { photoSource = .photoLibrary } label: {
+                            Label(L("photo.library"), systemImage: "photo.on.rectangle")
+                        }
+                        if photoGuide != nil {
+                            Button(role: .destructive) { clearPhotoGuide() } label: {
+                                Label(L("photo.clear"), systemImage: "photo.slash")
+                            }
+                        }
+                        Divider()
                         Button { showingOverlaySheet = true } label: {
                             Label(L("create.signature"), systemImage: "signature")
                         }
@@ -289,6 +309,11 @@ struct ChineseCreationView: View {
         }
         .sheet(isPresented: $showingOverlaySheet) { overlayEditor }
         .sheet(isPresented: $showSignatureQuick) { signatureQuickSheet }
+        .sheet(item: $photoSource) { source in
+            PhotoSourcePicker(source: source, image: $photoGuide)
+        }
+        .onChange(of: photoGuide) { _ in rebuildPhotoGuide() }
+        .onChange(of: canvasSize) { _ in rebuildPhotoGuide() }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .sheet(isPresented: $showTraceLibrary) {
             CopybookLibraryView { entry in
@@ -372,7 +397,26 @@ struct ChineseCreationView: View {
 
     /// 描红范字底图：交给 InkCanvasView 在纸纹之后、笔迹之前合成，
     /// 保证用户临摹的墨迹压在范字之上，而不是被范字盖在最底层。
+    /// 选中照片或画布尺寸变化时重渲染灰度底图（只在这里做 CI 处理，避免落笔卡顿）。
+    private func rebuildPhotoGuide() {
+        guard let photoGuide else {
+            photoGuideRendered = nil
+            return
+        }
+        let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
+        photoGuideRendered = PhotoGuideRenderer.image(from: photoGuide, size: size)
+    }
+
+    private func clearPhotoGuide() {
+        photoGuide = nil
+        photoGuideRendered = nil
+        keepPhotoInExport = false
+    }
+
+    /// 实际显示在画布底层的图：照片底图优先，其次才是范字格线。
+    /// 两者互斥，避免照片和范字叠在一起看不清。
     private var traceGuideImage: UIImage? {
+        if photoGuideRendered != nil { return photoGuideRendered }
         guard isTrace, !traceCharacters.isEmpty else { return nil }
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
         return TraceGuideRenderer.image(characters: traceCharacters,
@@ -702,6 +746,11 @@ struct ChineseCreationView: View {
     private var exportOptionsSheet: some View {
         NavigationStack {
             Form {
+                if photoGuide != nil {
+                    Section(L("photo.export.section")) {
+                        Toggle(L("photo.export.keep"), isOn: $keepPhotoInExport)
+                    }
+                }
                 Section(L("export.title")) {
                     Button {
                         exportPNG()
@@ -737,7 +786,10 @@ struct ChineseCreationView: View {
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
         let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor,
                                        grain: settings.chinesePaper.grain,
-                                       absorption: settings.chinesePaper.inkAbsorption)
+                                       absorption: settings.chinesePaper.inkAbsorption,
+                                       // 照片底图默认不进成品；仅在用户打开开关时一起合成，
+                                       // 且画在笔迹之下，保持屏幕与导出层次一致。
+                                       guideImage: keepPhotoInExport ? photoGuideRendered : nil)
         var options = ArtworkOptions.chinese(paper: paperColor,
                                              frame: session.snapshot.chineseFrame,
                                              material: session.snapshot.chineseFrame == .none
