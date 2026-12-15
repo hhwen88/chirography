@@ -25,32 +25,26 @@ struct CopybookView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            Group {
-                // iPad（regular）固定左右分栏：配置区 320、预览区吃掉剩余宽度，
-                // 竖屏也不会退到单列把预览挤成一条。
-                if sizeClass == .regular || geometry.size.width >= 760 {
-                    HStack(alignment: .top, spacing: 16) {
-                        configurationPanel
-                            .frame(width: 320)
-                        previewPanel
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // 配置与预览同处一块、垂直排布，整块铺满可用宽度。
+            // iPad（regular）上让配置区横向铺开、按内容自适应高度，预览占满剩余高度，
+            // 不再拆成左右两栏；iPhone 上配置区限制高度并收进滚动区，给预览留空间。
+            VStack(spacing: 8) {
+                if sizeClass == .regular {
+                    configurationPanel
+                        .frame(maxWidth: .infinity)
                 } else {
-                    VStack(spacing: 8) {
-                        // 配置区压缩为可滚动区，把剩余高度尽量留给纸张预览。
-                        ScrollView {
-                            configurationPanel
-                        }
-                        .frame(maxHeight: min(340, geometry.size.height * 0.42))
-
-                        Divider()
-
-                        previewPanel
-                            .frame(maxHeight: .infinity)
+                    ScrollView {
+                        configurationPanel
                     }
+                    .frame(maxHeight: min(340, geometry.size.height * 0.42))
                 }
+
+                Divider()
+
+                previewPanel
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(12)
         }
         .background(Color(uiColor: settings.chinesePaper.uiColor.withAlphaComponent(0.35)))

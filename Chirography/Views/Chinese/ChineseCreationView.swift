@@ -14,6 +14,8 @@ struct ChineseCreationView: View {
 
     @EnvironmentObject private var settings: SettingsManager
     @EnvironmentObject private var session: SessionState
+    /// iPad 上落款弹窗用 .large 全高显示，避免内容被挤在半屏里上下滚动；iPhone 保持原尺寸。
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var strokes: [InkStroke] = []
     @State private var redoStrokes: [InkStroke] = []
@@ -30,6 +32,9 @@ struct ChineseCreationView: View {
     @State private var showSignatureQuick = false
     /// 当前选中的画布叠加层；只有选中后才显示删除按钮，避免落款未选中时出现「×」。
     @State private var selectedOverlay: OverlayTarget?
+    /// 拖动叠加层时的起始归一化位置。拖动必须用「起点 + 位移」，不能用指尖绝对坐标，
+    /// 否则手指一落下落款就跳到指尖，抓不住、也调不准。
+    @State private var overlayDragOrigin: CGPoint?
     /// 当前字帖库条目索引；-1 表示自定义文本或尚未定位。
     /// 用显式状态跟踪，避免每次靠文本匹配（自定义文本永远匹配不到，按钮会永久禁用）。
     @State private var currentBookIndex: Int = -1
@@ -174,13 +179,22 @@ struct ChineseCreationView: View {
             }
             .onChange(of: geometry.size) { _ in canvasSize = contentSize }
             .onChange(of: session.snapshot.chineseFrame) { _ in canvasSize = contentSize }
-            // 重新落笔即视为取消选中，删除按钮自动收起。
-            .onChange(of: strokes.count) { _ in selectedOverlay = nil }
+            // 重新落笔即视为取消选中，删除按钮与选中框自动收起。
+            .onChange(of: strokes.count) { _ in
+                selectedOverlay = nil
+                overlayDragOrigin = nil
+            }
             .onChange(of: session.snapshot.signature) { newValue in
-                if newValue.isEmpty && selectedOverlay == .signature { selectedOverlay = nil }
+                if newValue.isEmpty && selectedOverlay == .signature {
+                    selectedOverlay = nil
+                    overlayDragOrigin = nil
+                }
             }
             .onChange(of: session.snapshot.sealText) { newValue in
-                if newValue.count < 2 && selectedOverlay == .seal { selectedOverlay = nil }
+                if newValue.count < 2 && selectedOverlay == .seal {
+                    selectedOverlay = nil
+                    overlayDragOrigin = nil
+                }
             }
             .onChange(of: session.snapshot.traceStyle) { _ in
                 guard isTrace else { return }
@@ -398,13 +412,43 @@ struct ChineseCreationView: View {
                         .overlay(border)
                 }
             }
-            .simultaneousGesture(TapGesture().onEnded { selectedOverlay = .signature })
-            .gesture(DragGesture(coordinateSpace: .named("canvas"))
-                .onChanged { value in
-                    selectedOverlay = .signature
-                    session.snapshot.signatureX = min(1, max(0, value.location.x / max(1, canvasSize.width)))
-                    session.snapshot.signatureY = min(1, max(0, value.location.y / max(1, canvasSize.height)))
-                })
+            // 竖排落款整条只有二十来磅宽，直接拿文字当命中区手指几乎点不中。
+            // 加透明内边距 + contentShape 把热区扩到 44pt 以上，视觉位置不变。
+            .padding(14)
+            .contentShape(Rectangle())
+            // 选中后给虚线框，用户才知道「已选中、可拖动」。
+            .overlay {
+                if showsSignatureDelete {
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(Color.accentColor.opacity(0.9),
+                                      style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+                        .padding(4)
+                        .allowsHitTesting(false)
+                }
+            }
+            // 拖动用「起点 + 位移」，不能用指尖绝对坐标，否则一按就跳到指尖。
+            // 纯点击（位移极小）也要能选中，便于随后拖动或删除。
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        selectedOverlay = .signature
+                        if overlayDragOrigin == nil {
+                            overlayDragOrigin = CGPoint(x: session.snapshot.signatureX,
+                                                        y: session.snapshot.signatureY)
+                        }
+                        let origin = overlayDragOrigin ?? .zero
+                        session.snapshot.signatureX = min(1, max(0,
+                            origin.x + value.translation.width / max(1, canvasSize.width)))
+                        session.snapshot.signatureY = min(1, max(0,
+                            origin.y + value.translation.height / max(1, canvasSize.height)))
+                    }
+                    .onEnded { value in
+                        overlayDragOrigin = nil
+                        if hypot(value.translation.width, value.translation.height) < 6 {
+                            selectedOverlay = .signature
+                        }
+                    }
+            )
 
             if showsSignatureDelete {
                 Button {
@@ -444,13 +488,39 @@ struct ChineseCreationView: View {
                                      : Color(uiColor: InkColor.cinnabar.uiColor))
             }
             .frame(width: sealSize, height: sealSize)
-            .simultaneousGesture(TapGesture().onEnded { selectedOverlay = .seal })
-            .gesture(DragGesture(coordinateSpace: .named("canvas"))
-                .onChanged { value in
-                    selectedOverlay = .seal
-                    session.snapshot.sealX = min(1, max(0, value.location.x / max(1, canvasSize.width)))
-                    session.snapshot.sealY = min(1, max(0, value.location.y / max(1, canvasSize.height)))
-                })
+            // 印章热区同样放大，避免手指点在边框细线上落空。
+            .padding(10)
+            .contentShape(Rectangle())
+            .overlay {
+                if showsSealDelete {
+                    RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(Color.accentColor.opacity(0.9),
+                                      style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+                        .padding(4)
+                        .allowsHitTesting(false)
+                }
+            }
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        selectedOverlay = .seal
+                        if overlayDragOrigin == nil {
+                            overlayDragOrigin = CGPoint(x: session.snapshot.sealX,
+                                                        y: session.snapshot.sealY)
+                        }
+                        let origin = overlayDragOrigin ?? .zero
+                        session.snapshot.sealX = min(1, max(0,
+                            origin.x + value.translation.width / max(1, canvasSize.width)))
+                        session.snapshot.sealY = min(1, max(0,
+                            origin.y + value.translation.height / max(1, canvasSize.height)))
+                    }
+                    .onEnded { value in
+                        overlayDragOrigin = nil
+                        if hypot(value.translation.width, value.translation.height) < 6 {
+                            selectedOverlay = .seal
+                        }
+                    }
+            )
 
             if showsSealDelete {
                 Button {
@@ -508,7 +578,8 @@ struct ChineseCreationView: View {
                     Button(L("common.done")) { showSignatureQuick = false }
                 }
             }
-            .presentationDetents([.medium])
+            // iPad 宽度类为 regular，用整屏高度一次看全；iPhone 仍是半屏卡片。
+            .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.medium])
         }
     }
 
@@ -624,7 +695,8 @@ struct ChineseCreationView: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        // iPad 默认直接给整屏高度，落款/模板/印章三段一次看全；iPhone 允许在半屏与全屏间拖动。
+        .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.medium, .large])
     }
 
     private var exportOptionsSheet: some View {
