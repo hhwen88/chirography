@@ -31,38 +31,32 @@ struct GuideSheetView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            Group {
-                // iPad（regular）无论横竖屏都用左右分栏，配置区固定、预览区吃掉剩余宽度，
-                // 避免竖屏落到窄屏单列后预览被挤成一条、四周大片留白。
-                if sizeClass == .regular || geometry.size.width >= 760 {
-                    HStack(alignment: .top, spacing: 16) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            configurationFields
-                            actionButtons
-                        }
-                        .frame(width: 300)
-                        previewPanel
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    VStack(spacing: 8) {
-                        ScrollView {
-                            configurationFields
-                        }
-                        .frame(maxHeight: min(270, geometry.size.height * 0.34))
-
-                        // 按钮固定在配置区下方，不再随配置区滚动，
-                        // 保证「开始临摹」无需滑动即可看到。
+            // 配置与预览同处一块、垂直排布，整块铺满宽度——iPad 不再拆成左右两栏。
+            // 操作按钮始终固定在配置区下方、不随配置滚动，「开始临摹」无需滑动即可看到。
+            VStack(spacing: 8) {
+                if sizeClass == .regular {
+                    // iPad 配置区横向铺开、按内容自适应高度，预览吃满剩余高度。
+                    VStack(alignment: .leading, spacing: 10) {
+                        configurationFields
                         actionButtons
-
-                        Divider()
-
-                        previewPanel
-                            .frame(maxHeight: .infinity)
                     }
+                    .frame(maxWidth: .infinity)
+                } else {
+                    // iPhone 配置区收进限高滚动区，按钮固定在其下方。
+                    ScrollView {
+                        configurationFields
+                    }
+                    .frame(maxHeight: min(270, geometry.size.height * 0.34))
+
+                    actionButtons
                 }
+
+                Divider()
+
+                previewPanel
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(12)
         }
         .background(Color(uiColor: session.snapshot.westernPaper.uiColor.withAlphaComponent(0.22)))
@@ -305,7 +299,7 @@ struct GuideSheetView: View {
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
-                        // 窄屏收约两行给固定按钮行；iPad 放开上限，让预览铺满右侧可用区。
+                        // 窄屏收约两行给固定按钮行；iPad 放开上限，让预览吃满配置区下方的剩余高度。
                         // 渲染始终是 2400pt 高分辨率，放大显示也不糊。
                         .frame(maxHeight: sizeClass == .regular ? nil : 330)
                         .cornerRadius(3)
