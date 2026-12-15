@@ -1,0 +1,2 @@
+/* App name shown under the icon on the Home Screen. Localized per system language. */
+"CFBundleDisplayName" = "Chirography";

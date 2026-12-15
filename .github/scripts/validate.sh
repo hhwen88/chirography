@@ -138,6 +138,65 @@ else
 fi
 
 echo
+echo "=== App 显示名本地化（InfoPlist.strings）==="
+python3 - <<'PY' || FAIL=1
+import os, re, sys
+base = 'Chirography/Resources'
+entry = re.compile(r'^\s*"(?:\\.|[^"\\])*"\s*=\s*"(?:\\.|[^"\\])*"\s*;\s*(?://.*)?$')
+expected = {
+    'en':      ('Chirography', 'Chirography'),
+    'zh-Hans': ('墨引书法',    '墨引书法'),
+    'zh-Hant': ('墨引書法',    '墨引書法'),
+}
+issues = []
+for lang, (want_display, want_appname) in expected.items():
+    ip = os.path.join(base, lang + '.lproj/InfoPlist.strings')
+    if not os.path.isfile(ip):
+        issues.append(f'缺少 {ip}（该语言下桌面名会回退为 Info.plist 的中文名）')
+        continue
+    try:
+        text = open(ip, 'rb').read().decode('utf-8-sig')
+    except UnicodeDecodeError as exc:
+        issues.append(f'{ip} 不是合法 UTF-8: {exc}')
+        continue
+    values = {}
+    for no, line in enumerate(text.splitlines(), 1):
+        s = line.strip()
+        if not s or s.startswith('//') or s.startswith('/*') or s.startswith('*'):
+            continue
+        if not entry.match(line):
+            issues.append(f'{ip}:{no} 条目格式非法: {s[:80]}')
+            continue
+        m = re.match(r'^\s*"([^"]+)"\s*=\s*"([^"]*)"\s*;', line)
+        if m:
+            values[m.group(1)] = m.group(2)
+    got = values.get('CFBundleDisplayName')
+    if got != want_display:
+        issues.append(f'{ip} CFBundleDisplayName={got!r}，应为 {want_display!r}')
+    # 与 App 内部名称保持一致，避免桌面名与界面标题不一致。
+    loc = os.path.join(base, lang + '.lproj/Localizable.strings')
+    lm = re.search(r'^"app\.name"\s*=\s*"([^"]+)"', open(loc, encoding='utf-8').read(), re.M)
+    if not lm or lm.group(1) != want_appname:
+        issues.append(f'{lang} app.name 与桌面显示名不一致')
+for issue in issues:
+    print('  [FAIL]', issue)
+if issues:
+    sys.exit(1)
+print('  [PASS] 三语桌面显示名齐全且与 App 内部名称一致')
+PY
+if command -v plutil >/dev/null 2>&1; then
+  for f in Chirography/Resources/*.lproj/InfoPlist.strings; do
+    if plutil -lint "$f" >/dev/null 2>&1; then
+      echo "  [PASS] plutil -lint $f"
+    else
+      echo "  [FAIL] plutil -lint $f"; FAIL=1
+    fi
+  done
+else
+  echo "  [INFO] 本机无 plutil，已用 Python 严格解析替代"
+fi
+
+echo
 echo "=== 启动页配置 ==="
 python3 - <<'PY' || FAIL=1
 import re, sys

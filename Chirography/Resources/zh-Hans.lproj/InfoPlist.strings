@@ -1,0 +1,2 @@
+/* 主屏幕图标下显示的 App 名称，随系统语言切换。 */
+"CFBundleDisplayName" = "墨引书法";
