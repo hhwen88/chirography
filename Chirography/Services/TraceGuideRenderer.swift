@@ -40,10 +40,31 @@ enum TraceGuideRenderer {
             let originX = max(0, (size.width - gridWidth) / 2)
             let originY = max(0, (size.height - gridHeight) / 2)
 
-            let gridColor = UIColor(red: 0.82, green: 0.72, blue: 0.64, alpha: 0.5)
-            let lineWidth: CGFloat = 0.8
+            let gridColor = UIColor(red: 0.78, green: 0.66, blue: 0.56, alpha: 0.68)
+            let borderWidth: CGFloat = 1.0
             context.setStrokeColor(gridColor.cgColor)
-            context.setLineWidth(lineWidth)
+            context.setLineWidth(borderWidth)
+
+            // 统一绘制网格线：每条线只描一次，保证深浅一致。
+            // 之前每格各画一次外框，相邻格共享的边被描两遍偏深，而最上/最左的外围线
+            // 只描一遍偏淡——第一格的上边框因此看起来「缺失」。这里改成 cols+1 条
+            // 竖线 + rows+1 条横线，端点内缩半个线宽，避免画布边缘把线裁掉。
+            let minX = originX + borderWidth / 2
+            let minY = originY + borderWidth / 2
+            let maxX = originX + gridWidth - borderWidth / 2
+            let maxY = originY + gridHeight - borderWidth / 2
+            var gridLines: [CGPoint] = []
+            for c in 0...cols {
+                let x = min(maxX, max(minX, originX + CGFloat(c) * cell))
+                gridLines.append(CGPoint(x: x, y: minY))
+                gridLines.append(CGPoint(x: x, y: maxY))
+            }
+            for r in 0...rows {
+                let y = min(maxY, max(minY, originY + CGFloat(r) * cell))
+                gridLines.append(CGPoint(x: minX, y: y))
+                gridLines.append(CGPoint(x: maxX, y: y))
+            }
+            context.strokeLineSegments(between: gridLines)
 
             for row in 0..<rows {
                 for column in 0..<cols {
@@ -52,15 +73,10 @@ enum TraceGuideRenderer {
                                       y: originY + CGFloat(row) * cell,
                                       width: cell, height: cell)
 
-                    // 外框内缩半个线宽：沿 rect 边界描边时有一半线宽落在画布外
-                    // 会被裁掉，左上角第一格的左边框因此看起来缺失。
-                    let strokeRect = rect.insetBy(dx: lineWidth / 2, dy: lineWidth / 2)
-                    context.stroke(strokeRect)
-
                     // 田字/米字辅助线。
                     if grid != .blank {
                         context.saveGState()
-                        context.setStrokeColor(gridColor.withAlphaComponent(0.75).cgColor)
+                        context.setStrokeColor(gridColor.withAlphaComponent(0.45).cgColor)
                         context.setLineWidth(0.6)
                         var segments = [
                             CGPoint(x: rect.midX, y: rect.minY), CGPoint(x: rect.midX, y: rect.maxY),
