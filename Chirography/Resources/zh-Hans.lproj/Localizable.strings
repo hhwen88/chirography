@@ -380,6 +380,7 @@
 "canvas.fill.hint.fill" = "画布铺满整个区域；旋转 iPad 后笔迹比例可能变化。";
 "canvas.fill.hint.fit" = "保持 A4 竖幅比例；旋转不变形，四周有少量留白。";
 "canvas.fill.hint.adaptive" = "横屏用宽幅、竖屏用竖幅，各方向都尽量铺满。";
+"photo.trace" = "照片临摹";
 "photo.camera" = "拍照临摹";
 "photo.library" = "从相册选照片临摹";
 "photo.clear" = "移除照片底图";

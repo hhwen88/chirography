@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "books": [
     {
       "id": "basic_strokes",
@@ -1575,6 +1575,2850 @@
       "level": 1,
       "text": "春回大地风光好福满人间喜事多",
       "desc": "传统春联"
+    },
+    {
+      "id": "dlx_001",
+      "title": "春联·迎新春",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "春临大地百花艳节至人间万象新",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_002",
+      "title": "春联·瑞雪",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "瑞雪纷飞兆丰年红梅怒放报新春",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_003",
+      "title": "春联·吉祥",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "一年好运随春到四季平安降福来",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_004",
+      "title": "春联·门庭",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "门迎百福福星照户纳千祥祥云腾",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_005",
+      "title": "春联·富贵",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "花开富贵千家喜竹报平安万户欢",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_006",
+      "title": "春联·锦绣",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "迎新春江山锦绣辞旧岁事泰辉煌",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_007",
+      "title": "春联·和顺",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "和顺一门添百福平安二字值千金",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_008",
+      "title": "春联·满堂",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "吉星高照全家福春光永驻满堂辉",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_009",
+      "title": "春联·神州",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "五湖四海皆春色万水千山尽朝晖",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_010",
+      "title": "春联·化雨",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "春风化雨润万物瑞气祥光满九州",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_011",
+      "title": "春联·复始",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "一元复始春光好万象更新喜气浓",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_012",
+      "title": "春联·岁序",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "岁序更新人增寿春光初透福临门",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_013",
+      "title": "春联·绿竹",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "绿竹别其三分景红梅正报万家春",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_014",
+      "title": "春联·入喜",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "春风入喜财入户岁月更新福满门",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_015",
+      "title": "春联·常安",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "春满人间百花吐艳福临小院四季常安",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_016",
+      "title": "春联·山河",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "山河壮丽春无限岁月峥嵘福有余",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_017",
+      "title": "春联·龙虎",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "龙腾虎跃人间喜鸟语花香天下春",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_018",
+      "title": "春联·紫气",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "紫气东来迎百福春风送暖纳千祥",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_019",
+      "title": "春联·青山",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "门对青山千古看家居旺地四时兴",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_020",
+      "title": "春联·画琴",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "青山不老千秋画绿水长流万古琴",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_021",
+      "title": "春联·天地",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "室有山林乐人同天地春",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_022",
+      "title": "春联·长久",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "花好月圆人长久国泰民安福满门",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_023",
+      "title": "春联·四季",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "四季平安千秋盛万事如意百年兴",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_024",
+      "title": "春联·浩荡",
+      "category": "对联佳句",
+      "style": "cao",
+      "level": 4,
+      "text": "春风浩荡绿满大地旭日东升红遍神州",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_025",
+      "title": "春联·岁岁",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 1,
+      "text": "岁岁平安日年年如意春",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_026",
+      "title": "春联·丰年",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "瑞雪兆丰年春风迎盛世",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_027",
+      "title": "春联·欢度",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 2,
+      "text": "欢度新春歌盛世喜迎佳节庆丰年",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_028",
+      "title": "春联·纳祥",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "门迎晓日财源广户纳春风吉庆多",
+      "desc": "传统春联"
+    },
+    {
+      "id": "dlx_029",
+      "title": "书房·冷板凳",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "板凳要坐十年冷文章不写一句空",
+      "desc": "读书名言联"
+    },
+    {
+      "id": "dlx_030",
+      "title": "书房·阅历",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "书到用时方恨少事非经过不知难",
+      "desc": "劝学古联"
+    },
+    {
+      "id": "dlx_031",
+      "title": "书房·佳景",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 4,
+      "text": "一窗佳景王维画四壁青山杜甫诗",
+      "desc": "书房雅联"
+    },
+    {
+      "id": "dlx_032",
+      "title": "书房·秋水",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "闲看秋水心无事静听天和兴自浓",
+      "desc": "书房雅联"
+    },
+    {
+      "id": "dlx_033",
+      "title": "书房·雅室",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "室雅何须大花香不在多",
+      "desc": "传统书斋联"
+    },
+    {
+      "id": "dlx_034",
+      "title": "书房·墨池",
+      "category": "对联佳句",
+      "style": "cao",
+      "level": 4,
+      "text": "墨池深处藏龙虎笔底生风走雷霆",
+      "desc": "书房雅联"
+    },
+    {
+      "id": "dlx_035",
+      "title": "书房·万卷",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 4,
+      "text": "万卷藏书宜子弟十年种木长风烟",
+      "desc": "书房雅联"
+    },
+    {
+      "id": "dlx_036",
+      "title": "书房·书卷",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "书卷多情似故人晨昏忧乐每相亲",
+      "desc": "书房雅联"
+    },
+    {
+      "id": "dlx_037",
+      "title": "书房·宠辱",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 5,
+      "text": "宠辱不惊闲看庭前花开花落去留无意漫随天外云卷云舒",
+      "desc": "传统修身长联"
+    },
+    {
+      "id": "dlx_038",
+      "title": "书房·芦苇",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 4,
+      "text": "墙上芦苇头重脚轻根底浅山间竹笋嘴尖皮厚腹中空",
+      "desc": "讽刺名联"
+    },
+    {
+      "id": "dlx_039",
+      "title": "书房·洞明",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "世事洞明皆学问人情练达即文章",
+      "desc": "红楼梦对联"
+    },
+    {
+      "id": "dlx_040",
+      "title": "书房·真假",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "假作真时真亦假无为有处有还无",
+      "desc": "红楼梦对联"
+    },
+    {
+      "id": "dlx_041",
+      "title": "书房·忠骨",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 4,
+      "text": "青山有幸埋忠骨白铁无辜铸佞臣",
+      "desc": "岳王庙联"
+    },
+    {
+      "id": "dlx_042",
+      "title": "书房·大肚",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 4,
+      "text": "大肚能容容天下难容之事开口便笑笑世间可笑之人",
+      "desc": "寺院名联"
+    },
+    {
+      "id": "dlx_043",
+      "title": "书房·天然居",
+      "category": "对联佳句",
+      "style": "zhuan",
+      "level": 4,
+      "text": "客上天然居居然天上客",
+      "desc": "回文联"
+    },
+    {
+      "id": "dlx_044",
+      "title": "书房·云隐",
+      "category": "对联佳句",
+      "style": "zhuan",
+      "level": 4,
+      "text": "僧游云隐寺寺隐云游僧",
+      "desc": "回文联"
+    },
+    {
+      "id": "dlx_045",
+      "title": "书房·锁雾",
+      "category": "对联佳句",
+      "style": "zhuan",
+      "level": 4,
+      "text": "雾锁山头山锁雾天连水尾水连天",
+      "desc": "回文对联"
+    },
+    {
+      "id": "dlx_046",
+      "title": "书房·和尚",
+      "category": "对联佳句",
+      "style": "zhuan",
+      "level": 5,
+      "text": "画上荷花和尚画书临汉帖翰林书",
+      "desc": "回文对联"
+    },
+    {
+      "id": "dlx_047",
+      "title": "书房·送香",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "风送花香红满地雨滋春树碧连天",
+      "desc": "写景对联"
+    },
+    {
+      "id": "dlx_048",
+      "title": "书房·明月",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "明月清风迎客至青山绿水送诗来",
+      "desc": "书房雅联"
+    },
+    {
+      "id": "dlx_049",
+      "title": "书房·琴剑",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 4,
+      "text": "琴剑书箱酬远志风花雪月伴清吟",
+      "desc": "书房雅联"
+    },
+    {
+      "id": "dlx_050",
+      "title": "书房·诗酒",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "诗酒琴棋消永日风花雪月伴清时",
+      "desc": "书房雅联"
+    },
+    {
+      "id": "dlx_051",
+      "title": "书房·立德",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "立德修身先正己齐家治国在诚心",
+      "desc": "修身对联"
+    },
+    {
+      "id": "dlx_052",
+      "title": "书房·寻趣",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "得闲且读半书架遇友同斟一壶茶",
+      "desc": "书房雅联"
+    },
+    {
+      "id": "dlx_053",
+      "title": "书房·云山",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 4,
+      "text": "云归远山藏画意月照疏窗伴书声",
+      "desc": "书房雅联"
+    },
+    {
+      "id": "dlx_054",
+      "title": "写景·荷柳",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 4,
+      "text": "四面荷花三面柳一城山色半城湖",
+      "desc": "大明湖联"
+    },
+    {
+      "id": "dlx_055",
+      "title": "写景·护田",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "一水护田将绿绕两山排闼送青来",
+      "desc": "王安石诗句联"
+    },
+    {
+      "id": "dlx_056",
+      "title": "写景·疑无路",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "山重水复疑无路柳暗花明又一村",
+      "desc": "陆游诗句联"
+    },
+    {
+      "id": "dlx_057",
+      "title": "写景·莲叶",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "接天莲叶无穷碧映日荷花别样红",
+      "desc": "杨万里诗句联"
+    },
+    {
+      "id": "dlx_058",
+      "title": "写景·西子",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "欲把西湖比西子淡妆浓抹总相宜",
+      "desc": "苏轼诗句联"
+    },
+    {
+      "id": "dlx_059",
+      "title": "写景·潋滟",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "水光潋滟晴方好山色空蒙雨亦奇",
+      "desc": "苏轼诗句联"
+    },
+    {
+      "id": "dlx_060",
+      "title": "写景·莺啼",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "千里莺啼绿映红水村山郭酒旗风",
+      "desc": "杜牧诗句联"
+    },
+    {
+      "id": "dlx_061",
+      "title": "写景·停车",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "停车坐爱枫林晚霜叶红于二月花",
+      "desc": "杜牧诗句联"
+    },
+    {
+      "id": "dlx_062",
+      "title": "写景·乌啼",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "月落乌啼霜满天江枫渔火对愁眠",
+      "desc": "张继诗句联"
+    },
+    {
+      "id": "dlx_063",
+      "title": "写景·孤帆",
+      "category": "对联佳句",
+      "style": "cao",
+      "level": 3,
+      "text": "孤帆远影碧空尽唯见长江天际流",
+      "desc": "李白诗句联"
+    },
+    {
+      "id": "dlx_064",
+      "title": "写景·相对出",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "两岸青山相对出孤帆一片日边来",
+      "desc": "李白诗句联"
+    },
+    {
+      "id": "dlx_065",
+      "title": "写景·银河",
+      "category": "对联佳句",
+      "style": "cao",
+      "level": 3,
+      "text": "飞流直下三千尺疑是银河落九天",
+      "desc": "李白诗句联"
+    },
+    {
+      "id": "dlx_066",
+      "title": "写景·成岭",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "横看成岭侧成峰远近高低各不同",
+      "desc": "苏轼诗句联"
+    },
+    {
+      "id": "dlx_067",
+      "title": "写景·真面",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "不识庐山真面目只缘身在此山中",
+      "desc": "苏轼诗句联"
+    },
+    {
+      "id": "dlx_068",
+      "title": "写景·仙则名",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "山不在高有仙则名水不在深有龙则灵",
+      "desc": "刘禹锡名联"
+    },
+    {
+      "id": "dlx_069",
+      "title": "写景·孤鹜",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 4,
+      "text": "落霞与孤鹜齐飞秋水共长天一色",
+      "desc": "王勃名句联"
+    },
+    {
+      "id": "dlx_070",
+      "title": "写景·松泉",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "明月松间照清泉石上流",
+      "desc": "王维诗句联"
+    },
+    {
+      "id": "dlx_071",
+      "title": "写景·大漠",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "大漠孤烟直长河落日圆",
+      "desc": "王维诗句联"
+    },
+    {
+      "id": "dlx_072",
+      "title": "写景·江碧",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "江碧鸟逾白山青花欲燃",
+      "desc": "杜甫诗句联"
+    },
+    {
+      "id": "dlx_073",
+      "title": "写景·千秋雪",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "窗含西岭千秋雪门泊东吴万里船",
+      "desc": "杜甫诗句联"
+    },
+    {
+      "id": "dlx_074",
+      "title": "写景·惊风雨",
+      "category": "对联佳句",
+      "style": "cao",
+      "level": 3,
+      "text": "笔落惊风雨诗成泣鬼神",
+      "desc": "杜甫诗句联"
+    },
+    {
+      "id": "dlx_075",
+      "title": "写景·千古事",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "文章千古事得失寸心知",
+      "desc": "杜甫诗句联"
+    },
+    {
+      "id": "dlx_076",
+      "title": "写景·破万卷",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "读书破万卷下笔如有神",
+      "desc": "杜甫诗句联"
+    },
+    {
+      "id": "dlx_077",
+      "title": "写景·三更",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "三更灯火五更鸡正是男儿读书时",
+      "desc": "颜真卿劝学联"
+    },
+    {
+      "id": "dlx_078",
+      "title": "修身·思己过",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "静坐常思己过闲谈莫论人非",
+      "desc": "修身古联"
+    },
+    {
+      "id": "dlx_079",
+      "title": "修身·勿以",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "勿以善小而不为勿以恶小而为之",
+      "desc": "刘备遗诏名句"
+    },
+    {
+      "id": "dlx_080",
+      "title": "修身·兼济",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "穷则独善其身达则兼济天下",
+      "desc": "孟子名言联"
+    },
+    {
+      "id": "dlx_081",
+      "title": "修身·得道",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "得道者多助失道者寡助",
+      "desc": "孟子名言联"
+    },
+    {
+      "id": "dlx_082",
+      "title": "修身·忧患",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "生于忧患死于安乐",
+      "desc": "孟子名言联"
+    },
+    {
+      "id": "dlx_083",
+      "title": "修身·大丈夫",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "富贵不能淫贫贱不能移威武不能屈",
+      "desc": "孟子名言联"
+    },
+    {
+      "id": "dlx_084",
+      "title": "修身·老吾老",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "老吾老以及人之老幼吾幼以及人之幼",
+      "desc": "孟子名言联"
+    },
+    {
+      "id": "dlx_085",
+      "title": "修身·恒爱",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "爱人者人恒爱之敬人者人恒敬之",
+      "desc": "孟子名言联"
+    },
+    {
+      "id": "dlx_086",
+      "title": "修身·自暴",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "自暴者不可与有言也自弃者不可与有为也",
+      "desc": "孟子名言"
+    },
+    {
+      "id": "dlx_087",
+      "title": "修身·天之道",
+      "category": "对联佳句",
+      "style": "zhuan",
+      "level": 3,
+      "text": "诚者天之道也思诚者人之道也",
+      "desc": "孟子名言"
+    },
+    {
+      "id": "dlx_088",
+      "title": "修身·反身",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 4,
+      "text": "万物皆备于我矣反身而诚乐莫大焉",
+      "desc": "孟子名言"
+    },
+    {
+      "id": "dlx_089",
+      "title": "修身·天行健",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "天行健君子以自强不息",
+      "desc": "周易名言"
+    },
+    {
+      "id": "dlx_090",
+      "title": "修身·地势坤",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "地势坤君子以厚德载物",
+      "desc": "周易名言"
+    },
+    {
+      "id": "dlx_091",
+      "title": "修身·自胜",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "知人者智自知者明胜人者有力自胜者强",
+      "desc": "老子名言联"
+    },
+    {
+      "id": "dlx_092",
+      "title": "修身·足下",
+      "category": "对联佳句",
+      "style": "zhuan",
+      "level": 4,
+      "text": "合抱之木生于毫末九层之台起于累土千里之行始于足下",
+      "desc": "老子名言"
+    },
+    {
+      "id": "dlx_093",
+      "title": "修身·难易",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "天下难事必作于易天下大事必作于细",
+      "desc": "老子名言"
+    },
+    {
+      "id": "dlx_094",
+      "title": "修身·慎终",
+      "category": "对联佳句",
+      "style": "zhuan",
+      "level": 2,
+      "text": "慎终如始则无败事",
+      "desc": "老子名言"
+    },
+    {
+      "id": "dlx_095",
+      "title": "修身·信言",
+      "category": "对联佳句",
+      "style": "zhuan",
+      "level": 2,
+      "text": "信言不美美言不信",
+      "desc": "老子名言"
+    },
+    {
+      "id": "dlx_096",
+      "title": "修身·博知",
+      "category": "对联佳句",
+      "style": "zhuan",
+      "level": 2,
+      "text": "知者不博博者不知",
+      "desc": "老子名言"
+    },
+    {
+      "id": "dlx_097",
+      "title": "修身·为人",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 4,
+      "text": "圣人不积既以为人己愈有既以与人己愈多",
+      "desc": "老子名言"
+    },
+    {
+      "id": "dlx_098",
+      "title": "修身·有涯",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "吾生也有涯而知也无涯",
+      "desc": "庄子名言"
+    },
+    {
+      "id": "dlx_099",
+      "title": "修身·相忘",
+      "category": "对联佳句",
+      "style": "cao",
+      "level": 3,
+      "text": "相濡以沫不如相忘于江湖",
+      "desc": "庄子名言"
+    },
+    {
+      "id": "dlx_100",
+      "title": "修身·一枝",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 4,
+      "text": "鹪鹩巢于深林不过一枝偃鼠饮河不过满腹",
+      "desc": "庄子名言"
+    },
+    {
+      "id": "dlx_101",
+      "title": "修身·金石",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "锲而不舍金石可镂",
+      "desc": "荀子名言"
+    },
+    {
+      "id": "dlx_102",
+      "title": "修身·青蓝",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "青出于蓝而胜于蓝",
+      "desc": "荀子名言"
+    },
+    {
+      "id": "dlx_103",
+      "title": "修身·蓬麻",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 4,
+      "text": "蓬生麻中不扶而直白沙在涅与之俱黑",
+      "desc": "荀子名言"
+    },
+    {
+      "id": "dlx_104",
+      "title": "修身·弘毅",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "士不可以不弘毅任重而道远",
+      "desc": "论语名言"
+    },
+    {
+      "id": "dlx_105",
+      "title": "修身·岁寒",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "岁寒然后知松柏之后凋也",
+      "desc": "论语名言"
+    },
+    {
+      "id": "dlx_106",
+      "title": "修身·坦荡",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "君子坦荡荡小人长戚戚",
+      "desc": "论语名言"
+    },
+    {
+      "id": "dlx_107",
+      "title": "修身·喻义",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "君子喻于义小人喻于利",
+      "desc": "论语名言"
+    },
+    {
+      "id": "dlx_108",
+      "title": "修身·不愠",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "人不知而不愠不亦君子乎",
+      "desc": "论语名言"
+    },
+    {
+      "id": "dlx_109",
+      "title": "修身·三省",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "吾日三省吾身",
+      "desc": "论语名言"
+    },
+    {
+      "id": "dlx_110",
+      "title": "修身·不欲",
+      "category": "对联佳句",
+      "style": "zhuan",
+      "level": 2,
+      "text": "己所不欲勿施于人",
+      "desc": "论语名言"
+    },
+    {
+      "id": "dlx_111",
+      "title": "修身·敏学",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "敏而好学不耻下问",
+      "desc": "论语名言"
+    },
+    {
+      "id": "dlx_112",
+      "title": "修身·忘忧",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "发愤忘食乐以忘忧不知老之将至",
+      "desc": "论语名言"
+    },
+    {
+      "id": "dlx_113",
+      "title": "格言·磨砺",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "宝剑锋从磨砺出梅花香自苦寒来",
+      "desc": "传统励志联"
+    },
+    {
+      "id": "dlx_114",
+      "title": "格言·苦辛",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 2,
+      "text": "吃得苦中苦方为人上人",
+      "desc": "传统格言联"
+    },
+    {
+      "id": "dlx_115",
+      "title": "格言·有心",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "世上无难事只怕有心人",
+      "desc": "传统格言联"
+    },
+    {
+      "id": "dlx_116",
+      "title": "格言·破釜",
+      "category": "对联佳句",
+      "style": "cao",
+      "level": 5,
+      "text": "有志者事竟成破釜沉舟百二秦关终属楚",
+      "desc": "蒲松龄自勉联"
+    },
+    {
+      "id": "dlx_117",
+      "title": "格言·卧薪",
+      "category": "对联佳句",
+      "style": "cao",
+      "level": 5,
+      "text": "苦心人天不负卧薪尝胆三千越甲可吞吴",
+      "desc": "蒲松龄自勉联"
+    },
+    {
+      "id": "dlx_118",
+      "title": "格言·洞明",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 3,
+      "text": "世事如棋局局新人情似纸张张薄",
+      "desc": "传统格言联"
+    },
+    {
+      "id": "dlx_119",
+      "title": "格言·疾风",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 3,
+      "text": "疾风知劲草烈火炼真金",
+      "desc": "传统格言联"
+    },
+    {
+      "id": "dlx_120",
+      "title": "格言·楼台",
+      "category": "对联佳句",
+      "style": "xing",
+      "level": 3,
+      "text": "近水楼台先得月向阳花木易为春",
+      "desc": "传统格言联"
+    },
+    {
+      "id": "dlx_121",
+      "title": "格言·精诚",
+      "category": "对联佳句",
+      "style": "li",
+      "level": 2,
+      "text": "精诚所至金石为开",
+      "desc": "传统格言联"
+    },
+    {
+      "id": "dlx_122",
+      "title": "格言·滴水",
+      "category": "对联佳句",
+      "style": "kai",
+      "level": 2,
+      "text": "水滴石穿绳锯木断",
+      "desc": "传统格言联"
+    },
+    {
+      "id": "chx_001",
+      "title": "常用字·天文",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "日月星辰风云雷雨雾露霜雪冰雹",
+      "desc": "天文类常用字"
+    },
+    {
+      "id": "chx_002",
+      "title": "常用字·时令",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "春夏秋冬年月日时早晚晨昏今昔",
+      "desc": "时间类常用字"
+    },
+    {
+      "id": "chx_003",
+      "title": "常用字·地理",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "山川江河湖海溪涧峰峦岭谷平原",
+      "desc": "地理类常用字"
+    },
+    {
+      "id": "chx_004",
+      "title": "常用字·方位",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "上下左右前后内外东西南北中旁",
+      "desc": "方位类常用字"
+    },
+    {
+      "id": "chx_005",
+      "title": "常用字·人体",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "头面眼耳鼻口舌牙齿手足肩背胸腹",
+      "desc": "人体类常用字"
+    },
+    {
+      "id": "chx_006",
+      "title": "常用字·亲属",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "父母兄弟姐妹儿女孙辈叔伯姑舅",
+      "desc": "亲属称谓常用字"
+    },
+    {
+      "id": "chx_007",
+      "title": "常用字·动作",
+      "category": "常用汉字",
+      "style": "xing",
+      "level": 1,
+      "text": "走跑跳站立坐卧看听说读写吃喝",
+      "desc": "动作类常用字"
+    },
+    {
+      "id": "chx_008",
+      "title": "常用字·情绪",
+      "category": "常用汉字",
+      "style": "xing",
+      "level": 2,
+      "text": "喜怒哀乐愁忧惧怕惊喜羞愧怨恨",
+      "desc": "情绪类常用字"
+    },
+    {
+      "id": "chx_009",
+      "title": "常用字·颜色",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "红黄蓝绿黑白灰紫橙粉金银青褐",
+      "desc": "颜色类常用字"
+    },
+    {
+      "id": "chx_010",
+      "title": "常用字·数字",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "一二三四五六七八九十百千万亿",
+      "desc": "数字常用字"
+    },
+    {
+      "id": "chx_011",
+      "title": "常用字·器物",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "桌椅床柜门窗笔墨纸砚书琴棋画",
+      "desc": "器物类常用字"
+    },
+    {
+      "id": "chx_012",
+      "title": "常用字·食物",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "米饭面食茶酒鱼肉蛋菜果糖盐油",
+      "desc": "食物类常用字"
+    },
+    {
+      "id": "chx_013",
+      "title": "常用字·建筑",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 1,
+      "text": "房屋楼阁亭台桥路城墙院落",
+      "desc": "建筑类常用字"
+    },
+    {
+      "id": "chx_014",
+      "title": "常用字·自然",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "天地乾坤阴阳光影水火土石空气",
+      "desc": "自然类常用字"
+    },
+    {
+      "id": "chx_015",
+      "title": "常用字·品德",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "仁义礼智信忠孝廉洁勤奋俭让",
+      "desc": "品德类常用字"
+    },
+    {
+      "id": "chx_016",
+      "title": "常用字·学习",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "学教书读写背诵思考问答考试",
+      "desc": "学习类常用字"
+    },
+    {
+      "id": "chx_017",
+      "title": "常用字·交通",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "车船道路桥梁港口飞行奔跑",
+      "desc": "交通类常用字"
+    },
+    {
+      "id": "chx_018",
+      "title": "常用字·花卉",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "梅兰竹菊桃李杏梨荷桂牡丹",
+      "desc": "花卉类常用字"
+    },
+    {
+      "id": "chx_019",
+      "title": "常用字·水果",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "苹果香蕉橘子葡萄西瓜桃梨枣",
+      "desc": "水果类常用字"
+    },
+    {
+      "id": "chx_020",
+      "title": "常用字·粮食",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "稻麦黍菽粟米高粱玉米大豆",
+      "desc": "粮食类常用字"
+    },
+    {
+      "id": "chx_021",
+      "title": "常用字·乐器",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "琴瑟琵琶筝笛箫鼓钟磬",
+      "desc": "乐器类常用字"
+    },
+    {
+      "id": "chx_022",
+      "title": "常用字·武器",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "刀枪剑戟斧钺钩叉弓箭盾牌",
+      "desc": "兵器类常用字"
+    },
+    {
+      "id": "chx_023",
+      "title": "常用字·鸟类",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "鸡鸭鹅雁鹰鸽雀鸦鹊莺燕",
+      "desc": "鸟类常用字"
+    },
+    {
+      "id": "chx_024",
+      "title": "常用字·兽类",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "虎豹狮象熊狼狐猴兔鹿马牛羊",
+      "desc": "兽类常用字"
+    },
+    {
+      "id": "chx_025",
+      "title": "常用字·水质",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "江河湖海溪泉潭瀑池沼沟渠",
+      "desc": "水系类常用字"
+    },
+    {
+      "id": "chx_026",
+      "title": "常用字·山势",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "山峰岭峦崖谷坡冈岳丘嶂",
+      "desc": "山势类常用字"
+    },
+    {
+      "id": "chx_027",
+      "title": "常用字·味道",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "酸甜苦辣咸鲜香嫩滑脆淡",
+      "desc": "味道类常用字"
+    },
+    {
+      "id": "chx_028",
+      "title": "常用字·外观",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "大小长短高低胖瘦宽窄厚薄",
+      "desc": "外观类常用字"
+    },
+    {
+      "id": "chx_029",
+      "title": "常用字·质地",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "软硬轻重粗细滑涩干湿冷热",
+      "desc": "质地类常用字"
+    },
+    {
+      "id": "chx_030",
+      "title": "常用字·声音",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "响亮嘈杂寂静喧闹低沉清脆",
+      "desc": "声音类常用字"
+    },
+    {
+      "id": "chx_031",
+      "title": "常用字·光线",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "明亮昏暗辉煌灿烂耀眼闪烁",
+      "desc": "光线类常用字"
+    },
+    {
+      "id": "chx_032",
+      "title": "常用字·劳动",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 1,
+      "text": "耕耘播种收割纺织建造烹饪",
+      "desc": "劳动类常用字"
+    },
+    {
+      "id": "chx_033",
+      "title": "常用字·社会",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "国家民族城市乡村邻里朋友",
+      "desc": "社会类常用字"
+    },
+    {
+      "id": "chx_034",
+      "title": "常用字·心理",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "思考记忆想象判断理解觉悟",
+      "desc": "心理类常用字"
+    },
+    {
+      "id": "chx_035",
+      "title": "常用字·言语",
+      "category": "常用汉字",
+      "style": "xing",
+      "level": 1,
+      "text": "说话谈论演讲朗读背诵争辩",
+      "desc": "言语类常用字"
+    },
+    {
+      "id": "chx_036",
+      "title": "常用字·体育",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "跑跳投掷游泳球类体操武术",
+      "desc": "体育类常用字"
+    },
+    {
+      "id": "chx_037",
+      "title": "常用字·医疗",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "疾病健康药物医生治疗针灸",
+      "desc": "医疗类常用字"
+    },
+    {
+      "id": "chx_038",
+      "title": "常用字·财富",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "金钱财产货物买卖价格",
+      "desc": "财富类常用字"
+    },
+    {
+      "id": "chx_039",
+      "title": "常用字·教育",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "学校老师学生课堂知识学问",
+      "desc": "教育类常用字"
+    },
+    {
+      "id": "chx_040",
+      "title": "常用字·艺术",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "音乐舞蹈绘画书法摄影戏剧",
+      "desc": "艺术类常用字"
+    },
+    {
+      "id": "chx_041",
+      "title": "常用字·家禽",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "鸡鸭鹅鸽鹌鹑孔雀鸳鸯",
+      "desc": "家禽类常用字"
+    },
+    {
+      "id": "chx_042",
+      "title": "常用字·水产",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "鱼虾蟹蚌龟鳖鳝鳗鲢鲤",
+      "desc": "水产类常用字"
+    },
+    {
+      "id": "chx_043",
+      "title": "常用字·昆虫",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "蜂蝶蚊蝇蛛蚁蝉蛾蝗",
+      "desc": "昆虫类常用字"
+    },
+    {
+      "id": "chx_044",
+      "title": "常用字·树木",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "松柏柳杨榆槐梧杉樟楠",
+      "desc": "树木类常用字"
+    },
+    {
+      "id": "chx_045",
+      "title": "常用字·草类",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "花草芦苇苔藓藤蔓苗秧",
+      "desc": "草木类常用字"
+    },
+    {
+      "id": "chx_046",
+      "title": "常用字·气象",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "晴阴风雨雪雾霜露雷电",
+      "desc": "气象类常用字"
+    },
+    {
+      "id": "chx_047",
+      "title": "常用字·水流",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "流淌涌溅泛滥枯竭清浊",
+      "desc": "水流类常用字"
+    },
+    {
+      "id": "chx_048",
+      "title": "常用字·土石",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "沙石泥土尘埃瓦砾",
+      "desc": "土石类常用字"
+    },
+    {
+      "id": "chx_049",
+      "title": "常用字·度量",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "尺寸斤两斗升里亩顷",
+      "desc": "度量类常用字"
+    },
+    {
+      "id": "chx_050",
+      "title": "常用字·亲族",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "爷奶爸妈哥嫂侄甥婿媳",
+      "desc": "亲属类常用字"
+    },
+    {
+      "id": "chx_051",
+      "title": "常用字·容貌",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "眉眼唇齿须发面颊额颈",
+      "desc": "容貌类常用字"
+    },
+    {
+      "id": "chx_052",
+      "title": "常用字·衣饰",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "衣帽鞋袜裙袍裤带",
+      "desc": "服饰类常用字"
+    },
+    {
+      "id": "chx_053",
+      "title": "常用字·居所",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "房屋厅堂卧室厨房庭院",
+      "desc": "居所类常用字"
+    },
+    {
+      "id": "chx_054",
+      "title": "常用字·文书",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "文章诗词曲赋信件契约",
+      "desc": "文书类常用字"
+    },
+    {
+      "id": "chx_055",
+      "title": "常用字·史地",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "秦汉唐宋元明清朝代",
+      "desc": "历史类常用字"
+    },
+    {
+      "id": "chx_056",
+      "title": "常用字·哲学",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "道德仁义礼智信道法自然",
+      "desc": "哲学类常用字"
+    },
+    {
+      "id": "chx_057",
+      "title": "常用字·佛道",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "寺庙观庵僧尼神仙佛祖",
+      "desc": "宗教类常用字"
+    },
+    {
+      "id": "chx_058",
+      "title": "常用字·礼仪",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "礼仪祭祀婚丧喜庆揖让",
+      "desc": "礼仪类常用字"
+    },
+    {
+      "id": "chx_059",
+      "title": "常用字·猎渔",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "渔猎捕捞网罟钓竿弓箭",
+      "desc": "渔猎类常用字"
+    },
+    {
+      "id": "chx_060",
+      "title": "常用字·农具",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "犁耙锄镰耧耢簸箕",
+      "desc": "农具类常用字"
+    },
+    {
+      "id": "chx_061",
+      "title": "常用字·工商",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "店铺摊贩交易买卖账目",
+      "desc": "商贸类常用字"
+    },
+    {
+      "id": "chx_062",
+      "title": "常用字·军旅",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "将士卒兵营垒旗鼓号角",
+      "desc": "军旅类常用字"
+    },
+    {
+      "id": "chx_063",
+      "title": "常用字·政法",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "律令法规制度刑罚监狱",
+      "desc": "政法类常用字"
+    },
+    {
+      "id": "chx_064",
+      "title": "常用字·通讯",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "书信电报电话音讯",
+      "desc": "通讯类常用字"
+    },
+    {
+      "id": "chx_065",
+      "title": "常用字·娱乐",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "游戏玩乐歌舞戏曲",
+      "desc": "娱乐类常用字"
+    },
+    {
+      "id": "chx_066",
+      "title": "常用字·梦境",
+      "category": "常用汉字",
+      "style": "xing",
+      "level": 2,
+      "text": "梦寐幻想愿望理想憧憬",
+      "desc": "梦幻类常用字"
+    },
+    {
+      "id": "chx_067",
+      "title": "常用字·香气",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "芳香浓郁清淡腥臭",
+      "desc": "气味类常用字"
+    },
+    {
+      "id": "chx_068",
+      "title": "常用字·形状",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "方圆尖扁曲直弯折",
+      "desc": "形状类常用字"
+    },
+    {
+      "id": "chx_069",
+      "title": "常用字·速度",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "快慢急缓迅速迟缓",
+      "desc": "速度类常用字"
+    },
+    {
+      "id": "chx_070",
+      "title": "常用字·数量",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "多少寡众单双孤独",
+      "desc": "数量类常用字"
+    },
+    {
+      "id": "chx_071",
+      "title": "常用字·新旧",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "新旧古今先后始终",
+      "desc": "新旧类常用字"
+    },
+    {
+      "id": "chx_072",
+      "title": "常用字·聚散",
+      "category": "常用汉字",
+      "style": "xing",
+      "level": 2,
+      "text": "聚散离合相逢告别",
+      "desc": "聚散类常用字"
+    },
+    {
+      "id": "chx_073",
+      "title": "常用字·贫富",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "贫富贵贱穷达荣辱",
+      "desc": "贫富类常用字"
+    },
+    {
+      "id": "chx_074",
+      "title": "常用字·安危",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "安危吉凶祸福得失",
+      "desc": "安危类常用字"
+    },
+    {
+      "id": "chx_075",
+      "title": "常用字·诚实",
+      "category": "常用汉字",
+      "style": "li",
+      "level": 2,
+      "text": "真假虚实诚伪信疑",
+      "desc": "诚伪类常用字"
+    },
+    {
+      "id": "chx_076",
+      "title": "常用字·勇怯",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "勇怯刚强弱懦坚贞",
+      "desc": "勇怯类常用字"
+    },
+    {
+      "id": "chx_077",
+      "title": "常用字·勤惰",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "勤懒懈怠努力奋发",
+      "desc": "勤惰类常用字"
+    },
+    {
+      "id": "chx_078",
+      "title": "常用字·开合",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "开关闭启掩蔽舒展",
+      "desc": "开合类常用字"
+    },
+    {
+      "id": "chx_079",
+      "title": "常用字·升降",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "升降起落沉浮高低",
+      "desc": "升降类常用字"
+    },
+    {
+      "id": "chx_080",
+      "title": "常用字·来回",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "来往去返回归进退出入",
+      "desc": "来去类常用字"
+    },
+    {
+      "id": "chx_081",
+      "title": "常用字·视觉",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "观看瞧瞥望凝视",
+      "desc": "视觉类常用字"
+    },
+    {
+      "id": "chx_082",
+      "title": "常用字·听觉",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "听闻鸣响震动回荡",
+      "desc": "听觉类常用字"
+    },
+    {
+      "id": "chx_083",
+      "title": "常用字·触觉",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "触摸按摩拍打推拉",
+      "desc": "触觉类常用字"
+    },
+    {
+      "id": "chx_084",
+      "title": "常用字·嗅觉",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "嗅闻香臭腥膻",
+      "desc": "嗅觉类常用字"
+    },
+    {
+      "id": "chx_085",
+      "title": "常用字·味觉",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "尝品咀嚼吞咽",
+      "desc": "味觉类常用字"
+    },
+    {
+      "id": "chx_086",
+      "title": "常用字·四季风",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "春风夏雨秋霜冬雪",
+      "desc": "四季风物字"
+    },
+    {
+      "id": "chx_087",
+      "title": "常用字·节庆",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "春节元宵端午中秋重阳",
+      "desc": "节庆类常用字"
+    },
+    {
+      "id": "chx_088",
+      "title": "常用字·星座",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "星辰日月南北东西",
+      "desc": "星象类常用字"
+    },
+    {
+      "id": "chx_089",
+      "title": "常用字·身体动作",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "抬手举足转身回头",
+      "desc": "身体动作字"
+    },
+    {
+      "id": "chx_090",
+      "title": "常用字·情绪表达",
+      "category": "常用汉字",
+      "style": "xing",
+      "level": 2,
+      "text": "欢笑哭泣叹息愤怒",
+      "desc": "情绪表达字"
+    },
+    {
+      "id": "chx_091",
+      "title": "常用字·人际",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "宾客主仆朋友仇敌",
+      "desc": "人际关系字"
+    },
+    {
+      "id": "chx_092",
+      "title": "常用字·田农",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 1,
+      "text": "田地垄埂灌溉丰收",
+      "desc": "农田类常用字"
+    },
+    {
+      "id": "chx_093",
+      "title": "常用字·山林",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "山林丛莽荆棘灌木",
+      "desc": "山林类常用字"
+    },
+    {
+      "id": "chx_094",
+      "title": "常用字·江海",
+      "category": "常用汉字",
+      "style": "kai",
+      "level": 2,
+      "text": "波浪涛澜潮汐汹涌",
+      "desc": "江海类常用字"
+    },
+    {
+      "id": "mqx_001",
+      "title": "论语·忠信",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "主忠信无友不如己者过则勿惮改",
+      "desc": "论语学而"
+    },
+    {
+      "id": "mqx_002",
+      "title": "论语·慎终",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "慎终追远民德归厚矣",
+      "desc": "论语学而"
+    },
+    {
+      "id": "mqx_003",
+      "title": "论语·不器",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 1,
+      "text": "君子不器",
+      "desc": "论语为政"
+    },
+    {
+      "id": "mqx_004",
+      "title": "论语·先行",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "先行其言而后从之",
+      "desc": "论语为政"
+    },
+    {
+      "id": "mqx_005",
+      "title": "论语·周比",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "君子周而不比小人比而不周",
+      "desc": "论语为政"
+    },
+    {
+      "id": "mqx_006",
+      "title": "论语·罔殆",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "学而不思则罔思而不学则殆",
+      "desc": "论语为政"
+    },
+    {
+      "id": "mqx_007",
+      "title": "论语·知否",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "知之为知之不知为不知是知也",
+      "desc": "论语为政"
+    },
+    {
+      "id": "mqx_008",
+      "title": "论语·无信",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "人而无信不知其可也",
+      "desc": "论语为政"
+    },
+    {
+      "id": "mqx_009",
+      "title": "论语·见义",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "见义不为无勇也",
+      "desc": "论语为政"
+    },
+    {
+      "id": "mqx_010",
+      "title": "论语·和为贵",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "礼之用和为贵",
+      "desc": "论语学而"
+    },
+    {
+      "id": "mqx_011",
+      "title": "论语·巧言",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "巧言令色鲜矣仁",
+      "desc": "论语学而"
+    },
+    {
+      "id": "mqx_012",
+      "title": "论语·弟子",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "弟子入则孝出则悌谨而信泛爱众而亲仁",
+      "desc": "论语学而"
+    },
+    {
+      "id": "mqx_013",
+      "title": "论语·贤贤",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "贤贤易色事父母能竭其力",
+      "desc": "论语学而"
+    },
+    {
+      "id": "mqx_014",
+      "title": "论语·不重",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "君子不重则不威学则不固",
+      "desc": "论语学而"
+    },
+    {
+      "id": "mqx_015",
+      "title": "论语·远游",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "父母在不远游游必有方",
+      "desc": "论语里仁"
+    },
+    {
+      "id": "mqx_016",
+      "title": "论语·一以贯之",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "参乎吾道一以贯之",
+      "desc": "论语里仁"
+    },
+    {
+      "id": "mqx_017",
+      "title": "论语·讷言",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "君子欲讷于言而敏于行",
+      "desc": "论语里仁"
+    },
+    {
+      "id": "mqx_018",
+      "title": "论语·德不孤",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 1,
+      "text": "德不孤必有邻",
+      "desc": "论语里仁"
+    },
+    {
+      "id": "mqx_019",
+      "title": "论语·朽木",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "朽木不可雕也粪土之墙不可杇也",
+      "desc": "论语公冶长"
+    },
+    {
+      "id": "mqx_020",
+      "title": "论语·束脩",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "自行束脩以上吾未尝无诲焉",
+      "desc": "论语述而"
+    },
+    {
+      "id": "mqx_021",
+      "title": "论语·愤悱",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "不愤不启不悱不发",
+      "desc": "论语述而"
+    },
+    {
+      "id": "mqx_022",
+      "title": "论语·隅反",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "举一隅不以三隅反则不复也",
+      "desc": "论语述而"
+    },
+    {
+      "id": "mqx_023",
+      "title": "论语·浮云",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 3,
+      "text": "饭疏食饮水曲肱而枕之乐亦在其中矣",
+      "desc": "论语述而"
+    },
+    {
+      "id": "mqx_024",
+      "title": "论语·富贵",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "不义而富且贵于我如浮云",
+      "desc": "论语述而"
+    },
+    {
+      "id": "mqx_025",
+      "title": "论语·述作",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "述而不作信而好古",
+      "desc": "论语述而"
+    },
+    {
+      "id": "mqx_026",
+      "title": "论语·默识",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "默而识之学而不厌诲人不倦",
+      "desc": "论语述而"
+    },
+    {
+      "id": "mqx_027",
+      "title": "论语·修讲",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "德之不修学之不讲闻义不能徙",
+      "desc": "论语述而"
+    },
+    {
+      "id": "mqx_028",
+      "title": "论语·志道",
+      "category": "名言警句",
+      "style": "zhuan",
+      "level": 3,
+      "text": "志于道据于德依于仁游于艺",
+      "desc": "论语述而"
+    },
+    {
+      "id": "mqx_029",
+      "title": "论语·泰山",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "泰山其颓乎梁木其坏乎",
+      "desc": "论语檀弓"
+    },
+    {
+      "id": "mqx_030",
+      "title": "论语·三军",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "三军可夺帅也匹夫不可夺志也",
+      "desc": "论语子罕"
+    },
+    {
+      "id": "mqx_031",
+      "title": "孟子·天时",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "天时不如地利地利不如人和",
+      "desc": "孟子公孙丑"
+    },
+    {
+      "id": "mqx_032",
+      "title": "孟子·心",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "学问之道无他求其放心而已矣",
+      "desc": "孟子告子"
+    },
+    {
+      "id": "mqx_033",
+      "title": "孟子·自暴",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "自暴者不可与有言也",
+      "desc": "孟子离娄"
+    },
+    {
+      "id": "mqx_034",
+      "title": "孟子·有为",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "人有不为也而后可以有为",
+      "desc": "孟子离娄"
+    },
+    {
+      "id": "mqx_035",
+      "title": "孟子·二三",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "予岂若是小丈夫然哉",
+      "desc": "孟子公孙丑"
+    },
+    {
+      "id": "mqx_036",
+      "title": "孟子·穷独",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "穷则独善其身达则兼善天下",
+      "desc": "孟子尽心上"
+    },
+    {
+      "id": "mqx_037",
+      "title": "孟子·鱼熊",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "鱼我所欲也熊掌亦我所欲也",
+      "desc": "孟子告子"
+    },
+    {
+      "id": "mqx_038",
+      "title": "孟子·舍生",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "二者不可得兼舍生而取义者也",
+      "desc": "孟子告子"
+    },
+    {
+      "id": "mqx_039",
+      "title": "老子·道",
+      "category": "名言警句",
+      "style": "zhuan",
+      "level": 3,
+      "text": "道可道非常道名可名非常名",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_040",
+      "title": "老子·上善",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "上善若水水善利万物而不争",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_041",
+      "title": "老子·足下",
+      "category": "名言警句",
+      "style": "zhuan",
+      "level": 2,
+      "text": "千里之行始于足下",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_042",
+      "title": "老子·自知",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "知人者智自知者明",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_043",
+      "title": "老子·自胜",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "胜人者有力自胜者强",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_044",
+      "title": "老子·知足",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "知足者富强行者有志",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_045",
+      "title": "老子·久寿",
+      "category": "名言警句",
+      "style": "zhuan",
+      "level": 3,
+      "text": "不失其所者久死而不亡者寿",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_046",
+      "title": "老子·毫末",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "合抱之木生于毫末",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_047",
+      "title": "老子·累土",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "九层之台起于累土",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_048",
+      "title": "老子·图难",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "图难于其易为大于其细",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_049",
+      "title": "老子·大音",
+      "category": "名言警句",
+      "style": "cao",
+      "level": 3,
+      "text": "大音希声大象无形",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_050",
+      "title": "老子·大器",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "大方无隅大器晚成",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_051",
+      "title": "老子·祸福",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "祸兮福之所倚福兮祸之所伏",
+      "desc": "道德经"
+    },
+    {
+      "id": "mqx_052",
+      "title": "庄子·一枝",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "鹪鹩巢于深林不过一枝",
+      "desc": "庄子逍遥游"
+    },
+    {
+      "id": "mqx_053",
+      "title": "庄子·满腹",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "偃鼠饮河不过满腹",
+      "desc": "庄子逍遥游"
+    },
+    {
+      "id": "mqx_054",
+      "title": "庄子·齐物",
+      "category": "名言警句",
+      "style": "li",
+      "level": 4,
+      "text": "天地与我并生而万物与我为一",
+      "desc": "庄子齐物论"
+    },
+    {
+      "id": "mqx_055",
+      "title": "荀子·跬步",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "不积跬步无以至千里",
+      "desc": "荀子劝学"
+    },
+    {
+      "id": "mqx_056",
+      "title": "荀子·小流",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "不积小流无以成江海",
+      "desc": "荀子劝学"
+    },
+    {
+      "id": "mqx_057",
+      "title": "荀子·青蓝",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "青取之于蓝而青于蓝",
+      "desc": "荀子劝学"
+    },
+    {
+      "id": "mqx_058",
+      "title": "荀子·蓬麻",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "蓬生麻中不扶而直",
+      "desc": "荀子劝学"
+    },
+    {
+      "id": "mqx_059",
+      "title": "于谦·石灰吟",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "粉骨碎身浑不怕要留清白在人间",
+      "desc": "石灰吟"
+    },
+    {
+      "id": "mqx_060",
+      "title": "郑燮·竹石",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "咬定青山不放松立根原在破岩中",
+      "desc": "竹石"
+    },
+    {
+      "id": "mqx_061",
+      "title": "龚自珍·己亥",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 4,
+      "text": "我劝天公重抖擞不拘一格降人才",
+      "desc": "己亥杂诗"
+    },
+    {
+      "id": "mqx_062",
+      "title": "陆游·示儿",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "死去元知万事空但悲不见九州同",
+      "desc": "示儿"
+    },
+    {
+      "id": "mqx_063",
+      "title": "杜甫·望岳",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "会当凌绝顶一览众山小",
+      "desc": "望岳"
+    },
+    {
+      "id": "mqx_064",
+      "title": "杜甫·茅屋",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 4,
+      "text": "安得广厦千万间大庇天下寒士俱欢颜",
+      "desc": "茅屋为秋风所破歌"
+    },
+    {
+      "id": "mqx_065",
+      "title": "李白·行路难",
+      "category": "名言警句",
+      "style": "cao",
+      "level": 4,
+      "text": "长风破浪会有时直挂云帆济沧海",
+      "desc": "行路难"
+    },
+    {
+      "id": "mqx_066",
+      "title": "李白·将进酒",
+      "category": "名言警句",
+      "style": "cao",
+      "level": 4,
+      "text": "天生我材必有用千金散尽还复来",
+      "desc": "将进酒"
+    },
+    {
+      "id": "mqx_067",
+      "title": "李白·宣州",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 4,
+      "text": "抽刀断水水更流举杯销愁愁更愁",
+      "desc": "宣州谢朓楼饯别校书叔云"
+    },
+    {
+      "id": "mqx_068",
+      "title": "刘禹锡·酬乐天",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "沉舟侧畔千帆过病树前头万木春",
+      "desc": "酬乐天扬州初逢席上见赠"
+    },
+    {
+      "id": "mqx_069",
+      "title": "朱熹·观书",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "问渠那得清如许为有源头活水来",
+      "desc": "观书有感"
+    },
+    {
+      "id": "mqx_070",
+      "title": "朱熹·春日",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 3,
+      "text": "等闲识得东风面万紫千红总是春",
+      "desc": "春日"
+    },
+    {
+      "id": "mqx_071",
+      "title": "陆游·冬夜",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "纸上得来终觉浅绝知此事要躬行",
+      "desc": "冬夜读书示子聿"
+    },
+    {
+      "id": "mqx_072",
+      "title": "李商隐·无题",
+      "category": "名言警句",
+      "style": "li",
+      "level": 4,
+      "text": "春蚕到死丝方尽蜡炬成灰泪始干",
+      "desc": "无题"
+    },
+    {
+      "id": "mqx_073",
+      "title": "李商隐·无题二",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 4,
+      "text": "身无彩凤双飞翼心有灵犀一点通",
+      "desc": "无题"
+    },
+    {
+      "id": "mqx_074",
+      "title": "苏轼·水调歌头",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "但愿人长久千里共婵娟",
+      "desc": "水调歌头"
+    },
+    {
+      "id": "mqx_075",
+      "title": "苏轼·水调歌头二",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 3,
+      "text": "人有悲欢离合月有阴晴圆缺",
+      "desc": "水调歌头"
+    },
+    {
+      "id": "mqx_076",
+      "title": "苏轼·念奴娇",
+      "category": "名言警句",
+      "style": "cao",
+      "level": 4,
+      "text": "乱石穿空惊涛拍岸卷起千堆雪",
+      "desc": "念奴娇"
+    },
+    {
+      "id": "mqx_077",
+      "title": "苏轼·念奴娇二",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "江山如画一时多少豪杰",
+      "desc": "念奴娇"
+    },
+    {
+      "id": "mqx_078",
+      "title": "苏轼·定风波",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 4,
+      "text": "竹杖芒鞋轻胜马谁怕一蓑烟雨任平生",
+      "desc": "定风波"
+    },
+    {
+      "id": "mqx_079",
+      "title": "晏殊·蝶恋花",
+      "category": "名言警句",
+      "style": "li",
+      "level": 4,
+      "text": "昨夜西风凋碧树独上高楼望尽天涯路",
+      "desc": "蝶恋花"
+    },
+    {
+      "id": "mqx_080",
+      "title": "柳永·蝶恋花",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 4,
+      "text": "衣带渐宽终不悔为伊消得人憔悴",
+      "desc": "蝶恋花"
+    },
+    {
+      "id": "mqx_081",
+      "title": "辛弃疾·青玉案",
+      "category": "名言警句",
+      "style": "cao",
+      "level": 5,
+      "text": "众里寻他千百度蓦然回首那人却在灯火阑珊处",
+      "desc": "青玉案"
+    },
+    {
+      "id": "mqx_082",
+      "title": "岳飞·满江红",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 4,
+      "text": "三十功名尘与土八千里路云和月",
+      "desc": "满江红"
+    },
+    {
+      "id": "mqx_083",
+      "title": "岳飞·满江红二",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "莫等闲白了少年头空悲切",
+      "desc": "满江红"
+    },
+    {
+      "id": "mqx_084",
+      "title": "辛弃疾·破阵子",
+      "category": "名言警句",
+      "style": "cao",
+      "level": 4,
+      "text": "了却君王天下事赢得生前身后名",
+      "desc": "破阵子"
+    },
+    {
+      "id": "mqx_085",
+      "title": "王勃·送杜少府",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "海内存知己天涯若比邻",
+      "desc": "送杜少府之任蜀州"
+    },
+    {
+      "id": "mqx_086",
+      "title": "白居易·长恨歌",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 4,
+      "text": "在天愿作比翼鸟在地愿为连理枝",
+      "desc": "长恨歌"
+    },
+    {
+      "id": "mqx_087",
+      "title": "高适·别董大",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "莫愁前路无知己天下谁人不识君",
+      "desc": "别董大"
+    },
+    {
+      "id": "mqx_088",
+      "title": "岑参·白雪歌",
+      "category": "名言警句",
+      "style": "cao",
+      "level": 4,
+      "text": "忽如一夜春风来千树万树梨花开",
+      "desc": "白雪歌送武判官归京"
+    },
+    {
+      "id": "mqx_089",
+      "title": "王昌龄·从军行",
+      "category": "名言警句",
+      "style": "li",
+      "level": 4,
+      "text": "黄沙百战穿金甲不破楼兰终不还",
+      "desc": "从军行"
+    },
+    {
+      "id": "mqx_090",
+      "title": "杜牧·赤壁",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "东风不与周郎便铜雀春深锁二乔",
+      "desc": "赤壁"
+    },
+    {
+      "id": "mqx_091",
+      "title": "李商隐·贾生",
+      "category": "名言警句",
+      "style": "li",
+      "level": 4,
+      "text": "可怜夜半虚前席不问苍生问鬼神",
+      "desc": "贾生"
+    },
+    {
+      "id": "mqx_092",
+      "title": "李商隐·无题三",
+      "category": "名言警句",
+      "style": "xing",
+      "level": 4,
+      "text": "春心莫共花争发一寸相思一寸灰",
+      "desc": "无题"
+    },
+    {
+      "id": "mqx_093",
+      "title": "乐府·敕勒歌",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "天苍苍野茫茫风吹草低见牛羊",
+      "desc": "敕勒歌"
+    },
+    {
+      "id": "mqx_094",
+      "title": "马致远·天净沙",
+      "category": "名言警句",
+      "style": "li",
+      "level": 3,
+      "text": "枯藤老树昏鸦小桥流水人家",
+      "desc": "天净沙秋思"
+    },
+    {
+      "id": "mqx_095",
+      "title": "王翰·凉州词",
+      "category": "名言警句",
+      "style": "cao",
+      "level": 4,
+      "text": "醉卧沙场君莫笑古来征战几人回",
+      "desc": "凉州词"
+    },
+    {
+      "id": "mqx_096",
+      "title": "韦应物·滁州西涧",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "春潮带雨晚来急野渡无人舟自横",
+      "desc": "滁州西涧"
+    },
+    {
+      "id": "mqx_097",
+      "title": "古训·惜时",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 2,
+      "text": "少壮不努力老大徒伤悲",
+      "desc": "长歌行"
+    },
+    {
+      "id": "mqx_098",
+      "title": "古训·光阴",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "一寸光阴一寸金寸金难买寸光阴",
+      "desc": "增广贤文"
+    },
+    {
+      "id": "mqx_099",
+      "title": "古训·读书",
+      "category": "名言警句",
+      "style": "kai",
+      "level": 3,
+      "text": "黑发不知勤学早白首方悔读书迟",
+      "desc": "劝学诗"
+    },
+    {
+      "id": "mqx_100",
+      "title": "古训·立意",
+      "category": "名言警句",
+      "style": "li",
+      "level": 2,
+      "text": "有志者事竟成",
+      "desc": "后汉书"
     }
   ]
 }

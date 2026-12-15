@@ -232,6 +232,26 @@ struct ChineseCreationView: View {
                             .accessibilityLabel(L("trace.nextGroup"))
                         }
                     }
+                    // 照片临摹独立入口：相机图标一眼可见，点开选拍照/相册/移除。
+                    // 之前只藏在下方设置菜单底部，用户根本找不到，故提到导航栏。
+                    Menu {
+                        Button { photoSource = .camera } label: {
+                            Label(L("photo.camera"), systemImage: "camera")
+                        }
+                        .disabled(!PhotoSourcePicker.Source.camera.available)
+                        Button { photoSource = .photoLibrary } label: {
+                            Label(L("photo.library"), systemImage: "photo.on.rectangle")
+                        }
+                        .disabled(!PhotoSourcePicker.Source.photoLibrary.available)
+                        if photoGuide != nil {
+                            Button(role: .destructive) { clearPhotoGuide() } label: {
+                                Label(L("photo.clear"), systemImage: "photo.slash")
+                            }
+                        }
+                    } label: {
+                        Image(systemName: photoGuide != nil ? "camera.fill" : "camera")
+                    }
+                    .accessibilityLabel(L("photo.trace"))
                     // 落款快捷入口：一键生成含日期的传统落款。
                     Button { showSignatureQuick = true } label: {
                         Image(systemName: "signature")

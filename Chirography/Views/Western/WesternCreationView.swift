@@ -99,6 +99,26 @@ struct WesternCreationView: View {
                 WesternInstrumentPickerMenu()
             }
             ToolbarItem(placement: .navigationBarTrailing) {
+                HStack(spacing: 12) {
+                // 照片临摹独立入口：相机图标一眼可见，点开选拍照/相册/移除。
+                Menu {
+                    Button { photoSource = .camera } label: {
+                        Label(L("photo.camera"), systemImage: "camera")
+                    }
+                    .disabled(!PhotoSourcePicker.Source.camera.available)
+                    Button { photoSource = .photoLibrary } label: {
+                        Label(L("photo.library"), systemImage: "photo.on.rectangle")
+                    }
+                    .disabled(!PhotoSourcePicker.Source.photoLibrary.available)
+                    if photoGuide != nil {
+                        Button(role: .destructive) { clearPhotoGuide() } label: {
+                            Label(L("photo.clear"), systemImage: "photo.slash")
+                        }
+                    }
+                } label: {
+                    Image(systemName: photoGuide != nil ? "camera.fill" : "camera")
+                }
+                .accessibilityLabel(L("photo.trace"))
                 Menu {
                     Picker(L("guide.script"), selection: $session.snapshot.westernNib) {
                         ForEach(NibStyle.allCases) { style in
@@ -142,6 +162,7 @@ struct WesternCreationView: View {
                 } label: {
                     Image(systemName: "paintbrush")
                 }
+                } // HStack
             }
         }
         // 与中文创作页一致，改用自定义底栏：系统 bottomBar 在窄屏上会把 5 个带文字的
