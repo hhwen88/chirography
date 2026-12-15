@@ -309,6 +309,11 @@ for dirpath, _, files in os.walk(root):
             if re.search(r'\.trait(Tight|Loose)\b', code):
                 rel(i + 1, path, 'UIFontDescriptor.SymbolicTraits 无 traitTight/traitLoose，改用 systemFont(weight:)')
 
+            # 6) UIImage 没有 draw(in:alpha:) 重载；带 alpha 必须是 draw(in:blendMode:alpha:)。
+            #    本次 CI 编译错误根因：PhotoGuideRenderer 误用 draw(in:alpha:)。
+            if re.search(r'\.draw\(\s*in:\s*[^)]*,\s*alpha:', code) and 'blendMode' not in code:
+                rel(i + 1, path, 'UIImage 无 draw(in:alpha:) 重载，须用 draw(in:blendMode:alpha:) 或 draw(in:)')
+
 for issue in issues:
     print('  [FAIL]', issue)
 if issues:

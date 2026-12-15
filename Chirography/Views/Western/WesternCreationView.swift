@@ -126,9 +126,12 @@ struct WesternCreationView: View {
                     Button { photoSource = .camera } label: {
                         Label(L("photo.camera"), systemImage: "camera")
                     }
+                    // 模拟器 / 无相机设备上 present .camera 会直接崩溃，按可用性禁用。
+                    .disabled(!PhotoSourcePicker.Source.camera.available)
                     Button { photoSource = .photoLibrary } label: {
                         Label(L("photo.library"), systemImage: "photo.on.rectangle")
                     }
+                    .disabled(!PhotoSourcePicker.Source.photoLibrary.available)
                     if photoGuide != nil {
                         Button(role: .destructive) { clearPhotoGuide() } label: {
                             Label(L("photo.clear"), systemImage: "photo.slash")

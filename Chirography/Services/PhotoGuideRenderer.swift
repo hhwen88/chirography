@@ -39,7 +39,8 @@ enum PhotoGuideRenderer {
             // 半透明白打底：照片再淡也不会把纸张底色压黑，墨迹仍清晰可读。
             UIColor.white.withAlphaComponent(0.55).setFill()
             context.fill(targetRect)
-            drawImage.draw(in: fillRect, alpha: gray == nil ? 0.38 : 0.42)
+            // UIImage 只有 draw(in:) 与 draw(in:blendMode:alpha:)，没有 draw(in:alpha:) 重载。
+            drawImage.draw(in: fillRect, blendMode: .normal, alpha: gray == nil ? 0.38 : 0.42)
         }
     }
 
