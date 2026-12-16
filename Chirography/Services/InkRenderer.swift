@@ -8,7 +8,9 @@ import UIKit
 ///  2. 起笔藏锋顿笔、行笔铺毫、收笔出锋，按笔具类型分别建模；
 ///  3. 毛笔/软笔拆成多股笔毫叠加，中心浓、边缘淡，避免"实心色块"；
 ///  4. 按纸张吸墨强度生成洇渗层，宣纸洇、卡纸不洇；
-///  5. 飞白改为沿笔毫分叉的多股断续丝痕，而非中线上的白线；
+///  5. 绝不用「纸色覆盖墨迹」来模拟飞白——那会盖掉纸纹、在笔迹里留下
+///     光滑无纹理的浅色斑块（视觉上像白点/玻璃划痕）。纸纹始终在墨下自然透出，
+///     笔迹的浓淡层次完全由多毫叠加与洇渗表达；
 ///  6. 平尖/点尖的笔尖方向由 Apple Pencil 的方位角驱动，不再硬编码 45°。
 enum InkRenderer {
 
@@ -231,7 +233,7 @@ enum InkRenderer {
 
     // MARK: - 绘制
 
-    static func draw(stroke: InkStroke, in rect: CGRect, paperColor: UIColor,
+    static func draw(stroke: InkStroke, in rect: CGRect,
                      absorption: CGFloat = 0.3) {
         guard let metrics = metrics(for: stroke, in: rect),
               let context = UIGraphicsGetCurrentContext() else { return }
@@ -255,6 +257,9 @@ enum InkRenderer {
         }
 
         // 多毫叠加：每层单独生成轮廓并按其浓度填充。
+        // 之前这里还有一层「飞白」：用纸色线段盖在墨迹上模拟枯笔，但纸色是纯色、
+        // 不含纸纹，快速轻压运笔时会留下光滑的浅色斑块（像白点/玻璃划痕）。
+        // 已彻底移除：真实写在纸上的笔迹即便变淡也是露出带纹理的纸，绝不会是白斑。
         for layer in layers(for: stroke.brushStyle) {
             guard let path = outline(points: metrics.points, halves: metrics.halves,
                                      normals: metrics.normals,
@@ -264,48 +269,6 @@ enum InkRenderer {
             context.addPath(path)
             context.fillPath()
             context.restoreGState()
-        }
-
-        // 飞白：仅毛笔在轻压快速段出现，沿法线分叉成多股断续丝痕。
-        if stroke.brushStyle == .brush {
-            drawDryBrush(stroke: stroke, metrics: metrics, paperColor: paperColor)
-        }
-    }
-
-    private static func drawDryBrush(stroke: InkStroke, metrics: StrokeMetrics,
-                                     paperColor: UIColor) {
-        guard let context = UIGraphicsGetCurrentContext(),
-              stroke.points.count >= 2 else { return }
-        let paper = paperColor.withAlphaComponent(0.62)
-        let baseLine = max(0.45, stroke.baseWidth * 0.055)
-        // 确定性伪随机：同一笔每次重绘得到相同飞白，不会闪烁。
-        var seed = UInt64(truncatingIfNeeded: stroke.id.hashValue)
-        func nextRandom() -> CGFloat {
-            seed = seed &* 6364136223846793005 &+ 1442695040888963407
-            return CGFloat(seed >> 11) / CGFloat(1 << 53)
-        }
-        for i in 1..<stroke.points.count where stroke.points[i].force < 0.30 && metrics.speeds[i] > 0.32 {
-            let a = metrics.points[i - 1]
-            let b = metrics.points[i]
-            let normal = metrics.normals[i]
-            let strands = 2 + Int(nextRandom() * 2)
-            for _ in 0..<strands {
-                guard nextRandom() > 0.28 else { continue }
-                let lateral = (nextRandom() - 0.5) * metrics.halves[i] * 1.6
-                let from = CGPoint(x: a.x + normal.x * lateral,
-                                   y: a.y + normal.y * lateral)
-                let to = CGPoint(x: b.x + normal.x * lateral,
-                                 y: b.y + normal.y * lateral)
-                context.saveGState()
-                context.setLineWidth(baseLine * (0.5 + 1.3 * nextRandom()))
-                context.setLineCap(.round)
-                context.setStrokeColor(paper.cgColor)
-                context.beginPath()
-                context.move(to: from)
-                context.addLine(to: to)
-                context.strokePath()
-                context.restoreGState()
-            }
         }
     }
 
@@ -331,7 +294,7 @@ enum InkRenderer {
             // 结果范字盖住临摹墨迹，与屏幕上的层次相反。
             guideImage?.draw(in: rect)
             for stroke in strokes {
-                draw(stroke: stroke, in: rect, paperColor: background, absorption: absorption)
+                draw(stroke: stroke, in: rect, absorption: absorption)
             }
         }
     }

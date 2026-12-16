@@ -153,8 +153,7 @@ final class InkCanvasUIView: UIView {
         return UIGraphicsImageRenderer(size: rect.size, format: format).image { renderer in
             renderer.cgContext.translateBy(x: -rect.minX, y: -rect.minY)
             for stroke in strokes {
-                InkRenderer.draw(stroke: stroke, in: rect,
-                                 paperColor: paperColor, absorption: inkAbsorption)
+                InkRenderer.draw(stroke: stroke, in: rect, absorption: inkAbsorption)
             }
         }
     }
@@ -180,8 +179,7 @@ final class InkCanvasUIView: UIView {
         inkCache?.draw(in: rect)
 
         if let current = current {
-            InkRenderer.draw(stroke: current, in: rect,
-                             paperColor: paperColor, absorption: inkAbsorption)
+            InkRenderer.draw(stroke: current, in: rect, absorption: inkAbsorption)
         }
     }
 

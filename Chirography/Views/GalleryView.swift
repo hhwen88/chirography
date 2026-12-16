@@ -348,20 +348,27 @@ struct GalleryView: View {
             selectedWork = work
         } label: {
             VStack(alignment: .leading, spacing: 4) {
-                ZStack {
-                    if let image = store.image(for: work) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                            // 把图片约束在父建议尺寸内并裁掉溢出，避免其巨大固有尺寸
-                            // 撑宽外层 label（这是标题被推到左侧裁切的根本原因）。
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .clipped()
-                    } else {
-                        Color.gray.opacity(0.2)
+                // 缩略图统一为「列宽 × 列宽」的正方形，边长只由列宽决定，
+                // 不受图片固有像素尺寸/宽高比影响。
+                // 旧写法把 .aspectRatio(1,.fit) 直接套在带固有尺寸的 Image 视图上：
+                // LazyVGrid 的 cell 高度不确定，SwiftUI 会用图片的理想尺寸反推边长，
+                // 于是 900×1200 的内置作品、用户全分辨率画布、相册导入图
+                // 会算出不同的边长，表现为「缩略图大小不一样」。
+                // 改为把 1:1 约束加在无固有尺寸的 GeometryReader 上，
+                // 拿到确定的 (W, W) 后再让图片 scaledToFill 填满并裁切。
+                GeometryReader { geo in
+                    ZStack {
+                        if let image = store.image(for: work) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: geo.size.width, height: geo.size.height)
+                                .clipped()
+                        } else {
+                            Color.gray.opacity(0.2)
+                        }
                     }
                 }
-                .frame(maxWidth: .infinity)
                 .aspectRatio(1, contentMode: .fit)
                 .clipped()
                 .cornerRadius(8)
