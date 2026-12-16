@@ -140,8 +140,8 @@
 "export.both" = "Export offers both PNG image and PDF vector.";
 "export.title" = "Export format";
 "gallery.deleteAll" = "Delete all works";
-"gallery.deleteAll.confirm" = "This will permanently delete all saved works. Cannot be undone.";
-"gallery.empty.tip" = "Go to Copybook or Create to make your first work.";
+"gallery.deleteAll.confirm" = "This permanently deletes all of your own saved works. Built-in exhibition works are kept. Cannot be undone.";
+"gallery.empty.tip" = "Create your first work in Copybook or Create, or switch to Exhibition for 180+ built-in classics.";
 "gallery.filter" = "Filter";
 "gallery.rename" = "Rename";
 "legal.unavailable" = "The document could not be loaded.";
@@ -239,8 +239,13 @@
 "gallery.category" = "Category";
 "gallery.mine" = "My Works";
 "gallery.exhibition" = "Exhibition";
-"gallery.search" = "Search works / styles";
-"gallery.noResult" = "No matching works. Try another keyword or style.";
+"gallery.search" = "Search title / tag / style / text";
+"gallery.noResult" = "No matching works. Try another keyword, tag or style.";
+"gallery.tag" = "Category tag";
+"gallery.tagFilter" = "Filter by category";
+"gallery.tag.all" = "All categories";
+"gallery.hide" = "Hide from gallery";
+"gallery.restore" = "Restore hidden works";
 "gallery.styleFilter" = "Filter by style";
 "gallery.style" = "Calligraphy style";
 "gallery.style.none" = "Unlabeled";
@@ -386,4 +391,7 @@
 "photo.clear" = "Remove Photo Guide";
 "photo.export.section" = "Photo Guide";
 "photo.export.keep" = "Keep photo in export";
+"photo.export.short" = "Photo";
+"photo.export.on" = "Included";
+"photo.export.off" = "Not included";
 

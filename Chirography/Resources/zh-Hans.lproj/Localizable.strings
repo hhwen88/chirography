@@ -140,8 +140,8 @@
 "export.both" = "导出时同时提供 PNG 图片与 PDF 矢量两种格式。";
 "export.title" = "导出格式";
 "gallery.deleteAll" = "删除全部作品";
-"gallery.deleteAll.confirm" = "将永久删除全部已保存作品，无法恢复。";
-"gallery.empty.tip" = "前往「字帖」或「创作」完成第一幅作品吧。";
+"gallery.deleteAll.confirm" = "将永久删除你保存的全部作品（内置书展作品保留），无法恢复。";
+"gallery.empty.tip" = "前往「字帖」或「创作」完成第一幅作品；也可切换到「书展」浏览内置经典作品。";
 "gallery.filter" = "筛选";
 "gallery.rename" = "重命名";
 "legal.unavailable" = "文档加载失败。";
@@ -239,8 +239,13 @@
 "gallery.category" = "作品分类";
 "gallery.mine" = "我的作品";
 "gallery.exhibition" = "书展";
-"gallery.search" = "搜索作品 / 书体";
-"gallery.noResult" = "没有匹配的作品，试试其他关键词或书体。";
+"gallery.search" = "搜索标题 / 分类 / 书体 / 正文";
+"gallery.noResult" = "没有匹配的作品，试试其他关键词、分类或书体。";
+"gallery.tag" = "分类标签";
+"gallery.tagFilter" = "按分类筛选";
+"gallery.tag.all" = "全部分类";
+"gallery.hide" = "从书展隐藏";
+"gallery.restore" = "恢复已隐藏作品";
 "gallery.styleFilter" = "书体筛选";
 "gallery.style" = "书体分类";
 "gallery.style.none" = "未标注";
@@ -386,4 +391,7 @@
 "photo.clear" = "移除照片底图";
 "photo.export.section" = "照片底图";
 "photo.export.keep" = "导出时保留照片底图";
+"photo.export.short" = "底图";
+"photo.export.on" = "已保留";
+"photo.export.off" = "未保留";
 

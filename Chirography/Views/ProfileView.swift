@@ -19,7 +19,7 @@ struct UserProfileView: View {
 
     /// 创作作品数：仅统计「我的作品」，书展导入的线下作品不计入。
     private var createdWorkCount: Int {
-        gallery.works.filter { $0.category == .mine }.count
+        gallery.userWorks.filter { $0.category == .mine }.count
     }
 
     /// 平均覆盖度（0...100）。
@@ -61,7 +61,8 @@ struct UserProfileView: View {
     /// 熟悉书体：按作品里各书体出现次数降序，兼容未标注书体的旧数据。
     private var familiarStyles: [StyleCount] {
         var counts: [String: Int] = [:]
-        for work in gallery.works where !work.style.isEmpty {
+        // 内置书展作品不是用户创作，不能计入熟悉书体统计。
+        for work in gallery.userWorks where !work.style.isEmpty {
             counts[work.style, default: 0] += 1
         }
         return counts.map { StyleCount(name: styleName($0.key), count: $0.value) }

@@ -430,6 +430,7 @@ issues = []
 required = [
     'Chirography/Resources/Copybooks/copybooks.json',
     'Chirography/Resources/Copybooks/westernCopybooks.json',
+    'Chirography/Resources/Gallery/featuredWorks.json',
     'Chirography/Resources/Legal/privacy.txt',
     'Chirography/Resources/Legal/terms.txt',
     'Chirography/Resources/Legal/guide.txt',
@@ -447,13 +448,42 @@ required = [
 for p in required:
     if not os.path.isfile(p) or os.path.getsize(p) == 0:
         issues.append(f'缺少或空文件: {p}')
-# 字帖库结构校验
+# 字帖库结构校验 + 六个重点分类的数量下限
 try:
     lib = json.load(open(required[0], encoding='utf-8'))
-    if len(lib.get('books', [])) < 5:
+    books = lib.get('books', [])
+    if len(books) < 5:
         issues.append('字帖库条目不足 5 条')
+    if len(set(b['id'] for b in books)) != len(books):
+        issues.append('字帖库存在重复 id')
+    if len(set(b['text'] for b in books)) != len(books):
+        issues.append('字帖库存在重复 text')
+    from collections import Counter
+    counts = Counter(b.get('category') for b in books)
+    thresholds = {
+        '基础入门': 100, '常用汉字': 200, '经典法帖': 100,
+        '宋词名篇': 100, '明清诗歌': 100, '对联佳句': 150,
+    }
+    for cat, minimum in thresholds.items():
+        if counts.get(cat, 0) < minimum:
+            issues.append(f'字帖库分类「{cat}」只有 {counts.get(cat, 0)} 条，应至少 {minimum} 条')
+    if sum(1 for b in books if '春联' in b.get('title', '')) < 50:
+        issues.append('对联佳句中的春联不足 50 条')
 except Exception as e:
     issues.append(f'字帖库 JSON 非法: {e}')
+# 书展内置作品：100+ 公有领域文本，id/uuid/text 均需唯一
+try:
+    featured = json.load(open(required[2], encoding='utf-8')).get('works', [])
+    if len(featured) < 100:
+        issues.append(f'书展内置作品只有 {len(featured)} 条，应至少 100 条')
+    if len(set(w['id'] for w in featured)) != len(featured):
+        issues.append('书展内置作品存在重复 id')
+    if len(set(w['uuid'] for w in featured)) != len(featured):
+        issues.append('书展内置作品存在重复 uuid')
+    if len(set(w['text'] for w in featured)) != len(featured):
+        issues.append('书展内置作品存在重复 text')
+except Exception as e:
+    issues.append(f'书展内置作品 JSON 非法: {e}')
 # Latin 字帖库：结构、书体与动态本地化键必须完整。
 try:
     wlib = json.load(open('Chirography/Resources/Copybooks/westernCopybooks.json', encoding='utf-8'))

@@ -19,11 +19,20 @@ struct WesternCreationView: View {
     @State private var photoGuide: UIImage?
     @State private var photoGuideRendered: UIImage?
     @State private var photoSource: PhotoSourcePicker.Source?
-    @State private var keepPhotoInExport = false
+    /// 拍照临摹默认保留照片底图；取消勾选才只输出墨迹。
+    @State private var keepPhotoInExport = true
 
     init(showGuide: Bool = false, guideConfig: GuideSheetConfiguration = .default) {
         self.guideConfig = guideConfig
         _forceShowGuides = State(initialValue: showGuide)
+    }
+
+    /// 每次新拍照/重新选图都回到默认「保留底图」，避免沿用上一次的取消状态。
+    private var photoGuideBinding: Binding<UIImage?> {
+        Binding(get: { photoGuide }, set: { newValue in
+            photoGuide = newValue
+            keepPhotoInExport = newValue != nil
+        })
     }
 
     private var showGuide: Bool { session.snapshot.westernShowGuides }
@@ -54,7 +63,8 @@ struct WesternCreationView: View {
     private func clearPhotoGuide() {
         photoGuide = nil
         photoGuideRendered = nil
-        keepPhotoInExport = false
+        // 恢复默认：下次拍照时「保留底图」应为勾选状态。
+        keepPhotoInExport = true
     }
 
     private var paperColor: UIColor { session.snapshot.westernPaper.uiColor }
@@ -170,7 +180,7 @@ struct WesternCreationView: View {
         .safeAreaInset(edge: .bottom) { bottomToolbar }
         .sheet(isPresented: $showingExportSheet) { exportSheet }
         .sheet(item: $photoSource) { source in
-            PhotoSourcePicker(source: source, image: $photoGuide)
+            PhotoSourcePicker(source: source, image: photoGuideBinding)
         }
         .onChange(of: photoGuide) { _ in rebuildPhotoGuide() }
         .onChange(of: canvasSize) { _ in rebuildPhotoGuide() }
@@ -215,6 +225,11 @@ struct WesternCreationView: View {
             toolbarButton(title: L("common.clear"),
                           systemImage: "trash",
                           isDisabled: strokes.isEmpty) { clearCanvas() }
+            // 拍照临摹：勾选状态直接放在「保存」左边，随手可改；不拍照时不占位。
+            if photoGuide != nil {
+                PhotoExportToggle(isOn: $keepPhotoInExport,
+                                  tint: Color(uiColor: settings.themeColor.uiColor))
+            }
             toolbarButton(title: L("common.save"),
                           systemImage: "square.and.arrow.down",
                           isTinted: true,
@@ -304,7 +319,7 @@ struct WesternCreationView: View {
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
         let keepGuides = session.snapshot.westernKeepGuides && showGuide
         // 底图画在笔迹之下，和屏幕画布一致；不能再在合成阶段叠加。
-        // 照片底图默认不进成品，仅在用户打开开关时合成；否则沿用引导线逻辑。
+        // 拍照临摹默认保留底图，取消勾选才不合成；否则沿用引导线逻辑。
         let exportGuide: UIImage?
         if photoGuide != nil {
             exportGuide = keepPhotoInExport ? photoGuideRendered : nil

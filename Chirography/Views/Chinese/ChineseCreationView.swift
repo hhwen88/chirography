@@ -40,8 +40,8 @@ struct ChineseCreationView: View {
     @State private var photoGuide: UIImage?
     @State private var photoGuideRendered: UIImage?
     @State private var photoSource: PhotoSourcePicker.Source?
-    /// 导出时是否把照片底图一起合成；默认关闭，成品只保留用户墨迹。
-    @State private var keepPhotoInExport = false
+    /// 导出时是否把照片底图一起合成；拍照临摹默认勾选，取消勾选才只保留墨迹。
+    @State private var keepPhotoInExport = true
     /// 当前字帖库条目索引；-1 表示自定义文本或尚未定位。
     /// 用显式状态跟踪，避免每次靠文本匹配（自定义文本永远匹配不到，按钮会永久禁用）。
     @State private var currentBookIndex: Int = -1
@@ -53,6 +53,14 @@ struct ChineseCreationView: View {
 
     private let scorer = TracingScorer.shared
     private let library = CopybookLibrary.shared
+
+    /// 每次新拍照/重新选图都回到默认「保留底图」，避免沿用上一次的取消状态。
+    private var photoGuideBinding: Binding<UIImage?> {
+        Binding(get: { photoGuide }, set: { newValue in
+            photoGuide = newValue
+            keepPhotoInExport = newValue != nil
+        })
+    }
 
     private var activeTraceText: String {
         traceText.isEmpty ? initialText : traceText
@@ -333,7 +341,7 @@ struct ChineseCreationView: View {
         .sheet(isPresented: $showingOverlaySheet) { overlayEditor }
         .sheet(isPresented: $showSignatureQuick) { signatureQuickSheet }
         .sheet(item: $photoSource) { source in
-            PhotoSourcePicker(source: source, image: $photoGuide)
+            PhotoSourcePicker(source: source, image: photoGuideBinding)
         }
         .onChange(of: photoGuide) { _ in rebuildPhotoGuide() }
         .onChange(of: canvasSize) { _ in rebuildPhotoGuide() }
@@ -391,6 +399,12 @@ struct ChineseCreationView: View {
                     .disabled(strokes.isEmpty)
                 }
 
+                // 拍照临摹：勾选状态直接放在「保存」左边，随手可改；不拍照时不占位。
+                if photoGuide != nil {
+                    PhotoExportToggle(isOn: $keepPhotoInExport,
+                                      tint: Color(uiColor: settings.themeColor.uiColor))
+                }
+
                 Button {
                     saveToGallery()
                     saveConfirmation = true
@@ -433,7 +447,8 @@ struct ChineseCreationView: View {
     private func clearPhotoGuide() {
         photoGuide = nil
         photoGuideRendered = nil
-        keepPhotoInExport = false
+        // 恢复默认：下次拍照时「保留底图」应为勾选状态。
+        keepPhotoInExport = true
     }
 
     /// 实际显示在画布底层的图：照片底图优先，其次才是范字格线。
@@ -810,7 +825,7 @@ struct ChineseCreationView: View {
         let canvas = InkRenderer.image(strokes: strokes, size: size, background: paperColor,
                                        grain: settings.chinesePaper.grain,
                                        absorption: settings.chinesePaper.inkAbsorption,
-                                       // 照片底图默认不进成品；仅在用户打开开关时一起合成，
+                                       // 拍照临摹默认保留底图；只有用户取消勾选才不合成，
                                        // 且画在笔迹之下，保持屏幕与导出层次一致。
                                        guideImage: keepPhotoInExport ? photoGuideRendered : nil)
         var options = ArtworkOptions.chinese(paper: paperColor,
