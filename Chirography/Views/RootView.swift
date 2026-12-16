@@ -111,9 +111,9 @@ struct RootView: View {
                 NavigationSplitView {
                     // 默认侧栏在 iPad 上约占屏幕 1/3，而菜单只有 6~8 行短条目，会留下大片空白。
                     // 直接指定首选列宽（iOS 16+ 可用），展开时更紧凑，仍可正常收起/展开。
-                    // 210pt 只容纳图标 + 短标题，不再给列表留大片垂直空白。
+                    // 180pt 只容纳图标 + 短标题（最长约四个汉字），进一步减少空白。
                     sidebarList
-                        .navigationSplitViewColumnWidth(210)
+                        .navigationSplitViewColumnWidth(180)
                 } detail: {
                     NavigationStack(path: $detailPath) {
                         detailView(currentDestination)
