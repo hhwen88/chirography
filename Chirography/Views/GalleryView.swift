@@ -339,56 +339,69 @@ struct GalleryView: View {
     }
 
     private func workCard(_ work: Work) -> some View {
-        ZStack(alignment: .topTrailing) {
-            Button {
-                selectedWork = work
-            } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    ZStack {
-                        if let image = store.image(for: work) {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFill()
-                        } else {
-                            Color.gray.opacity(0.2)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .aspectRatio(1, contentMode: .fit)
-                    .clipped()
-                    .cornerRadius(8)
-
-                    Text(work.title)
-                        .font(.caption)
-                        .lineLimit(1)
-                        .foregroundColor(.primary)
-
-                    HStack(spacing: 4) {
-                        if !work.style.isEmpty {
-                            Text(displayStyle(work.style))
-                                .font(.caption2)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 2)
-                                .background(Color.accentColor.opacity(0.15))
-                                .cornerRadius(4)
-                        }
-                        if !work.tag.isEmpty {
-                            Text(work.tag)
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
-                        }
-                        if work.builtinID != nil {
-                            Image(systemName: "book.closed")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                        }
+        // 卡片主体单独成视图并显式限宽 + 左对齐：
+        // 此前整卡放在 ZStack(alignment: .topTrailing) 里，用户作品保存的是全分辨率
+        // 创作画布，图片固有尺寸很大，Button 的 label 会按图片尺寸测量得比网格单元更宽，
+        // 被 trailing 对齐推到左侧，导致标题首字被裁掉一半（「书展」内置图尺寸受控，
+        // 所以不复现）。改为对卡片限宽、删除按钮用 overlay 定位，彻底消除左溢裁切。
+        Button {
+            selectedWork = work
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                ZStack {
+                    if let image = store.image(for: work) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            // 把图片约束在父建议尺寸内并裁掉溢出，避免其巨大固有尺寸
+                            // 撑宽外层 label（这是标题被推到左侧裁切的根本原因）。
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .clipped()
+                    } else {
+                        Color.gray.opacity(0.2)
                     }
                 }
-            }
-            .buttonStyle(.plain)
+                .frame(maxWidth: .infinity)
+                .aspectRatio(1, contentMode: .fit)
+                .clipped()
+                .cornerRadius(8)
 
-            // iPad 上 swipeActions 对鼠标/触控板不可靠，提供可见删除按钮。
+                Text(work.title)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .foregroundColor(.primary)
+
+                HStack(spacing: 4) {
+                    if !work.style.isEmpty {
+                        Text(displayStyle(work.style))
+                            .font(.caption2)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(Color.accentColor.opacity(0.15))
+                            .cornerRadius(4)
+                    }
+                    if !work.tag.isEmpty {
+                        Text(work.tag)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+                    if work.builtinID != nil {
+                        Image(systemName: "book.closed")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // iPad 上 swipeActions 对鼠标/触控板不可靠，用 overlay 提供可见删除按钮。
+        // overlay 只定位按钮本身，不撑宽卡片、也不扩大按钮点击区域。
+        .overlay(alignment: .topTrailing) {
             if sizeClass == .regular {
                 Button {
                     store.delete(work)
