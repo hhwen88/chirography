@@ -373,6 +373,12 @@ for dirpath, _, files in os.walk(root):
             if re.search(r'\.draw\(\s*in:\s*[^)]*,\s*alpha:', code) and 'blendMode' not in code:
                 rel(i + 1, path, 'UIImage 无 draw(in:alpha:) 重载，须用 draw(in:blendMode:alpha:) 或 draw(in:)')
 
+            # 7) SwiftUI 没有 frame(width:/height:) 与 min/max/ideal 混用的重载。
+            #    本次 CI 编译错误根因：PhotoExportToggle 误用 frame(width:minHeight:)。
+            if (re.search(r'\.frame\(\s*(width|height)\s*:', code)
+                    and re.search(r',\s*(minWidth|minHeight|maxWidth|maxHeight|idealWidth|idealHeight)\s*:', code)):
+                rel(i + 1, path, 'SwiftUI 不能混用 frame(width:/height:) 与 min/max/ideal，改用完整尺寸或只用一组')
+
 for issue in issues:
     print('  [FAIL]', issue)
 if issues:

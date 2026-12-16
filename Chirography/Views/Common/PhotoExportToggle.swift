@@ -18,7 +18,7 @@ struct PhotoExportToggle: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
-            .frame(width: 48, minHeight: 40)
+            .frame(width: 48, height: 40)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
