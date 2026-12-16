@@ -50,7 +50,9 @@ struct CopybookView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(12)
         }
-        .background(Color(uiColor: settings.chinesePaper.uiColor.withAlphaComponent(0.35)))
+        // 页面背景保持中性：纸色只体现在预览图与创作画布上。
+        // 若用纸色铺整页背景，选对联红纸（深红）时整个字帖页都会泛红，影响 UI 可读性。
+        .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle(L("tab.copybook"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

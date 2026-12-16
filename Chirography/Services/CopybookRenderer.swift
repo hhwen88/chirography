@@ -99,18 +99,21 @@ enum CopybookRenderer {
         config.texture.uiColor.setFill()
         context.fill(bounds)
 
-        let headerColor = config.texture == .ink
-            ? UIColor(red: 0.85, green: 0.85, blue: 0.82, alpha: 1)
-            : UIColor(red: 0.55, green: 0.55, blue: 0.55, alpha: 1)
+        // 红纸为深红底，页眉/页码改用浅金，避免灰色文字在红底上看不清。
+        let metaColor: UIColor = config.texture == .coupletRed
+            ? UIColor(red: 0.96, green: 0.88, blue: 0.62, alpha: 1)
+            : config.texture == .ink
+                ? UIColor(red: 0.85, green: 0.85, blue: 0.82, alpha: 1)
+                : UIColor(red: 0.55, green: 0.55, blue: 0.55, alpha: 1)
         let header = NSString(string: "\(L("app.name")) · \(config.grid.displayName)")
         header.draw(at: CGPoint(x: 36, y: 26), withAttributes: [
             .font: UIFont.systemFont(ofSize: 11),
-            .foregroundColor: headerColor
+            .foregroundColor: metaColor
         ])
         let pageNumber = NSString(string: "\(pageIndex + 1)")
         pageNumber.draw(at: CGPoint(x: bounds.width - 52, y: 26), withAttributes: [
             .font: UIFont.systemFont(ofSize: 11),
-            .foregroundColor: UIColor.gray
+            .foregroundColor: metaColor
         ])
 
         let margin: CGFloat = 36
@@ -133,11 +136,16 @@ enum CopybookRenderer {
         }
         let cellWidth = drawRect.width / CGFloat(colCount)
         let cellHeight = drawRect.height / CGFloat(rowCount)
-        let gridColor = config.texture == .ink
-            ? UIColor(red: 0.45, green: 0.42, blue: 0.38, alpha: 1)
-            : UIColor(red: 0.78, green: 0.72, blue: 0.66, alpha: 1)
-        let traceColor = UIColor(red: 196/255, green: 75/255, blue: 60/255,
-                                 alpha: config.traceAlpha)
+        // 红纸：格线用浅金、描红范字用米金（传统红纸写金），与朱砂红墨区分且清晰可读。
+        let isRedPaper = config.texture == .coupletRed
+        let gridColor: UIColor = isRedPaper
+            ? UIColor(red: 0.90, green: 0.76, blue: 0.46, alpha: 0.9)
+            : config.texture == .ink
+                ? UIColor(red: 0.45, green: 0.42, blue: 0.38, alpha: 1)
+                : UIColor(red: 0.78, green: 0.72, blue: 0.66, alpha: 1)
+        let traceColor: UIColor = isRedPaper
+            ? UIColor(red: 0.98, green: 0.90, blue: 0.66, alpha: config.traceAlpha)
+            : UIColor(red: 196/255, green: 75/255, blue: 60/255, alpha: config.traceAlpha)
 
         for row in 0..<rowCount {
             for col in 0..<colCount {
