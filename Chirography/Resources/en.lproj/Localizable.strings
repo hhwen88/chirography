@@ -10,6 +10,7 @@
 "tab.settings" = "Settings";
 "common.cancel" = "Cancel";
 "common.done" = "Done";
+"common.back" = "Back";
 "common.save" = "Save";
 "common.delete" = "Delete";
 "common.share" = "Share";

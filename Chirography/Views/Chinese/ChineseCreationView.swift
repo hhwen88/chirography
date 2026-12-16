@@ -11,6 +11,8 @@ struct ChineseCreationView: View {
     var traceAlpha: CGFloat = 0.28
     /// 从字帖带入的列数，决定描红网格排布；1 列时单字大格居中。
     var traceCols: Int = 5
+    /// iPad 上描红页是详情根视图，返回时由 RootView 清掉临摹状态；iPhone 为 push，传 nil 用系统返回。
+    var onExitTrace: (() -> Void)? = nil
 
     @EnvironmentObject private var settings: SettingsManager
     @EnvironmentObject private var session: SessionState
@@ -58,6 +60,8 @@ struct ChineseCreationView: View {
 
     private let scorer = TracingScorer.shared
     private let library = CopybookLibrary.shared
+    /// 用设备类型判断 iPad，避免分栏详情列在某些宽度下返回 compact 导致居中方案不生效。
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     /// 每次新拍照/重新选图都回到默认「保留底图 + 灰度」，避免沿用上一次的自定义状态。
     private var photoGuideBinding: Binding<UIImage?> {
@@ -228,13 +232,14 @@ struct ChineseCreationView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 HStack(spacing: 10) {
-                    // iPad 从字帖 push 进入描红页后，若侧栏被盖住，仍可点此返回。
-                    // 仅描红（push 场景）且 regular 时显示，避免 iPhone tab 根页多出按钮。
-                    if isTrace && horizontalSizeClass == .regular {
-                        Button { dismiss() } label: {
-                            Image(systemName: "chevron.left")
+                    // iPad 描红页是详情根视图，没有系统返回；用文字按钮避免再出现一个「<」箭头。
+                    // iPhone 仍由 push 提供系统返回，不显示此按钮。
+                    if isTrace && isPad {
+                        Button {
+                            if let onExitTrace { onExitTrace() } else { dismiss() }
+                        } label: {
+                            Text(L("common.back"))
                         }
-                        .accessibilityLabel(L("common.close"))
                     }
                     InstrumentPickerMenu()
                 }
@@ -371,9 +376,9 @@ struct ChineseCreationView: View {
             }
         }
         // 用 item 绑定，避免结果与 isPresented 两个状态不同步导致空白页。
-        .sheet(item: $evaluation) { result in
-            TraceResultView(evaluation: result)
-        }
+        // iPad 用全屏覆盖 + 居中卡片，彻底绕开 sheet 在分栏详情列里贴底的呈现方式。
+        .modifier(ScorePresentationModifier(isRegular: isPad,
+                                            evaluation: $evaluation))
         .sheet(isPresented: $showProgress) { TraceProgressView() }
         .sheet(isPresented: $showExportOptions) { exportOptionsSheet }
         .alert(L("create.saved"), isPresented: $saveConfirmation) {
@@ -992,5 +997,33 @@ struct ChineseCreationView: View {
         // 1984 年为甲子年。
         let idx = ((year - 1984) % 60 + 60) % 60
         return "岁次\(stems[idx % 10])\(branches[idx % 12])年"
+    }
+}
+
+/// 评分结果呈现：iPhone 保持系统半屏 sheet；iPad 的 sheet 在分栏详情列里会贴底，
+/// 这里改用全屏覆盖 + 居中卡片，保证在任何 iPad 分栏状态下都显示在屏幕正中。
+private struct ScorePresentationModifier: ViewModifier {
+    let isRegular: Bool
+    @Binding var evaluation: TraceEvaluation?
+
+    func body(content: Content) -> some View {
+        if isRegular {
+            content.fullScreenCover(item: $evaluation) { result in
+                ZStack {
+                    Color.black.opacity(0.38).ignoresSafeArea()
+                    TraceResultView(evaluation: result)
+                        .frame(width: min(520, UIScreen.main.bounds.width - 64),
+                               height: min(600, UIScreen.main.bounds.height - 120))
+                        .background(Color(uiColor: .systemBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        .shadow(radius: 24)
+                }
+            }
+        } else {
+            content.sheet(item: $evaluation) { result in
+                TraceResultView(evaluation: result)
+                    .presentationDetents([.medium, .large])
+            }
+        }
     }
 }

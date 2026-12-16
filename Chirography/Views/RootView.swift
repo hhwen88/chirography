@@ -11,6 +11,9 @@ struct RootView: View {
     /// iPad 详情列的显式导航路径。字帖里点「开始临摹」会把创作页 push 到这条栈上，
     /// 若不显式清空，切换侧栏栏目时被 push 的临摹页会残留在栈内挡住新页面。
     @State private var detailPath = NavigationPath()
+    /// iPad 描红页不再 push 到导航栈，而是作为详情根视图临时替换字帖页；
+    /// 点任意侧栏栏目即清空它，确保从临摹页一键回到正常栏目。
+    @State private var traceConfig: CopybookConfiguration?
 
     /// 侧边栏/标签页的 destinations。中文与 Latin 的功能集不同，按产品线过滤。
     private enum Destination: String, CaseIterable, Identifiable {
@@ -63,10 +66,30 @@ struct RootView: View {
             ?? defaultDestination(for: appState.line)
     }
 
+    /// 描红根视图与普通栏目使用不同 id，强制换栈，避免复用任何残留覆盖层。
+    private var detailID: String {
+        traceConfig == nil ? currentDestination.rawValue : currentDestination.rawValue + "-trace"
+    }
+
     @ViewBuilder
     private func detailView(_ dest: Destination) -> some View {
         switch dest {
-        case .copybook: CopybookView()
+        case .copybook:
+            if let traceConfig {
+                ChineseCreationView(initialText: traceConfig.text,
+                                    isTrace: true,
+                                    traceStyle: traceConfig.style,
+                                    traceTexture: traceConfig.texture,
+                                    traceGrid: traceConfig.grid,
+                                    traceAlpha: traceConfig.traceAlpha,
+                                    traceCols: traceConfig.cols,
+                                    onExitTrace: { self.traceConfig = nil })
+            } else {
+                CopybookView { config in
+                    // 只切根视图，不 push：侧栏始终可点，切换栏目立即生效。
+                    self.traceConfig = config
+                }
+            }
         case .stroke: StrokeOrderView()
         case .creation:
             if appState.line == .chinese {
@@ -88,8 +111,9 @@ struct RootView: View {
                 NavigationSplitView {
                     // 默认侧栏在 iPad 上约占屏幕 1/3，而菜单只有 6~8 行短条目，会留下大片空白。
                     // 直接指定首选列宽（iOS 16+ 可用），展开时更紧凑，仍可正常收起/展开。
+                    // 210pt 只容纳图标 + 短标题，不再给列表留大片垂直空白。
                     sidebarList
-                        .navigationSplitViewColumnWidth(260)
+                        .navigationSplitViewColumnWidth(210)
                 } detail: {
                     NavigationStack(path: $detailPath) {
                         detailView(currentDestination)
@@ -99,7 +123,7 @@ struct RootView: View {
                     // 覆盖层 / 导航状态会盖到新页面上，导致「荣誉勋章」按钮与作品卡片点不到
                     // （第一次进作品集正常、从创作切回来才失效）。以 destination 为 id 强制
                     // 销毁旧栈并新建干净栈，彻底清除残留；iPhone 每 tab 独立栈无此问题。
-                    .id(currentDestination)
+                    .id(detailID)
                 }
                 // 侧栏栏目切换 + 产品线切换时，把详情栈里 push 出来的子页面一并清掉。
                 // 典型场景：字帖 ->「开始临摹」push 创作页后，再点「笔顺 / 创作 / 作品集 /
@@ -107,9 +131,11 @@ struct RootView: View {
                 // detailPath 用 id + onChange 双重保证：id 换栈、onChange 清空显式路径。
                 .onChange(of: currentDestination) { _ in
                     detailPath = NavigationPath()
+                    traceConfig = nil
                 }
                 .onChange(of: appState.line) { _ in
                     detailPath = NavigationPath()
+                    traceConfig = nil
                     sidebarRaw = defaultDestination(for: appState.line).rawValue
                 }
             } else {
@@ -147,6 +173,7 @@ struct RootView: View {
                         // 是从字帖 push 出来的，sidebarRaw 仍是 copybook），点任意
                         // 栏目都必须回到干净的 root，绝不让临摹页残留遮挡。
                         detailPath = NavigationPath()
+                        traceConfig = nil
                         sidebarRaw = dest.rawValue
                     } label: {
                         Label(L(dest.titleKey), systemImage: dest.icon)

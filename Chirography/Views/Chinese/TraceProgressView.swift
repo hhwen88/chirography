@@ -76,7 +76,6 @@ struct TraceResultView: View {
                 }
             }
         }
-        .modifier(AdaptiveInfoSheetDetents())
     }
 }
 

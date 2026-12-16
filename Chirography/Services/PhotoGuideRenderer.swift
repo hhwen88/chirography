@@ -39,11 +39,12 @@ enum PhotoGuideRenderer {
 
         return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let context = renderer.cgContext
-            // 半透明白打底：照片再淡也不会把纸张底色压黑，墨迹仍清晰可读。
-            UIColor.white.withAlphaComponent(0.55).setFill()
+            // 灰度模式用半透明白打底避免压黑纸张；原色模式尽量保留原图清晰度，
+            // 只留极淡底色防止纯黑区域吃掉墨迹。
+            UIColor.white.withAlphaComponent(originalColor ? 0.12 : 0.55).setFill()
             context.fill(targetRect)
-            // 原色模式略提高不透明度，保留色彩；灰度模式维持原有淡化程度。
-            let alpha: CGFloat = originalColor ? 0.55 : 0.42
+            // 原色模式接近原图不透明度，不再做明显淡化；灰度模式维持原有衬托效果。
+            let alpha: CGFloat = originalColor ? 0.92 : 0.42
             // UIImage 只有 draw(in:) 与 draw(in:blendMode:alpha:)，没有 draw(in:alpha:) 重载。
             drawImage.draw(in: fillRect, blendMode: .normal, alpha: alpha)
         }

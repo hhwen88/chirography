@@ -5,6 +5,9 @@ struct CopybookView: View {
     @EnvironmentObject private var settings: SettingsManager
     @EnvironmentObject private var session: SessionState
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// iPad 上由 RootView 接管「开始临摹」：直接把创作页作为详情根视图，
+    /// 绝不再 push 到共用导航栈，避免侧栏切换时被残留页挡住。iPhone 传 nil，保留 push。
+    var onStartTracing: ((CopybookConfiguration) -> Void)?
 
     @FocusState private var textFocused: Bool
     @State private var preview: UIImage?
@@ -159,8 +162,15 @@ struct CopybookView: View {
     }
 
     @ViewBuilder
-    private var actionButtons: some View {
-        HStack(spacing: 6) {
+    private var traceStartButton: some View {
+        if let onStartTracing {
+            // iPad：交给 RootView 把描红页当作详情根视图，侧栏切换永远生效。
+            Button { onStartTracing(config) } label: {
+                actionButton(title: L("copybook.startTracing"), systemImage: "pencil.tip")
+            }
+            .buttonStyle(.bordered)
+        } else {
+            // iPhone：原 TabView 内 push 行为不变，保留系统返回手势。
             NavigationLink {
                 ChineseCreationView(initialText: config.text,
                                     isTrace: true,
@@ -173,6 +183,13 @@ struct CopybookView: View {
                 actionButton(title: L("copybook.startTracing"), systemImage: "pencil.tip")
             }
             .buttonStyle(.bordered)
+        }
+    }
+
+    @ViewBuilder
+    private var actionButtons: some View {
+        HStack(spacing: 6) {
+            traceStartButton
 
             Button { exportPDF() } label: {
                 actionButton(title: L("common.pdf"), systemImage: "doc.richtext")
