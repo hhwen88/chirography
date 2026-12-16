@@ -6,7 +6,6 @@ struct GalleryView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @ObservedObject private var store: GalleryStore = .shared
     @State private var selectedWork: Work?
-    @State private var shareItem: ShareItem?
     @State private var category: WorkCategory = .mine
     @State private var searchText = ""
     @State private var styleFilter: String = ""
@@ -65,15 +64,20 @@ struct GalleryView: View {
 
     var body: some View {
         ScrollView {
-            if categoryWorks.isEmpty {
-                emptyView
-            } else {
-                VStack(spacing: 12) {
+            VStack(spacing: 12) {
+                // 分类检索放在正文顶部，始终可见可点：iPad 的 NavigationSplitView
+                // 工具栏会被侧栏开关与 principal 分段控件挤占，靠工具栏里的筛选菜单
+                // 在 iPad 上很难点到，用户以为「书展没有分类检索」。正文内联控件
+                // 在 iPhone / iPad 一致可用，且空列表状态下也能切换分类。
+                filterBar
+
+                if categoryWorks.isEmpty {
+                    emptyView
+                } else {
                     HStack(spacing: 20) {
                         Label("\(categoryWorks.count)", systemImage: "photo.stack")
                         Label("\(chineseCount) \(L("line.chinese"))", systemImage: "brush")
                         Label("\(westernCount) \(L("line.western"))", systemImage: "pencil")
-                        // iPad 工具栏可能被侧栏开关占用，正文里再放一个明确入口。
                         if sizeClass == .regular {
                             Spacer()
                             Button { showProfile = true } label: {
@@ -100,8 +104,8 @@ struct GalleryView: View {
                         }
                     }
                 }
-                .padding()
             }
+            .padding()
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
@@ -147,14 +151,6 @@ struct GalleryView: View {
                     }
                 }
             }
-            ToolbarItem(placement: .principal) {
-                Picker(L("gallery.category"), selection: $category) {
-                    Text(L("gallery.mine")).tag(WorkCategory.mine)
-                    Text(L("gallery.exhibition")).tag(WorkCategory.exhibition)
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 240)
-            }
         }
         .onChange(of: photoItem) { newItem in
             guard let newItem else { return }
@@ -175,16 +171,72 @@ struct GalleryView: View {
             UserProfileView()
                 .presentationDetents([.large])
         }
-        .sheet(item: $selectedWork) { work in
-            WorkDetailView(work: work, shareItem: $shareItem)
-        }
-        .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
+        // iPhone 保留原来的 sheet；iPad 上普通 sheet 是居中的小 form sheet，
+        // 详情图片与文字显示不全，改用全屏覆盖，完整适配屏幕。
+        .modifier(DetailPresentationModifier(isRegular: sizeClass == .regular,
+                                             selectedWork: $selectedWork))
         .alert(L("gallery.deleteAll"), isPresented: $showDeleteAllConfirm) {
             Button(L("common.cancel"), role: .cancel) {}
             Button(L("common.delete"), role: .destructive) { store.deleteAll() }
         } message: {
             Text(L("gallery.deleteAll.confirm"))
         }
+    }
+
+    /// 正文内联的分类检索栏：产品线（我的/书展）+ 书体 + 分类标签 + 关键词。
+    /// 放在正文而非工具栏，确保 iPad 上一定可见可点，空列表时也能切换分类。
+    @ViewBuilder
+    private var filterBar: some View {
+        VStack(spacing: 10) {
+            Picker(L("gallery.category"), selection: $category) {
+                Text(L("gallery.mine")).tag(WorkCategory.mine)
+                Text(L("gallery.exhibition")).tag(WorkCategory.exhibition)
+            }
+            .pickerStyle(.segmented)
+
+            HStack(spacing: 10) {
+                Menu {
+                    Picker(L("gallery.styleFilter"), selection: $styleFilter) {
+                        Text(L("library.all")).tag("")
+                        ForEach(availableStyles, id: \.self) { s in
+                            Text(displayStyle(s)).tag(s)
+                        }
+                    }
+                } label: {
+                    Label(styleFilter.isEmpty ? L("gallery.styleFilter") : displayStyle(styleFilter),
+                          systemImage: "brush")
+                        .font(.subheadline)
+                        .lineLimit(1)
+                }
+
+                Menu {
+                    Picker(L("gallery.tagFilter"), selection: $tagFilter) {
+                        Text(L("gallery.tag.all")).tag("")
+                        ForEach(availableTags, id: \.self) { tag in
+                            Text(tag).tag(tag)
+                        }
+                    }
+                } label: {
+                    Label(tagFilter.isEmpty ? L("gallery.tagFilter") : tagFilter,
+                          systemImage: "tag")
+                        .font(.subheadline)
+                        .lineLimit(1)
+                }
+
+                if !styleFilter.isEmpty || !tagFilter.isEmpty {
+                    Button {
+                        styleFilter = ""
+                        tagFilter = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                    }
+                    .accessibilityLabel(L("common.cancel"))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 4)
     }
 
     private var emptyView: some View {
@@ -298,9 +350,30 @@ private func displayStyle(_ raw: String) -> String {
     (CalligraphyStyle(rawValue: raw)?.displayName) ?? raw
 }
 
+/// 作品详情的呈现方式：iPhone 用普通 sheet（体验一致），iPad 上普通 sheet 是居中的
+/// 小 form sheet，图片与文字都显示不全，改用全屏覆盖占满屏幕、完整适配。
+private struct DetailPresentationModifier: ViewModifier {
+    let isRegular: Bool
+    @Binding var selectedWork: Work?
+
+    func body(content: Content) -> some View {
+        if isRegular {
+            content.fullScreenCover(item: $selectedWork) { work in
+                WorkDetailView(work: work)
+            }
+        } else {
+            content.sheet(item: $selectedWork) { work in
+                WorkDetailView(work: work)
+            }
+        }
+    }
+}
+
 struct WorkDetailView: View {
     let work: Work
-    @Binding var shareItem: ShareItem?
+    // 分享状态内聚在详情视图里：iPad 用 fullScreenCover 呈现时，若仍由外层父视图
+    // 弹 sheet 会被全屏覆盖挡住；自己持有即可在两种呈现方式下都正常弹出分享面板。
+    @State private var shareItem: ShareItem?
     @ObservedObject private var store: GalleryStore = .shared
     @Environment(\.dismiss) private var dismiss
     @State private var isEditing = false
@@ -403,6 +476,7 @@ struct WorkDetailView: View {
                 }
             }
             .sheet(isPresented: $isEditing) { editSheet }
+            .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         }
     }
 

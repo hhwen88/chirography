@@ -76,6 +76,9 @@
 	<!-- 用户主动点「拍照临摹」时才调用相机；照片只在设备本地处理，不上传、不存储到云端。 -->
 	<key>NSCameraUsageDescription</key>
 	<string>用于拍摄字帖或文字作为临摹底图。照片仅在本机处理，不会上传或保存到服务器。</string>
+	<!-- 用户主动点「从相册选照片临摹」时才读取相册；仅本地处理，不上传。 -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>用于从相册选择字帖或文字作为临摹底图。照片仅在本机处理，不会上传或保存到服务器。</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

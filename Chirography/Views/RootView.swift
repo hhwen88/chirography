@@ -88,6 +88,12 @@ struct RootView: View {
                     NavigationStack {
                         detailView(currentDestination)
                     }
+                    // 关键修复：iPad 的所有功能页共用一个 NavigationStack，切换 destination
+                    // 时 SwiftUI 只替换 root 视图、复用同一个导航栈实例。创作页残留的 sheet /
+                    // 覆盖层 / 导航状态会盖到新页面上，导致「荣誉勋章」按钮与作品卡片点不到
+                    // （第一次进作品集正常、从创作切回来才失效）。以 destination 为 id 强制
+                    // 销毁旧栈并新建干净栈，彻底清除残留；iPhone 每 tab 独立栈无此问题。
+                    .id(currentDestination)
                 }
                 .onChange(of: appState.line) { _ in
                     sidebarRaw = defaultDestination(for: appState.line).rawValue

@@ -61,7 +61,7 @@ strip_comments() {
   python3 -c "import re,sys; print(re.sub(r'<!--.*?-->','',open(sys.argv[1],encoding='utf-8').read(),flags=re.S))" "$1"
 }
 PLIST_C=$(strip_comments "$PLIST")
-for key in NSAppTransportSecurity NSLocationWhenInUseUsageDescription NSLocationAlwaysAndWhenInUseUsageDescription UIBackgroundModes NSMicrophoneUsageDescription NSPhotoLibraryUsageDescription NSContactsUsageDescription NSCalendarsUsageDescription NSBluetoothAlwaysUsageDescription NSUserTrackingUsageDescription LSApplicationQueriesSchemes; do
+for key in NSAppTransportSecurity NSLocationWhenInUseUsageDescription NSLocationAlwaysAndWhenInUseUsageDescription UIBackgroundModes NSMicrophoneUsageDescription NSContactsUsageDescription NSCalendarsUsageDescription NSBluetoothAlwaysUsageDescription NSUserTrackingUsageDescription LSApplicationQueriesSchemes; do
   if echo "$PLIST_C" | grep -qF "$key"; then
     echo "  [FAIL] Info.plist 含敏感键 $key"; FAIL=1
   fi
@@ -85,6 +85,26 @@ PY
   if [ $? -ne 0 ]; then FAIL=1; fi
 else
   echo "  [INFO] Info.plist 未声明相机权限（拍照临摹不可用，相册导入仍可用）"
+fi
+# 相册权限为「从相册选照片临摹」所用，必须声明用途；缺失会在选择照片时触发系统隐私崩溃。
+if echo "$PLIST_C" | grep -qF "NSPhotoLibraryUsageDescription"; then
+  python3 - "$PLIST" <<'PY'
+import re, sys, plistlib
+try:
+    with open(sys.argv[1], 'rb') as f:
+        plist = plistlib.load(f)
+    usage = plist.get('NSPhotoLibraryUsageDescription', '')
+    if not isinstance(usage, str) or len(usage.strip()) < 8:
+        print('  [FAIL] NSPhotoLibraryUsageDescription 用途说明为空或过短')
+        sys.exit(1)
+    print('  [PASS] 相册权限已声明且含用途说明（照片临摹，本地处理）')
+except Exception as e:
+    print(f'  [FAIL] 无法解析 Info.plist 相册用途说明: {e}')
+    sys.exit(1)
+PY
+  if [ $? -ne 0 ]; then FAIL=1; fi
+else
+  echo "  [FAIL] Info.plist 缺少 NSPhotoLibraryUsageDescription（相册临摹无法安全使用）"; FAIL=1
 fi
 if echo "$PLIST_C" | grep -qF "ITSAppUsesNonExemptEncryption"; then
   echo "  [PASS] 已声明非加密导出合规"
