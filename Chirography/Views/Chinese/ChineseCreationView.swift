@@ -140,7 +140,13 @@ struct ChineseCreationView: View {
             // 装裱只在内容区外围占一圈环带，故先从可用区扣掉环带宽度。
             let frame = session.snapshot.chineseFrame
             let ratio = frame.paddingRatio
-            let reserve = ratio * min(geometry.size.width, geometry.size.height)
+            // 「无边框」原本 reserve=0，配合 fill 铺满会让纸色铺满整屏（红纸尤其明显）。
+            // 无边框时也强制留一圈最小中性边距，让纸张是一张有边界的纸；
+            // 有装裱时沿用各自环带留白，不再叠加，避免边距过大。
+            let effectiveRatio = frame == .none
+                ? max(ratio, CanvasGeometry.minPaperMarginRatio)
+                : ratio
+            let reserve = effectiveRatio * min(geometry.size.width, geometry.size.height)
             let contentAvailable = CGSize(width: max(1, geometry.size.width - reserve * 2),
                                           height: max(1, geometry.size.height - reserve * 2))
             let contentSize = CanvasGeometry.size(in: contentAvailable,
@@ -191,6 +197,8 @@ struct ChineseCreationView: View {
             // 比可用区小，若不显式居中，剩余空间会全部堆在右侧（和底部），
             // 表现为「卡纸留白」右白左不白、右侧留白过多。这里让整体填满可用区并居中。
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // 纸张之外的区域是中性 App 背景，纸色只作用于纸面，不再染满整屏。
+            .background(Color(uiColor: .systemGroupedBackground))
             .onAppear {
                 canvasSize = contentSize
                 if traceText.isEmpty { traceText = initialText }

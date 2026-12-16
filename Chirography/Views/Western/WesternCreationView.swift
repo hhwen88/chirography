@@ -79,7 +79,13 @@ struct WesternCreationView: View {
             // 画布铺满方式由「设置」里的 canvasFillMode 决定，默认 fill 铺满可用区；
             // fit 保持 1:1.414 竖幅（旋转不变形），adaptive 按方向选横/竖幅。
             // 导出统一取同一个 canvasSize，屏幕与成品一致。
-            let contentSize = CanvasGeometry.size(in: geometry.size,
+            // 画布四周留一圈最小中性边距，让纸张是一张有边界的纸；
+            // 纸色只作用于纸面，四周露出 App 背景，避免红纸/深色纸染满整屏。
+            let reserve = CanvasGeometry.minPaperMarginRatio
+                * min(geometry.size.width, geometry.size.height)
+            let available = CGSize(width: max(1, geometry.size.width - reserve * 2),
+                                   height: max(1, geometry.size.height - reserve * 2))
+            let contentSize = CanvasGeometry.size(in: available,
                                                   mode: settings.canvasFillMode)
             ZStack {
                 InkCanvasView(strokes: $strokes,
@@ -106,7 +112,8 @@ struct WesternCreationView: View {
             }
             .onChange(of: geometry.size) { _ in canvasSize = contentSize }
         }
-        .background(Color(uiColor: paperColor))
+        // 纸张之外是中性 App 背景，不再用纸色铺满整页。
+        .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle(L("western.create.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
