@@ -356,16 +356,18 @@ struct GalleryView: View {
                 // 会算出不同的边长，表现为「缩略图大小不一样」。
                 // 改为把 1:1 约束加在无固有尺寸的 GeometryReader 上，
                 // 拿到确定的 (W, W) 后再让图片 scaledToFill 填满并裁切。
+                // 缩略图显示「完整缩小图」：用 scaledToFit 按比例把整幅作品缩进
+                // 正方形框内，绝不裁掉内容（横幅/竖幅/对联都不会被截断）。
+                // 边长仍由 GeometryReader 从列宽取得，与图片固有尺寸无关，
+                // 因此所有卡片一样大；不同宽高比只在框内留白，用中性底色填充。
                 GeometryReader { geo in
                     ZStack {
+                        Color(uiColor: .secondarySystemBackground)
                         if let image = store.image(for: work) {
                             Image(uiImage: image)
                                 .resizable()
-                                .scaledToFill()
+                                .scaledToFit()
                                 .frame(width: geo.size.width, height: geo.size.height)
-                                .clipped()
-                        } else {
-                            Color.gray.opacity(0.2)
                         }
                     }
                 }

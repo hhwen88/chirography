@@ -204,9 +204,14 @@ struct SessionSnapshot: Codable {
     var signatureVertical: Bool = true
     var signatureX: CGFloat = 0.18
     var signatureY: CGFloat = 0.72
+    /// 落款缩放倍率。用可选值兼容旧快照：旧数据缺字段时解码为 nil，按 1.0 处理，
+    /// 避免新增字段让整个 SessionSnapshot 解码失败、用户设置全部丢失。
+    var signatureScale: CGFloat? = nil
     var sealText: String = ""
     var sealX: CGFloat = 0.22
     var sealY: CGFloat = 0.84
+    /// 印章缩放倍率，同样兼容旧快照。
+    var sealScale: CGFloat? = nil
     var sealStyle: SealStyle = .zhuWen
 
     var westernNib: NibStyle = .italic

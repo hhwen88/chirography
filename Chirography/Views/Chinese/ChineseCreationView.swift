@@ -40,6 +40,11 @@ struct ChineseCreationView: View {
     /// 拖动叠加层时的起始归一化位置。拖动必须用「起点 + 位移」，不能用指尖绝对坐标，
     /// 否则手指一落下落款就跳到指尖，抓不住、也调不准。
     @State private var overlayDragOrigin: CGPoint?
+    /// 捏合缩放叠加层时的起始倍率。与拖动同理，用「起点倍率 × 捏合比例」。
+    @State private var overlayScaleOrigin: CGFloat = 1
+    /// 是否正处于捏合中：在每轮手势首帧捕获当前倍率作为起点，
+    /// 不依赖 onChange(selectedOverlay)——后者异步且重复选中不触发，会导致缩放跳变。
+    @State private var isMagnifying = false
     /// 拍照/相册导入的临摹照片底图（本地处理，不上传）。photoGuideRendered 是渲染缓存，
     /// 写字时每笔都会触发 body 重算，绝不能在计算属性里现算 CI 灰度，否则落笔卡顿。
     @State private var photoGuide: UIImage?
@@ -505,7 +510,8 @@ struct ChineseCreationView: View {
 
     /// 落款以「钤印」形式呈现：朱砂边框 + 朱砂文字，字体跟随当前书法体，不再是机打系统字。
     private var signatureOverlay: some View {
-        let fontSize: CGFloat = max(14, canvasSize.width * 0.026)
+        let scale = max(0.5, min(3, session.snapshot.signatureScale ?? 1.0))
+        let fontSize: CGFloat = max(14, canvasSize.width * 0.026) * scale
         let font = Font(session.snapshot.traceStyle.uiFont(size: fontSize))
         let cinnabar = Color(uiColor: InkColor.cinnabar.uiColor).opacity(0.90)
         let border = RoundedRectangle(cornerRadius: 3)
@@ -533,21 +539,27 @@ struct ChineseCreationView: View {
                 }
             }
             // 竖排落款整条只有二十来磅宽，直接拿文字当命中区手指几乎点不中。
-            // 加透明内边距 + contentShape 把热区扩到 44pt 以上，视觉位置不变。
-            .padding(14)
+            // 加透明内边距 + contentShape 把热区扩到 44pt 以上，视觉位置不变；
+            // 命中判定交给下方 DragGesture：轻点（位移<6）即选中，拖动即移动，
+            // 不再叠加 onTapGesture，避免两个手势竞争导致拖拽偶尔不触发。
+            .padding(20)
             .contentShape(Rectangle())
-            // 选中后给虚线框，用户才知道「已选中、可拖动」。
+            // 选中后给虚线框 + 四角控制点，用户才知道「已选中、可拖动、可缩放」。
             .overlay {
                 if showsSignatureDelete {
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(Color.accentColor.opacity(0.9),
-                                      style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
-                        .padding(4)
-                        .allowsHitTesting(false)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(Color.accentColor.opacity(0.9),
+                                          style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+                        resizeHandle
+                    }
+                    .padding(2)
+                    .allowsHitTesting(false)
                 }
             }
             // 拖动用「起点 + 位移」，不能用指尖绝对坐标，否则一按就跳到指尖。
-            // 纯点击（位移极小）也要能选中，便于随后拖动或删除。
+            // 位置 clamp 保持 0...1 全覆盖：`.position` 以中心点定位，
+            // y=1 即纸张底边，落款可放到纸面任意位置（含下方）。
             .gesture(
                 DragGesture()
                     .onChanged { value in
@@ -569,6 +581,21 @@ struct ChineseCreationView: View {
                         }
                     }
             )
+            // 捏合缩放：与拖动同时进行，用「起始倍率 × 捏合比例」，不覆盖 drag 的位置计算。
+            // 首帧捕获当前倍率作为起点，避免沿用上次倍率导致跳变。
+            .simultaneousGesture(
+                MagnificationGesture()
+                    .onChanged { value in
+                        selectedOverlay = .signature
+                        if !isMagnifying {
+                            isMagnifying = true
+                            overlayScaleOrigin = session.snapshot.signatureScale ?? 1.0
+                        }
+                        session.snapshot.signatureScale = min(3, max(0.5,
+                            overlayScaleOrigin * value))
+                    }
+                    .onEnded { _ in isMagnifying = false }
+            )
 
             if showsSignatureDelete {
                 Button {
@@ -588,8 +615,22 @@ struct ChineseCreationView: View {
         .position(x: signaturePosition.x, y: signaturePosition.y)
     }
 
+    /// 右下角缩放控制点（视觉提示）。真正的缩放由整个落款热区上的捏合手势承担，
+    /// 这个控制点让「可缩放」这一能力对用户可见。
+    private var resizeHandle: some View {
+        ZStack {
+            Circle().fill(Color.accentColor)
+            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                .font(.system(size: 9, weight: .bold))
+                .foregroundColor(.white)
+        }
+        .frame(width: 16, height: 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+    }
+
     private var sealOverlay: some View {
-        let sealSize = max(44, canvasSize.width * 0.10)
+        let scale = max(0.5, min(3, session.snapshot.sealScale ?? 1.0))
+        let sealSize = max(44, canvasSize.width * 0.10) * scale
         let deleteSize = max(18, sealSize * 0.42)
 
         return ZStack(alignment: .topTrailing) {
@@ -602,22 +643,26 @@ struct ChineseCreationView: View {
                         .fill(Color(uiColor: InkColor.cinnabar.uiColor))
                 }
                 Text(String(session.snapshot.sealText.prefix(4)))
-                    .font(.system(size: max(12, canvasSize.width * 0.022)))
+                    .font(.system(size: max(12, canvasSize.width * 0.022) * scale))
                     .foregroundColor(session.snapshot.sealStyle == .baiWen
                                      ? Color(uiColor: paperColor)
                                      : Color(uiColor: InkColor.cinnabar.uiColor))
             }
             .frame(width: sealSize, height: sealSize)
-            // 印章热区同样放大，避免手指点在边框细线上落空。
-            .padding(10)
+            // 印章热区同样放大，避免手指点在边框细线上落空；
+            // 轻点选中同样由 DragGesture 的位移判定承担，不叠加 onTapGesture。
+            .padding(20)
             .contentShape(Rectangle())
             .overlay {
                 if showsSealDelete {
-                    RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(Color.accentColor.opacity(0.9),
-                                      style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
-                        .padding(4)
-                        .allowsHitTesting(false)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10)
+                            .strokeBorder(Color.accentColor.opacity(0.9),
+                                          style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+                        resizeHandle
+                    }
+                    .padding(2)
+                    .allowsHitTesting(false)
                 }
             }
             .gesture(
@@ -640,6 +685,19 @@ struct ChineseCreationView: View {
                             selectedOverlay = .seal
                         }
                     }
+            )
+            .simultaneousGesture(
+                MagnificationGesture()
+                    .onChanged { value in
+                        selectedOverlay = .seal
+                        if !isMagnifying {
+                            isMagnifying = true
+                            overlayScaleOrigin = session.snapshot.sealScale ?? 1.0
+                        }
+                        session.snapshot.sealScale = min(3, max(0.5,
+                            overlayScaleOrigin * value))
+                    }
+                    .onEnded { _ in isMagnifying = false }
             )
 
             if showsSealDelete {
@@ -878,9 +936,11 @@ struct ChineseCreationView: View {
         // 必须传 0...1 的 snapshot 值；传像素坐标会放大画布宽度倍，直接飞到裱外。
         options.signaturePosition = CGPoint(x: session.snapshot.signatureX,
                                             y: session.snapshot.signatureY)
+        options.signatureScale = session.snapshot.signatureScale ?? 1.0
         options.sealText = session.snapshot.sealText
         options.sealPosition = CGPoint(x: session.snapshot.sealX,
                                        y: session.snapshot.sealY)
+        options.sealScale = session.snapshot.sealScale ?? 1.0
         options.sealStyle = session.snapshot.sealStyle
         return ExportCompositor.compose(canvas: canvas, options: options)
     }

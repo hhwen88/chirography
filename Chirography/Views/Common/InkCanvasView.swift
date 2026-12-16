@@ -76,8 +76,12 @@ final class InkCanvasUIView: UIView {
         while let current = view {
             if let recognizers = current.gestureRecognizers {
                 for recognizer in recognizers {
-                    // 保留点击类手势，禁用拖拽/平移/滑动/捏合。
-                    if !(recognizer is UITapGestureRecognizer) {
+                    // 只禁用「系统边缘侧滑返回」这类会拖走横笔画的手势。
+                    // 旧实现把祖先上所有非 tap 手势一律禁用，连挂在共同父视图上的
+                    // 落款/印章 DragGesture、MagnificationGesture 也一起误杀，
+                    // 导致 iPad 上落款移不动、不易选中、无法缩放。
+                    // 普通 pan/pinch 必须保留，否则叠加层交互全部失效。
+                    if recognizer is UIScreenEdgePanGestureRecognizer {
                         recognizer.isEnabled = false
                     }
                 }

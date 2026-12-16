@@ -15,6 +15,9 @@ struct ArtworkOptions {
     var signatureStyle: CalligraphyStyle = .kai
     /// 归一化中心点（相对画布区域）。
     var signaturePosition: CGPoint
+    /// 落款/印章缩放倍率，1.0 为原始大小；与屏幕预览保持一致。
+    var signatureScale: CGFloat = 1.0
+    var sealScale: CGFloat = 1.0
     var sealText: String
     var sealPosition: CGPoint
     var sealStyle: SealStyle
@@ -148,10 +151,12 @@ enum ExportCompositor {
                 drawSignature(options.signature, vertical: options.signatureVertical,
                               style: options.signatureStyle,
                               position: options.signaturePosition,
+                              scale: options.signatureScale,
                               in: contentRect, paper: options.paperColor)
             }
             if options.sealText.count >= 2 {
                 drawSeal(options.sealText, position: options.sealPosition,
+                         scale: options.sealScale,
                          in: contentRect, style: options.sealStyle, paper: options.paperColor)
             }
         }
@@ -273,8 +278,9 @@ enum ExportCompositor {
 
     /// 落款以钤印形式绘制：朱砂边框 + 朱砂文字，字体跟随当前书法体，与画布预览一致。
     private static func drawSignature(_ text: String, vertical: Bool, style: CalligraphyStyle,
-                                      position: CGPoint, in rect: CGRect, paper: UIColor) {
-        let fontSize = max(11, min(rect.width, rect.height) * 0.026)
+                                      position: CGPoint, scale: CGFloat,
+                                      in rect: CGRect, paper: UIColor) {
+        let fontSize = max(11, min(rect.width, rect.height) * 0.026) * max(0.5, min(3, scale))
         let font = style.uiFont(size: fontSize)
         let red = UIColor(red: 196/255, green: 75/255, blue: 60/255, alpha: 0.90)
         let attributes: [NSAttributedString.Key: Any] = [
@@ -323,9 +329,9 @@ enum ExportCompositor {
         }
     }
 
-    private static func drawSeal(_ text: String, position: CGPoint,
+    private static func drawSeal(_ text: String, position: CGPoint, scale: CGFloat,
                                  in rect: CGRect, style: SealStyle, paper: UIColor) {
-        let side = max(34, min(rect.width, rect.height) * 0.11)
+        let side = max(34, min(rect.width, rect.height) * 0.11) * max(0.5, min(3, scale))
         let center = CGPoint(x: rect.minX + position.x * rect.width,
                              y: rect.minY + position.y * rect.height)
         let sealRect = CGRect(x: center.x - side / 2, y: center.y - side / 2,
