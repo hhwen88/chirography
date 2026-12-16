@@ -21,17 +21,20 @@ struct WesternCreationView: View {
     @State private var photoSource: PhotoSourcePicker.Source?
     /// 拍照临摹默认保留照片底图；取消勾选才只输出墨迹。
     @State private var keepPhotoInExport = true
+    /// 底图是否使用照片原色；默认关闭（灰度），勾选后画布与导出都使用原色照片。
+    @State private var useOriginalPhotoColor = false
 
     init(showGuide: Bool = false, guideConfig: GuideSheetConfiguration = .default) {
         self.guideConfig = guideConfig
         _forceShowGuides = State(initialValue: showGuide)
     }
 
-    /// 每次新拍照/重新选图都回到默认「保留底图」，避免沿用上一次的取消状态。
+    /// 每次新拍照/重新选图都回到默认「保留底图 + 灰度」，避免沿用上一次的自定义状态。
     private var photoGuideBinding: Binding<UIImage?> {
         Binding(get: { photoGuide }, set: { newValue in
             photoGuide = newValue
             keepPhotoInExport = newValue != nil
+            useOriginalPhotoColor = false
         })
     }
 
@@ -44,7 +47,7 @@ struct WesternCreationView: View {
         return config
     }
 
-    /// 照片底图与引导线互斥：有照片时优先显示照片灰度底图。
+    /// 照片底图与引导线互斥：有照片时优先显示照片底图（灰度或原色）。
     private var guideImage: UIImage? {
         if photoGuideRendered != nil { return photoGuideRendered }
         guard showGuide else { return nil }
@@ -57,14 +60,16 @@ struct WesternCreationView: View {
             return
         }
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
-        photoGuideRendered = PhotoGuideRenderer.image(from: photoGuide, size: size)
+        photoGuideRendered = PhotoGuideRenderer.image(from: photoGuide, size: size,
+                                                     originalColor: useOriginalPhotoColor)
     }
 
     private func clearPhotoGuide() {
         photoGuide = nil
         photoGuideRendered = nil
-        // 恢复默认：下次拍照时「保留底图」应为勾选状态。
+        // 恢复默认：下次拍照时「保留底图」为勾选、「灰度」为默认。
         keepPhotoInExport = true
+        useOriginalPhotoColor = false
     }
 
     private var paperColor: UIColor { session.snapshot.westernPaper.uiColor }
@@ -183,6 +188,7 @@ struct WesternCreationView: View {
             PhotoSourcePicker(source: source, image: photoGuideBinding)
         }
         .onChange(of: photoGuide) { _ in rebuildPhotoGuide() }
+        .onChange(of: useOriginalPhotoColor) { _ in rebuildPhotoGuide() }
         .onChange(of: canvasSize) { _ in rebuildPhotoGuide() }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .alert(L("create.saved"), isPresented: $saveConfirmation) {
@@ -225,8 +231,10 @@ struct WesternCreationView: View {
             toolbarButton(title: L("common.clear"),
                           systemImage: "trash",
                           isDisabled: strokes.isEmpty) { clearCanvas() }
-            // 拍照临摹：勾选状态直接放在「保存」左边，随手可改；不拍照时不占位。
+            // 拍照临摹：勾选状态直接放在「保存」左边，「原色」在「底图」左侧；不拍照时不占位。
             if photoGuide != nil {
+                PhotoColorToggle(isOn: $useOriginalPhotoColor,
+                                 tint: Color(uiColor: settings.themeColor.uiColor))
                 PhotoExportToggle(isOn: $keepPhotoInExport,
                                   tint: Color(uiColor: settings.themeColor.uiColor))
             }
@@ -290,6 +298,7 @@ struct WesternCreationView: View {
                 if photoGuide != nil {
                     Section(L("photo.export.section")) {
                         Toggle(L("photo.export.keep"), isOn: $keepPhotoInExport)
+                        Toggle(L("photo.color.keep"), isOn: $useOriginalPhotoColor)
                     }
                 }
                 Picker("", selection: $session.snapshot.westernExportSize) {

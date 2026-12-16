@@ -45,6 +45,8 @@ struct ChineseCreationView: View {
     @State private var photoSource: PhotoSourcePicker.Source?
     /// 导出时是否把照片底图一起合成；拍照临摹默认勾选，取消勾选才只保留墨迹。
     @State private var keepPhotoInExport = true
+    /// 照片底图是否保留原色；默认关闭（灰度），勾选后画布与导出都使用原色照片。
+    @State private var useOriginalPhotoColor = false
     /// 当前字帖库条目索引；-1 表示自定义文本或尚未定位。
     /// 用显式状态跟踪，避免每次靠文本匹配（自定义文本永远匹配不到，按钮会永久禁用）。
     @State private var currentBookIndex: Int = -1
@@ -57,11 +59,12 @@ struct ChineseCreationView: View {
     private let scorer = TracingScorer.shared
     private let library = CopybookLibrary.shared
 
-    /// 每次新拍照/重新选图都回到默认「保留底图」，避免沿用上一次的取消状态。
+    /// 每次新拍照/重新选图都回到默认「保留底图 + 灰度」，避免沿用上一次的自定义状态。
     private var photoGuideBinding: Binding<UIImage?> {
         Binding(get: { photoGuide }, set: { newValue in
             photoGuide = newValue
             keepPhotoInExport = newValue != nil
+            useOriginalPhotoColor = false
         })
     }
 
@@ -357,6 +360,7 @@ struct ChineseCreationView: View {
             PhotoSourcePicker(source: source, image: photoGuideBinding)
         }
         .onChange(of: photoGuide) { _ in rebuildPhotoGuide() }
+        .onChange(of: useOriginalPhotoColor) { _ in rebuildPhotoGuide() }
         .onChange(of: canvasSize) { _ in rebuildPhotoGuide() }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
         .sheet(isPresented: $showTraceLibrary) {
@@ -412,8 +416,10 @@ struct ChineseCreationView: View {
                     .disabled(strokes.isEmpty)
                 }
 
-                // 拍照临摹：勾选状态直接放在「保存」左边，随手可改；不拍照时不占位。
+                // 拍照临摹：勾选状态直接放在「保存」左边，「原色」在「底图」左侧；不拍照时不占位。
                 if photoGuide != nil {
+                    PhotoColorToggle(isOn: $useOriginalPhotoColor,
+                                     tint: Color(uiColor: settings.themeColor.uiColor))
                     PhotoExportToggle(isOn: $keepPhotoInExport,
                                       tint: Color(uiColor: settings.themeColor.uiColor))
                 }
@@ -447,21 +453,23 @@ struct ChineseCreationView: View {
 
     /// 描红范字底图：交给 InkCanvasView 在纸纹之后、笔迹之前合成，
     /// 保证用户临摹的墨迹压在范字之上，而不是被范字盖在最底层。
-    /// 选中照片或画布尺寸变化时重渲染灰度底图（只在这里做 CI 处理，避免落笔卡顿）。
+    /// 选中照片、切换原色或画布尺寸变化时重渲染底图（只在这里做 CI 处理，避免落笔卡顿）。
     private func rebuildPhotoGuide() {
         guard let photoGuide else {
             photoGuideRendered = nil
             return
         }
         let size = canvasSize.width > 10 ? canvasSize : CGSize(width: 1000, height: 1200)
-        photoGuideRendered = PhotoGuideRenderer.image(from: photoGuide, size: size)
+        photoGuideRendered = PhotoGuideRenderer.image(from: photoGuide, size: size,
+                                                     originalColor: useOriginalPhotoColor)
     }
 
     private func clearPhotoGuide() {
         photoGuide = nil
         photoGuideRendered = nil
-        // 恢复默认：下次拍照时「保留底图」应为勾选状态。
+        // 恢复默认：下次拍照时「保留底图」为勾选、「灰度」为默认。
         keepPhotoInExport = true
+        useOriginalPhotoColor = false
     }
 
     /// 实际显示在画布底层的图：照片底图优先，其次才是范字格线。
@@ -800,6 +808,7 @@ struct ChineseCreationView: View {
                 if photoGuide != nil {
                     Section(L("photo.export.section")) {
                         Toggle(L("photo.export.keep"), isOn: $keepPhotoInExport)
+                        Toggle(L("photo.color.keep"), isOn: $useOriginalPhotoColor)
                     }
                 }
                 Section(L("export.title")) {

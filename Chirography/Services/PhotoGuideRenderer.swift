@@ -9,24 +9,27 @@ import CoreImage
 /// 保证用户墨迹压在照片之上；导出时按开关决定是否一起合成。
 enum PhotoGuideRenderer {
 
-    /// 按目标画布尺寸生成灰度淡化底图。
+    /// 按目标画布尺寸生成淡化底图。
     /// - Parameters:
     ///   - photo: 用户选中的原始照片（相机或相册，可能已裁剪）。
     ///   - size: 目标画布像素尺寸（与屏幕/导出共用同一 canvasSize）。
-    static func image(from photo: UIImage, size: CGSize) -> UIImage? {
+    ///   - originalColor: true 保留照片原色，false（默认）转灰度，便于衬托墨迹。
+    static func image(from photo: UIImage, size: CGSize, originalColor: Bool = false) -> UIImage? {
         guard size.width > 1, size.height > 1 else { return nil }
 
-        // 先转灰度图（保持原图像素尺寸，方向归一为 .up）。
-        let gray: UIImage? = {
-            guard let ci = CIImage(image: photo) else { return nil }
+        // 原色模式只把方向归一为 .up，不做任何灰度/滤镜处理。
+        let uprightPhoto = upright(photo)
+        let drawImage: UIImage = {
+            guard !originalColor else { return uprightPhoto }
+            // 灰度图（保持原图像素尺寸，方向归一为 .up）。
+            guard let ci = CIImage(image: photo) else { return uprightPhoto }
             let mono = ci.applyingFilter("CIColorMonochrome", parameters: [
                 kCIInputColorKey: CIColor(color: .white),
                 kCIInputIntensityKey: 1.0
             ])
-            guard let cg = CIContext().createCGImage(mono, from: mono.extent) else { return nil }
+            guard let cg = CIContext().createCGImage(mono, from: mono.extent) else { return uprightPhoto }
             return UIImage(cgImage: cg, scale: photo.scale, orientation: .up)
         }()
-        let drawImage = gray ?? photo
 
         let format = UIGraphicsImageRendererFormat()
         format.opaque = false
@@ -39,8 +42,21 @@ enum PhotoGuideRenderer {
             // 半透明白打底：照片再淡也不会把纸张底色压黑，墨迹仍清晰可读。
             UIColor.white.withAlphaComponent(0.55).setFill()
             context.fill(targetRect)
+            // 原色模式略提高不透明度，保留色彩；灰度模式维持原有淡化程度。
+            let alpha: CGFloat = originalColor ? 0.55 : 0.42
             // UIImage 只有 draw(in:) 与 draw(in:blendMode:alpha:)，没有 draw(in:alpha:) 重载。
-            drawImage.draw(in: fillRect, blendMode: .normal, alpha: gray == nil ? 0.38 : 0.42)
+            drawImage.draw(in: fillRect, blendMode: .normal, alpha: alpha)
+        }
+    }
+
+    /// 把带方向信息的照片重绘为 .up，避免直接 draw(in:) 时原色照片横竖颠倒。
+    private static func upright(_ image: UIImage) -> UIImage {
+        guard image.imageOrientation != .up else { return image }
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = false
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: image.size))
         }
     }
 

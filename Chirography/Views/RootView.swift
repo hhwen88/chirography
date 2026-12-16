@@ -86,7 +86,10 @@ struct RootView: View {
                 // iPad：侧边栏 + 详情。宽屏上比 TabView 更充分利用空间，
                 // 且产品线切换与详情导航互不干扰。
                 NavigationSplitView {
+                    // 默认侧栏在 iPad 上约占屏幕 1/3，而菜单只有 6~8 行短条目，会留下大片空白。
+                    // 直接指定首选列宽（iOS 16+ 可用），展开时更紧凑，仍可正常收起/展开。
                     sidebarList
+                        .navigationSplitViewColumnWidth(260)
                 } detail: {
                     NavigationStack(path: $detailPath) {
                         detailView(currentDestination)

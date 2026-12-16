@@ -394,4 +394,8 @@
 "photo.export.short" = "底图";
 "photo.export.on" = "已保留";
 "photo.export.off" = "未保留";
+"photo.color.short" = "原色";
+"photo.color.keep" = "使用照片原色底图";
+"photo.color.on" = "已启用";
+"photo.color.off" = "未启用";
 
