@@ -80,7 +80,6 @@ enum PaperTextureRenderer {
         }
         drawFibers(context, rect: rect, dark: dark, grain: grain)
         drawSpeckles(context, rect: rect, dark: dark, grain: grain)
-        drawEdgeShade(context, rect: rect, dark: dark, grain: grain)
 
         context.restoreGState()
     }
@@ -203,40 +202,6 @@ enum PaperTextureRenderer {
                 context.fill(CGRect(x: x, y: y, width: size, height: size))
             }
         }
-    }
-
-    // MARK: - 边缘暗角：纸张边缘受光更少，形成极轻的厚度感
-
-    private static func drawEdgeShade(_ context: CGContext, rect: CGRect, dark: Bool, grain: PaperGrain) {
-        let alpha: CGFloat
-        switch grain {
-        case .laid, .tracing: alpha = 0.035
-        case .parchment: alpha = 0.100
-        default: alpha = 0.065
-        }
-        let colors = [UIColor.black.withAlphaComponent(0).cgColor,
-                      UIColor.black.withAlphaComponent(alpha).cgColor]
-        guard let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                 colors: colors as CFArray, locations: [0, 1]) else { return }
-        let band = min(26, min(rect.width, rect.height) * 0.06)
-        func shade(_ clip: CGRect, from: CGPoint, to: CGPoint) {
-            context.saveGState()
-            context.clip(to: clip)
-            context.drawLinearGradient(g, start: from, end: to, options: [])
-            context.restoreGState()
-        }
-        shade(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: band),
-              from: CGPoint(x: rect.midX, y: rect.minY),
-              to: CGPoint(x: rect.midX, y: rect.minY + band))
-        shade(CGRect(x: rect.minX, y: rect.maxY - band, width: rect.width, height: band),
-              from: CGPoint(x: rect.midX, y: rect.maxY),
-              to: CGPoint(x: rect.midX, y: rect.maxY - band))
-        shade(CGRect(x: rect.minX, y: rect.minY, width: band, height: rect.height),
-              from: CGPoint(x: rect.minX, y: rect.midY),
-              to: CGPoint(x: rect.minX + band, y: rect.midY))
-        shade(CGRect(x: rect.maxX - band, y: rect.minY, width: band, height: rect.height),
-              from: CGPoint(x: rect.maxX, y: rect.midY),
-              to: CGPoint(x: rect.maxX - band, y: rect.midY))
     }
 
     // MARK: - 工具

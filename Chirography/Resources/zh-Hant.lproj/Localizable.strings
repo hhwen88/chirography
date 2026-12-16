@@ -306,6 +306,7 @@
 "ink.black" = "墨黑";
 "ink.cinnabar" = "朱砂";
 "ink.indigo" = "靛藍";
+"ink.gold" = "泥金";
 "chinese.paper.rice" = "宣紙白";
 "chinese.paper.antique" = "仿古米黃";
 "chinese.paper.dark" = "深色";
@@ -363,6 +364,8 @@
 "chinese.paper.desc.gaoli" = "纖維長、拉力強，不易被筆鋒劃破，適合大字與大幅創作。";
 "chinese.paper.desc.card" = "表面光滑，適合小幅硬筆書法或軟筆小品。";
 "chinese.paper.desc.ink" = "深色紙配淺色墨，反差強烈，適合特殊創作。";
+"chinese.paper.coupletRed" = "對聯紅紙";
+"chinese.paper.desc.coupletRed" = "萬年紅節慶用紙，春節寫春聯、福字首選，配泥金或墨黑書寫對比鮮明。";
 "western.paper.title" = "拉丁紙張";
 "western.paper.cotton" = "棉漿紙";
 "western.paper.parchment" = "羊皮紙";

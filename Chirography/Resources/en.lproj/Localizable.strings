@@ -306,6 +306,7 @@
 "ink.black" = "Ink black";
 "ink.cinnabar" = "Cinnabar";
 "ink.indigo" = "Indigo";
+"ink.gold" = "Metallic gold";
 "chinese.paper.rice" = "Rice paper white";
 "chinese.paper.antique" = "Antique cream";
 "chinese.paper.dark" = "Dark";
@@ -363,6 +364,8 @@
 "chinese.paper.desc.gaoli" = "Long-fibre, high-tensile Korean paper that resists brush damage; suited to large characters and big works.";
 "chinese.paper.desc.card" = "Smooth surface for small hard-pen pieces and compact soft-brush works.";
 "chinese.paper.desc.ink" = "Dark paper with light ink for high-contrast experimental works.";
+"chinese.paper.coupletRed" = "Couplet red";
+"chinese.paper.desc.coupletRed" = "Vermilion festival paper for Spring Festival couplets, written with gold or black ink for vivid contrast.";
 "western.paper.title" = "Latin paper";
 "western.paper.cotton" = "Cotton paper";
 "western.paper.parchment" = "Parchment";

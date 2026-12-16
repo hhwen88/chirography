@@ -187,6 +187,10 @@ struct ChineseCreationView: View {
                 .background(Color(uiColor: paperColor))
                 .coordinateSpace(name: "canvas")
             }
+            // GeometryReader 默认把子视图贴到左上角。装裱环带预留空间后 contentSize
+            // 比可用区小，若不显式居中，剩余空间会全部堆在右侧（和底部），
+            // 表现为「卡纸留白」右白左不白、右侧留白过多。这里让整体填满可用区并居中。
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onAppear {
                 canvasSize = contentSize
                 if traceText.isEmpty { traceText = initialText }
@@ -1000,26 +1004,26 @@ struct ChineseCreationView: View {
     }
 }
 
-/// 评分结果呈现：iPhone 保持系统半屏 sheet；iPad 的 sheet 在分栏详情列里会贴底，
-/// 这里改用全屏覆盖 + 居中卡片，保证在任何 iPad 分栏状态下都显示在屏幕正中。
+/// 评分结果呈现：iPhone 用半屏抽屉；iPad 用系统默认居中 form sheet。
+/// 两个坑必须同时避开：
+/// 1) fullScreenCover 在 iPad 上是「全屏模态」，会把底层视图移出窗口层级，
+///    于是半透明遮罩下面只剩系统空白背景 —— 表现为白屏，看不到创作界面。
+/// 2) 一旦在 sheet 上设置 presentationDetents，iPad 也会变成贴底抽屉；更早的写法
+///    在 sheet 内容里读 horizontalSizeClass，但居中 form sheet 的环境值是 .compact，
+///    会被误判为 iPhone 又加上 detents，导致第一次修复失效。
+/// 所以：判断用外层传入的设备类型（isRegular），iPad 分支不写任何 detents。
 private struct ScorePresentationModifier: ViewModifier {
     let isRegular: Bool
     @Binding var evaluation: TraceEvaluation?
 
     func body(content: Content) -> some View {
         if isRegular {
-            content.fullScreenCover(item: $evaluation) { result in
-                ZStack {
-                    Color.black.opacity(0.38).ignoresSafeArea()
-                    TraceResultView(evaluation: result)
-                        .frame(width: min(520, UIScreen.main.bounds.width - 64),
-                               height: min(600, UIScreen.main.bounds.height - 120))
-                        .background(Color(uiColor: .systemBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
-                        .shadow(radius: 24)
-                }
+            // iPad：系统默认 form sheet —— 屏幕居中、圆角卡片、背景变暗且底层可见。
+            content.sheet(item: $evaluation) { result in
+                TraceResultView(evaluation: result)
             }
         } else {
+            // iPhone：维持原来的半屏抽屉交互。
             content.sheet(item: $evaluation) { result in
                 TraceResultView(evaluation: result)
                     .presentationDetents([.medium, .large])

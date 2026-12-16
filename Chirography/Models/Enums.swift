@@ -23,6 +23,7 @@ enum InkColor: String, CaseIterable, Identifiable, Codable {
     case black
     case cinnabar
     case indigo
+    case gold
 
     var id: String { rawValue }
 
@@ -31,6 +32,7 @@ enum InkColor: String, CaseIterable, Identifiable, Codable {
         case .black: return L("ink.black")
         case .cinnabar: return L("ink.cinnabar")
         case .indigo: return L("ink.indigo")
+        case .gold: return L("ink.gold")
         }
     }
 
@@ -39,6 +41,8 @@ enum InkColor: String, CaseIterable, Identifiable, Codable {
         case .black: return UIColor(red: 0.10, green: 0.10, blue: 0.11, alpha: 1)
         case .cinnabar: return UIColor(red: 196/255, green: 75/255, blue: 60/255, alpha: 1)
         case .indigo: return UIColor(red: 0.16, green: 0.28, blue: 0.45, alpha: 1)
+        // 泥金：偏亮的暖金，写在红纸/深色纸上对比清晰，接近传统春联金墨。
+        case .gold: return UIColor(red: 212/255, green: 168/255, blue: 66/255, alpha: 1)
         }
     }
 }
@@ -54,6 +58,7 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
     case gaoli
     case card
     case ink
+    case coupletRed
 
     // 旧数据兼容，不出现在选择器中。
     case legacyRice = "rice"
@@ -61,7 +66,7 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
     case legacyDark = "dark"
 
     static var allCases: [ChinesePaper] {
-        [.shengXuan, .shuXuan, .banShengShu, .maobian, .yuanshu, .gaoli, .card, .ink]
+        [.shengXuan, .shuXuan, .banShengShu, .maobian, .yuanshu, .gaoli, .card, .ink, .coupletRed]
     }
 
     var id: String { rawValue }
@@ -94,6 +99,7 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
         case .gaoli: return L("chinese.paper.gaoli")
         case .card: return L("chinese.paper.card")
         case .ink, .legacyDark: return L("chinese.paper.ink")
+        case .coupletRed: return L("chinese.paper.coupletRed")
         }
     }
 
@@ -107,6 +113,7 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
         case .gaoli: return L("chinese.paper.desc.gaoli")
         case .card: return L("chinese.paper.desc.card")
         case .ink, .legacyDark: return L("chinese.paper.desc.ink")
+        case .coupletRed: return L("chinese.paper.desc.coupletRed")
         }
     }
 
@@ -122,6 +129,8 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
         case .gaoli: return UIColor(red: 245/255, green: 240/255, blue: 225/255, alpha: 1)
         case .card: return UIColor(red: 246/255, green: 246/255, blue: 244/255, alpha: 1)
         case .ink, .legacyDark: return UIColor(red: 0.11, green: 0.12, blue: 0.13, alpha: 1)
+        // 春联红纸：万年红/大红，略带暖意，金墨或黑墨书写对比清晰。
+        case .coupletRed: return UIColor(red: 0.78, green: 0.15, blue: 0.13, alpha: 1)
         }
     }
 
@@ -133,6 +142,7 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
         case .yuanshu: return .cream
         case .card: return .gray
         case .ink, .legacyDark: return .ink
+        case .coupletRed: return .rice
         }
     }
 
@@ -149,6 +159,8 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
         case .maobian, .yuanshu, .legacyAntique: return .bamboo
         case .card: return .laid
         case .ink, .legacyDark: return .dark
+        // 春联红纸表面施胶、纤维极细，接近卡纸的平滑质地，金墨边缘清晰。
+        case .coupletRed: return .laid
         }
     }
 
@@ -163,6 +175,8 @@ enum ChinesePaper: String, CaseIterable, Identifiable, Codable {
         case .gaoli: return 0.55
         case .card: return 0.08
         case .ink, .legacyDark: return 0.12
+        // 春联红纸施胶不洇，金墨浮于纸面、边缘利落。
+        case .coupletRed: return 0.10
         }
     }
 }
