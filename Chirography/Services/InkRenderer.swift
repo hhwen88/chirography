@@ -122,8 +122,10 @@ enum InkRenderer {
         let leadOut: CGFloat
         switch style {
         case .brush:
-            leadIn = min(1, max(0.20, t * 16))
-            leadOut = min(1, max(0.055, (1 - t) * 10))
+            // 起笔藏锋：先以顿笔铺开再进入行笔；收笔出锋：更尖更长的锋尾。
+            // 出锋下限从 0.055 降到 0.018，让毛笔末端能收成细尖而非圆钝头。
+            leadIn = min(1, max(0.22, t * 18))
+            leadOut = min(1, max(0.018, (1 - t) * 12))
         case .soft:
             leadIn = min(1, max(0.34, t * 12))
             leadOut = min(1, max(0.24, (1 - t) * 9))
@@ -151,9 +153,12 @@ enum InkRenderer {
             // 硬笔：笔尖刚性大，近等宽圆头；仅保留极轻微压力反馈。
             return stroke.baseWidth * (0.88 + 0.12 * force) * taper
         case .brush:
-            // 毛笔：起笔顿锋有轻微加压峰，压力铺毫，倾斜展锋，快行略细。
-            let dab = 1 + 0.17 * exp(-pow((t - 0.055) / 0.04, 2))
-            return stroke.baseWidth * (0.16 + 1.18 * force) * taper * tilt * dab * (1 - 0.12 * speed)
+            // 毛笔：起笔顿锋（蚕头）→ 行笔铺毫 → 收笔出锋（燕尾），提按对比明显。
+            // 轻提 0.10 倍极细、重按约 1.35 倍铺毫，比旧值 0.16+1.18f 对比更强，
+            // 笔锋的粗细分明才像真毛笔；费用由双层中心墨 + 淡墨散毫补足层次。
+            let dab = 1 + 0.26 * exp(-pow((t - 0.06) / 0.05, 2))
+            let press = 0.10 + 1.25 * force
+            return stroke.baseWidth * press * taper * tilt * dab * (1 - 0.14 * speed)
         case .soft:
             // 软笔（秀丽笔）：出墨均匀，无飞白，速度影响轻微。
             return stroke.baseWidth * (0.38 + 0.86 * force) * taper * (1 - 0.06 * speed)
@@ -221,9 +226,13 @@ enum InkRenderer {
     private static func layers(for style: BrushStyle) -> [(offset: CGFloat, width: CGFloat, alpha: CGFloat)] {
         switch style {
         case .brush:
-            return [(-0.72, 0.16, 0.30), (0.72, 0.16, 0.30),
-                    (-0.42, 0.35, 0.58), (0.42, 0.35, 0.58),
-                    (0, 1, 0.96)]
+            // 毛笔铺毫：由外向内逐层加深。最外两层是极淡的散毫，
+            // 模拟笔锋边缘的毛糙与飞白感（用透明度表达，绝不用纸色覆盖）。
+            return [(-0.82, 0.10, 0.16), (0.82, 0.10, 0.16),
+                    (-0.60, 0.20, 0.30), (0.60, 0.20, 0.30),
+                    (-0.38, 0.38, 0.52), (0.38, 0.38, 0.52),
+                    (-0.18, 0.70, 0.80), (0.18, 0.70, 0.80),
+                    (0, 1, 0.98)]
         case .soft:
             return [(-0.55, 0.26, 0.44), (0.55, 0.26, 0.44), (0, 1, 0.92)]
         default:

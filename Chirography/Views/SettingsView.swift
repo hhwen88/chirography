@@ -197,6 +197,8 @@ struct SettingsView: View {
                      accent: accent) {
             instrumentMenu
             settingsDivider
+            strokeWidthControl
+            settingsDivider
             sensitivityControl
             settingsDivider
             canvasFillMenu
@@ -487,6 +489,29 @@ struct SettingsView: View {
                 }
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    private var strokeWidthControl: some View {
+        VStack(spacing: 6) {
+            settingsRow(icon: "lineweight", color: .indigo,
+                        title: L("pen.width")) {
+                Text("\(settings.strokeWidthScale, specifier: "%.1f")×")
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundColor(accent)
+            }
+            HStack(spacing: 10) {
+                Image(systemName: "minus")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondary)
+                Slider(value: $settings.strokeWidthScale, in: 0.6...1.8, step: 0.2)
+                    .tint(accent)
+                Image(systemName: "plus")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 4)
         }
     }
 

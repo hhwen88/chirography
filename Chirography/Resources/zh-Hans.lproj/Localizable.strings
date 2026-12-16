@@ -215,6 +215,9 @@
 "pen.fountain" = "硬笔";
 "pen.brush" = "毛笔";
 "pen.soft" = "软笔";
+"pen.width" = "笔迹粗细";
+"pen.width.decrease" = "调细笔迹";
+"pen.width.increase" = "调粗笔迹";
 "stroke.data.missing" = "笔顺数据未载入，请重新安装 App。";
 "style.zhuan" = "篆书";
 "style.cao" = "草书";

@@ -215,6 +215,9 @@
 "pen.fountain" = "Hard pen";
 "pen.brush" = "Brush pen";
 "pen.soft" = "Soft pen";
+"pen.width" = "Stroke width";
+"pen.width.decrease" = "Decrease stroke width";
+"pen.width.increase" = "Increase stroke width";
 "stroke.data.missing" = "Stroke-order data is not loaded. Please reinstall the app.";
 "style.zhuan" = "Seal script (Zhuan)";
 "style.cao" = "Cursive script (Cao)";

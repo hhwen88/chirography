@@ -92,7 +92,8 @@ struct WesternCreationView: View {
                               brushStyle: settings.westernInstrument.brushStyle,
                               inkColor: .black,
                               baseWidth: settings.westernInstrument.baseWidth
-                                  * session.snapshot.westernNib.widthFactor,
+                                  * session.snapshot.westernNib.widthFactor
+                                  * CGFloat(settings.strokeWidthScale),
                               sensitivity: CGFloat(settings.sensitivity),
                               paperColor: paperColor,
                               paperGrain: session.snapshot.westernPaper.grain,

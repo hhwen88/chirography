@@ -125,6 +125,12 @@ final class SettingsManager: ObservableObject {
         didSet { UserDefaults.standard.set(sensitivity, forKey: "chirography.sensitivity") }
     }
 
+    /// 笔迹粗细倍率：作用于所有书写笔具的基准笔宽，用户在临摹/创作界面的笔具菜单里直接调。
+    /// 0.6× 细笔小字，1.6× 粗笔大字；默认 1.0 保持原有手感。
+    @Published var strokeWidthScale: Double {
+        didSet { UserDefaults.standard.set(strokeWidthScale, forKey: "chirography.stroke.width") }
+    }
+
     /// 汉字书法纸张：生宣/熟宣/半生熟宣/毛边纸/元书纸/高丽纸/卡纸/深色纸。
     @Published var chinesePaper: ChinesePaper {
         didSet {
@@ -164,6 +170,9 @@ final class SettingsManager: ObservableObject {
         self.exportFormat = ExportFormat(rawValue: d.string(forKey: "chirography.export") ?? "") ?? .png
         let stored = d.double(forKey: "chirography.sensitivity")
         self.sensitivity = d.object(forKey: "chirography.sensitivity") == nil ? 1.0 : stored
+        let storedWidth = d.double(forKey: "chirography.stroke.width")
+        self.strokeWidthScale = d.object(forKey: "chirography.stroke.width") == nil
+            ? 1.0 : min(1.8, max(0.6, storedWidth))
         let legacyTexture = PaperTexture(rawValue: d.string(forKey: "chirography.texture") ?? "") ?? .rice
         if let raw = d.string(forKey: "chirography.chinese.paper"),
            let stored = ChinesePaper(rawValue: raw) {

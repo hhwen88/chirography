@@ -177,7 +177,8 @@ struct ChineseCreationView: View {
                     InkCanvasView(strokes: $strokes,
                                   brushStyle: settings.instrument.brushStyle,
                                   inkColor: session.snapshot.chineseInk,
-                                  baseWidth: settings.instrument.baseWidth,
+                                  baseWidth: settings.instrument.baseWidth
+                                            * CGFloat(settings.strokeWidthScale),
                                   sensitivity: CGFloat(settings.sensitivity),
                                   paperColor: paperColor,
                                   paperGrain: settings.chinesePaper.grain,

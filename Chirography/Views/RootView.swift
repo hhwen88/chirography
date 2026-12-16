@@ -270,6 +270,8 @@ struct InstrumentPickerMenu: View {
                 }
             }
             .pickerStyle(.inline)
+            Divider()
+            StrokeWidthControl(scale: $settings.strokeWidthScale)
         } label: {
             HStack(spacing: 3) {
                 Image(systemName: settings.instrument.iconName)
@@ -279,6 +281,60 @@ struct InstrumentPickerMenu: View {
             }
         }
         .accessibilityLabel(L("pen.title"))
+    }
+}
+
+/// 笔迹粗细档位控件。用「− / ＋」按钮按 0.2× 步进调节，而不是在 Menu 里放 Slider：
+/// iOS 的 Menu 弹层会在拖动 Slider 时提前关闭，档位按钮点按稳定、iPad/iPhone 一致。
+/// 该控件同时被中文与 Latin 笔具菜单复用，作用于 SettingsManager 的全局倍率。
+struct StrokeWidthControl: View {
+    @Binding var scale: Double
+
+    private let step: Double = 0.2
+    private let minimum: Double = 0.6
+    private let maximum: Double = 1.8
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack {
+                Text(L("pen.width"))
+                Spacer()
+                Text("\(scale, specifier: "%.1f")×")
+                    .monospacedDigit()
+                    .foregroundColor(.secondary)
+            }
+            HStack(spacing: 12) {
+                Button {
+                    scale = min(maximum, max(minimum, scale - step))
+                } label: {
+                    Image(systemName: "minus.circle")
+                        .imageScale(.large)
+                }
+                .disabled(scale <= minimum)
+                .accessibilityLabel(L("pen.width.decrease"))
+
+                // 七档刻度示意：当前档位点放大并用主题色高亮，其余为灰色小点。
+                HStack(spacing: 5) {
+                    ForEach(0..<7) { index in
+                        let level = minimum + Double(index) * step
+                        let isCurrent = abs(level - scale) < 0.05
+                        Circle()
+                            .fill(isCurrent ? Color.accentColor : Color.secondary.opacity(0.35))
+                            .frame(width: isCurrent ? 9 : 6, height: isCurrent ? 9 : 6)
+                    }
+                }
+
+                Button {
+                    scale = min(maximum, max(minimum, scale + step))
+                } label: {
+                    Image(systemName: "plus.circle")
+                        .imageScale(.large)
+                }
+                .disabled(scale >= maximum)
+                .accessibilityLabel(L("pen.width.increase"))
+            }
+        }
+        .padding(.vertical, 4)
     }
 }
 
@@ -295,6 +351,8 @@ struct WesternInstrumentPickerMenu: View {
                 }
             }
             .pickerStyle(.inline)
+            Divider()
+            StrokeWidthControl(scale: $settings.strokeWidthScale)
         } label: {
             HStack(spacing: 3) {
                 Image(systemName: settings.westernInstrument.iconName)
