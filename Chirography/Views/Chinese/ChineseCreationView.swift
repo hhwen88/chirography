@@ -16,6 +16,9 @@ struct ChineseCreationView: View {
     @EnvironmentObject private var session: SessionState
     /// iPad 上落款弹窗用 .large 全高显示，避免内容被挤在半屏里上下滚动；iPhone 保持原尺寸。
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// 描红页由字帖 push 出来，需要能主动返回；iPhone 由 tab 管理，iPad 详情列
+    /// 的侧栏按钮有时会被创作页工具栏盖住，显式「返回」保证一定能回到字帖。
+    @Environment(\.dismiss) private var dismiss
 
     @State private var strokes: [InkStroke] = []
     @State private var redoStrokes: [InkStroke] = []
@@ -221,7 +224,17 @@ struct ChineseCreationView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                InstrumentPickerMenu()
+                HStack(spacing: 10) {
+                    // iPad 从字帖 push 进入描红页后，若侧栏被盖住，仍可点此返回。
+                    // 仅描红（push 场景）且 regular 时显示，避免 iPhone tab 根页多出按钮。
+                    if isTrace && horizontalSizeClass == .regular {
+                        Button { dismiss() } label: {
+                            Image(systemName: "chevron.left")
+                        }
+                        .accessibilityLabel(L("common.close"))
+                    }
+                    InstrumentPickerMenu()
+                }
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 HStack(spacing: 12) {

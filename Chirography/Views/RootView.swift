@@ -8,6 +8,9 @@ struct RootView: View {
     // 语言切换会重建 RootView；用 SceneStorage 保留当前位置，避免被踢回首页。
     @SceneStorage("chirography.selectedTab") private var selection = 0
     @SceneStorage("chirography.sidebarSelection") private var sidebarRaw = ""
+    /// iPad 详情列的显式导航路径。字帖里点「开始临摹」会把创作页 push 到这条栈上，
+    /// 若不显式清空，切换侧栏栏目时被 push 的临摹页会残留在栈内挡住新页面。
+    @State private var detailPath = NavigationPath()
 
     /// 侧边栏/标签页的 destinations。中文与 Latin 的功能集不同，按产品线过滤。
     private enum Destination: String, CaseIterable, Identifiable {
@@ -85,7 +88,7 @@ struct RootView: View {
                 NavigationSplitView {
                     sidebarList
                 } detail: {
-                    NavigationStack {
+                    NavigationStack(path: $detailPath) {
                         detailView(currentDestination)
                     }
                     // 关键修复：iPad 的所有功能页共用一个 NavigationStack，切换 destination
@@ -95,7 +98,15 @@ struct RootView: View {
                     // 销毁旧栈并新建干净栈，彻底清除残留；iPhone 每 tab 独立栈无此问题。
                     .id(currentDestination)
                 }
+                // 侧栏栏目切换 + 产品线切换时，把详情栈里 push 出来的子页面一并清掉。
+                // 典型场景：字帖 ->「开始临摹」push 创作页后，再点「笔顺 / 创作 / 作品集 /
+                // 设置」。只换 root 不够，push 栈不清空，临摹页会盖在新栏目之上。
+                // detailPath 用 id + onChange 双重保证：id 换栈、onChange 清空显式路径。
+                .onChange(of: currentDestination) { _ in
+                    detailPath = NavigationPath()
+                }
                 .onChange(of: appState.line) { _ in
+                    detailPath = NavigationPath()
                     sidebarRaw = defaultDestination(for: appState.line).rawValue
                 }
             } else {
@@ -129,6 +140,10 @@ struct RootView: View {
             Section {
                 ForEach(availableDestinations) { dest in
                     Button {
+                        // 点侧栏即清空详情 push 栈：即使当前栏目未变（例如临摹页
+                        // 是从字帖 push 出来的，sidebarRaw 仍是 copybook），点任意
+                        // 栏目都必须回到干净的 root，绝不让临摹页残留遮挡。
+                        detailPath = NavigationPath()
                         sidebarRaw = dest.rawValue
                     } label: {
                         Label(L(dest.titleKey), systemImage: dest.icon)

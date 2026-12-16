@@ -1,10 +1,13 @@
 import Foundation
 import SwiftUI
 import PhotosUI
+import UIKit
 
 struct GalleryView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @ObservedObject private var store: GalleryStore = .shared
+    /// iPad 搜索改用正文内联输入框，用焦点状态提供「完成」按钮主动收起键盘。
+    @FocusState private var searchFocused: Bool
     @State private var selectedWork: Work?
     @State private var category: WorkCategory = .mine
     @State private var searchText = ""
@@ -45,14 +48,17 @@ struct GalleryView: View {
         return result
     }
 
-    /// 当前分类里出现过的书体，用于筛选菜单。
+    /// 全部作品中出现过的书体，用于筛选菜单。
+    /// 不能只取当前分类：iPad 首次进入时「我的作品」为空，只取当前分类会让
+    /// 书体/分类下拉框里只剩「全部」，用户以为筛选功能失效（iPhone 上往往
+    /// 已有自己的作品，所以不复现）。书展内置作品同样提供书体与主题标签。
     private var availableStyles: [String] {
-        Array(Set(categoryWorks.map { $0.style }.filter { !$0.isEmpty })).sorted()
+        Array(Set(store.works.map { $0.style }.filter { !$0.isEmpty })).sorted()
     }
 
-    /// 用户自定义分类 + 内置作品主题，统一作为可检索标签。
+    /// 全部作品中出现过的标签（用户分类 + 内置作品主题），统一作为可检索标签。
     private var availableTags: [String] {
-        Array(Set(categoryWorks.map { $0.tag }.filter { !$0.isEmpty })).sorted()
+        Array(Set(store.works.map { $0.tag }.filter { !$0.isEmpty })).sorted()
     }
 
     private var chineseCount: Int {
@@ -109,8 +115,21 @@ struct GalleryView: View {
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText, prompt: L("gallery.search"))
+        // iPhone 用系统搜索栏（体验正常，保持不变）；iPad 的 NavigationSplitView
+        // 详情列会把 .searchable 的搜索框塞进导航栏，输入法类型异常且没有「取消」
+        // 键可以收起键盘，改用正文里的内联输入框，焦点与键盘完全可控。
+        .modifier(GallerySearchModifier(isRegular: sizeClass == .regular,
+                                        text: $searchText,
+                                        prompt: L("gallery.search")))
         .toolbar {
+            // iPad 内联搜索框获得焦点后，用键盘附属工具栏的「完成」主动收起输入法。
+            // iPhone 保留系统搜索栏自带的「取消」，不显示这个按钮。
+            if sizeClass == .regular {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(L("common.done")) { searchFocused = false }
+                }
+            }
             // iPad 的 NavigationSplitView 会占用 navigationBarLeading 显示侧栏开关，
             // 因此荣誉勋章入口必须放在 trailing，否则在 iPad 上点不到。
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -125,18 +144,8 @@ struct GalleryView: View {
                     }
 
                     Menu {
-                        Picker(L("gallery.styleFilter"), selection: $styleFilter) {
-                            Text(L("library.all")).tag("")
-                            ForEach(availableStyles, id: \.self) { s in
-                                Text(displayStyle(s)).tag(s)
-                            }
-                        }
-                        Picker(L("gallery.tagFilter"), selection: $tagFilter) {
-                            Text(L("gallery.tag.all")).tag("")
-                            ForEach(availableTags, id: \.self) { tag in
-                                Text(tag).tag(tag)
-                            }
-                        }
+                        styleFilterMenu
+                        tagFilterMenu
                         Divider()
                         Button { store.restoreHiddenFeatured() } label: {
                             Label(L("gallery.restore"), systemImage: "arrow.uturn.backward")
@@ -194,14 +203,41 @@ struct GalleryView: View {
             }
             .pickerStyle(.segmented)
 
+            // iPad 的内联搜索框：默认文本键盘、关闭自动纠正与自动大写，
+            // 点「完成」或回车都能收起键盘，彻底替代 NavigationSplitView 里
+            // 定位异常且无取消键的 .searchable 搜索栏。
+            if sizeClass == .regular {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(.secondary)
+                    TextField(L("gallery.search"), text: $searchText)
+                        .textFieldStyle(.plain)
+                        .keyboardType(.default)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .focused($searchFocused)
+                        .onSubmit { searchFocused = false }
+                    if !searchText.isEmpty {
+                        Button { searchText = "" } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L("common.cancel"))
+                    }
+                    Button(L("common.done")) { searchFocused = false }
+                        .buttonStyle(.bordered)
+                        .opacity(searchFocused ? 1 : 0.5)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Color(uiColor: .secondarySystemBackground))
+                .cornerRadius(8)
+            }
+
             HStack(spacing: 10) {
                 Menu {
-                    Picker(L("gallery.styleFilter"), selection: $styleFilter) {
-                        Text(L("library.all")).tag("")
-                        ForEach(availableStyles, id: \.self) { s in
-                            Text(displayStyle(s)).tag(s)
-                        }
-                    }
+                    styleFilterMenu
                 } label: {
                     Label(styleFilter.isEmpty ? L("gallery.styleFilter") : displayStyle(styleFilter),
                           systemImage: "brush")
@@ -210,12 +246,7 @@ struct GalleryView: View {
                 }
 
                 Menu {
-                    Picker(L("gallery.tagFilter"), selection: $tagFilter) {
-                        Text(L("gallery.tag.all")).tag("")
-                        ForEach(availableTags, id: \.self) { tag in
-                            Text(tag).tag(tag)
-                        }
-                    }
+                    tagFilterMenu
                 } label: {
                     Label(tagFilter.isEmpty ? L("gallery.tagFilter") : tagFilter,
                           systemImage: "tag")
@@ -237,6 +268,51 @@ struct GalleryView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 4)
+    }
+
+    /// 书体筛选项。用 Button + 勾选标记代替 Menu 内嵌 Picker：后者在 iPad
+    /// 的 regular size class 下只渲染当前选中值（「全部」），其余选项不显示。
+    @ViewBuilder
+    private var styleFilterMenu: some View {
+        Button {
+            styleFilter = ""
+        } label: {
+            filterMenuRow(title: L("library.all"), isSelected: styleFilter.isEmpty)
+        }
+        ForEach(availableStyles, id: \.self) { s in
+            Button {
+                styleFilter = s
+            } label: {
+                filterMenuRow(title: displayStyle(s), isSelected: styleFilter == s)
+            }
+        }
+    }
+
+    /// 分类标签筛选项，同样使用 Button 列表，兼容 iPad。
+    @ViewBuilder
+    private var tagFilterMenu: some View {
+        Button {
+            tagFilter = ""
+        } label: {
+            filterMenuRow(title: L("gallery.tag.all"), isSelected: tagFilter.isEmpty)
+        }
+        ForEach(availableTags, id: \.self) { tag in
+            Button {
+                tagFilter = tag
+            } label: {
+                filterMenuRow(title: tag, isSelected: tagFilter == tag)
+            }
+        }
+    }
+
+    private func filterMenuRow(title: String, isSelected: Bool) -> some View {
+        HStack {
+            Text(title)
+            if isSelected {
+                Spacer()
+                Image(systemName: "checkmark")
+            }
+        }
     }
 
     private var emptyView: some View {
@@ -348,6 +424,23 @@ struct GalleryView: View {
 /// 把 CalligraphyStyle.rawValue 转成可读的书体名；未知值原样显示，兼容旧数据。
 private func displayStyle(_ raw: String) -> String {
     (CalligraphyStyle(rawValue: raw)?.displayName) ?? raw
+}
+
+/// iPhone 保留系统搜索栏；iPad 上 .searchable 会被 NavigationSplitView 的详情列
+/// 挤到导航栏里，输入法类型异常且没有取消键，因此 iPad 不挂载 .searchable，
+/// 改由正文里的内联 TextField 承担检索（见 filterBar）。
+private struct GallerySearchModifier: ViewModifier {
+    let isRegular: Bool
+    @Binding var text: String
+    let prompt: String
+
+    func body(content: Content) -> some View {
+        if isRegular {
+            content
+        } else {
+            content.searchable(text: $text, prompt: prompt)
+        }
+    }
 }
 
 /// 作品详情的呈现方式：iPhone 用普通 sheet（体验一致），iPad 上普通 sheet 是居中的

@@ -76,7 +76,23 @@ struct TraceResultView: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .modifier(AdaptiveInfoSheetDetents())
+    }
+}
+
+/// 评分 / 进度这类信息弹窗：iPhone 用半屏抽屉，iPad 必须用系统默认的居中 form sheet。
+/// 关键：一旦显式设置 presentationDetents，iPadOS 也会把弹窗改成贴底抽屉，因此 regular 宽度类不能设置。
+private struct AdaptiveInfoSheetDetents: ViewModifier {
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    func body(content: Content) -> some View {
+        Group {
+            if sizeClass == .compact {
+                content.presentationDetents([.medium, .large])
+            } else {
+                content
+            }
+        }
     }
 }
 
@@ -145,7 +161,7 @@ struct TraceProgressView: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .modifier(AdaptiveInfoSheetDetents())
     }
 }
 
